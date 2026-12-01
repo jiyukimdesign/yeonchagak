@@ -37,20 +37,20 @@
 @theme {
   --color-paper: #f2f3f6;
   --color-ink: #111827;
-  --color-brand: #d93036;
-  --color-brand-dark: #b9252b;
-  --color-tint: #fce4e4;
+  --color-brand: #00c896;
+  --color-brand-dark: #00c896;
+  --color-tint: #d9f7ee;
   --color-line: #e2e4ea;
   /* 테트리스 판: 슬레이트 판 위에 블록을 쌓는다 */
   --color-board: #4b4f63;
   --color-board-deep: #3d4154;
   --color-block: #ffffff;
   --color-block-edge: #c9ccd8;
-  --color-pink: #f6a6ab;
-  --color-pink-soft: #fbdde0;
-  --color-pink-edge: #e9777d;
-  --color-hot: #cf4f54;
-  --color-hot-edge: #a53a3f;
+  --color-pink: #1fe0b0;
+  --color-pink-soft: #d9f7ee;
+  --color-pink-edge: #8de8cd;
+  --color-hot: #00c896;
+  --color-hot-edge: #00c896;
   /* 큰 패널 > 컨트롤 > 달력 칸 순으로 모서리를 줄여 위계를 만든다 */
   --radius-panel: 20px;
   --radius-control: 12px;
@@ -81,7 +81,7 @@
 @utility tile-pink {
   --edge: var(--color-pink-edge);
   background: var(--color-pink-soft);
-  color: var(--color-hot-edge);
+  color: var(--color-ink);
 }
 @utility tile-hot {
   --edge: var(--color-hot-edge);
@@ -106,36 +106,12 @@
   margin-bottom: calc(-1 * var(--tile-lift));
 }
 
-/* 블록 모양 값. 기본은 테트리스 블록이고, 테마(.theme-mint)에서 값만 바꿔 납작한 톤으로 바꾼다 */
+/* 블록 모양 값. 테트리스 블록 모양을 한곳에서 정한다 */
 :root {
   --tile-lift: 3px;
   --tile-bws: 0 2px 2px 0;
   --tile-radius: 10px;
   --slot-bw: 2px;
-}
-
-/* 시안: 민트 톤(money-trans 참고). 초록은 밝은 형광 초록(버튼·숫자)과 연한 형광 초록(블록)만 쓰고, 짙은 초록은 쓰지 않는다. 색과 글꼴만 바꾼다. 블록 모양(테두리·그림자·모서리)은 건드리지 않는다 */
-.theme-mint {
-  --color-paper: #f9fafb;
-  --color-ink: #191f28;
-  --color-board: #4b4f63;
-  --color-board-deep: #3d4154;
-  --color-block: #ffffff;
-  --color-block-edge: #c9ccd8;
-  --color-pink: #1fe0b0;
-  --color-pink-soft: #d9f7ee;
-  --color-pink-edge: #8de8cd;
-  --color-hot: #00c896;
-  --color-hot-edge: #00c896;
-  --color-brand: #00c896;
-  --color-line: #e5e8eb;
-  --background: #f9fafb;
-  background: #f9fafb;
-  color: #191f28;
-  font-family: Pretendard, -apple-system, "system-ui", "Noto Sans KR", sans-serif;
-}
-.theme-mint .tile-pink {
-  color: #191f28;
 }
 
 @layer base {
@@ -259,6 +235,15 @@
     animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: var(--d, 0ms);
   }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.caret-blink {
+  animation: caret 1s steps(1) infinite;
 }
 
 @keyframes rise {

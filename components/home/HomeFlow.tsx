@@ -68,7 +68,13 @@ export default function HomeFlow() {
               <span key={i} className={`h-2.5 flex-1 rounded-full ${i <= step ? "bg-board" : "bg-gray-300"}`} />
             ))}
           </div>
-          <h1 className="whitespace-pre-line text-[30px] font-black leading-[1.25] tracking-tight">{TITLES[step]}</h1>
+          <h1
+            className={`whitespace-pre-line py-4 leading-[1.25] tracking-tight ${
+              step === 0 ? "font-[family-name:var(--font-jua),var(--font-noto)] text-[34px] font-normal" : "text-[30px] font-black"
+            }`}
+          >
+            {TITLES[step]}
+          </h1>
           <div className="flex-1 space-y-5">
             {step === 0 && <LeaveStepper value={leave} onChange={setLeave} />}
             {step === 1 && (

@@ -25,7 +25,7 @@ import Legend from "@/components/Legend"
 import Logo from "@/components/Logo"
 import MonthCalendar from "@/components/MonthCalendar"
 import { LineClearBadge } from "@/components/PlanCard"
-import { ConditionChipDemo, MonthToggleDemo, PlayStyleDemo, StepperDemo } from "./BrandDemos"
+import { CalendarSheetDemo, ConditionChipDemo, MonthToggleDemo, PlayStyleDemo, StepperDemo } from "./BrandDemos"
 
 export const metadata: Metadata = { title: "디자인 시스템 · 연차각" }
 
@@ -36,8 +36,8 @@ const brandButtonVariants = ["accent", "ink", "line", "chip", "month", "play", "
 const tokens = [
   { group: "바탕·글자", items: [["paper", "#f2f3f6"], ["ink", "#111827"], ["line", "#e2e4ea"]] },
   { group: "테트리스 판", items: [["board", "#4b4f63"], ["board-deep", "#3d4154"], ["block", "#ffffff"], ["block-edge", "#c9ccd8"]] },
-  { group: "분홍 (연휴 블록)", items: [["pink", "#f6a6ab"], ["pink-soft", "#fbdde0"], ["pink-edge", "#e9777d"]] },
-  { group: "빨강 (버튼·강조)", items: [["brand", "#d93036"], ["hot", "#cf4f54"], ["hot-edge", "#a53a3f"]] },
+  { group: "민트 (연차 블록·숫자·강조). 이름은 pink·hot이지만 값은 민트. 밝은 초록과 연한 초록만 쓴다", items: [["pink", "#1fe0b0"], ["pink-soft", "#d9f7ee"], ["pink-edge", "#8de8cd"]] },
+  { group: "민트 (버튼·강조)", items: [["brand", "#00c896"], ["hot", "#00c896"], ["hot-edge", "#00c896"]] },
 ] as const
 const SAMPLE_PLAN = { start: "2027-09-11", end: "2027-09-19", leaveDates: ["2027-09-13", "2027-09-17"] }
 const buttonSizes = ["xs", "sm", "default", "lg"] as const
@@ -120,17 +120,25 @@ export default function DesignSystemPage() {
           <span className="rounded-control bg-board px-6 py-4 text-white">control</span>
           <span className="rounded-cell bg-board px-6 py-4 text-white">cell</span>
         </Row>
-        <Row label="블록 · 빈 칸 (.tile / .slot)">
-          <div className="flex gap-2 rounded-panel bg-board p-4">
+        <Row label="블록 (.tile): 모서리 10px · 오른쪽·아래 2px 테두리 · 아래 3px 그림자. 색만 tile-white / pink / hot / dark / ghost">
+          <div className="flex gap-3 rounded-panel bg-board p-4">
             <span className="tile tile-white h-11 w-14" />
             <span className="tile tile-pink h-11 w-14" />
-            <span className="slot !h-[47px] w-14" />
+            <span className="tile tile-hot h-11 w-14" />
+            <span className="tile tile-dark h-11 w-14" />
+            <span className="tile tile-ghost h-11 w-14" />
+          </div>
+        </Row>
+        <Row label="빈 칸 (.slot): 점선, 높이는 블록의 그림자(--tile-lift)만큼 키운다">
+          <div className="flex gap-3 rounded-panel bg-board p-4">
+            <span className="tile tile-white h-11 w-14" />
+            <span className="slot !h-[calc(44px+var(--tile-lift))] w-14" />
           </div>
         </Row>
       </Section>
 
       <Section title="연차각 Button variant">
-        <Row label="variant">
+        <Row label="일반 버튼: 납작한 1px 테두리, 모서리 12px, 그림자 없음. 블록(달력 칸·연차 블록 칸)만 tile 모양이다">
           {brandButtonVariants.map((v) => (
             <Button key={v} variant={v} size="cta">{v}</Button>
           ))}
@@ -159,7 +167,7 @@ export default function DesignSystemPage() {
         </Row>
         <div className="max-w-[440px] space-y-6">
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">LeaveStepper (연차 블록 판)</p>
+            <p className="text-xs font-medium text-muted-foreground">LeaveStepper (연차 블록 판, 큰 숫자를 눌러 키보드로 입력 0~25)</p>
             <StepperDemo />
           </div>
           <div className="space-y-2">
@@ -175,11 +183,15 @@ export default function DesignSystemPage() {
             <ConditionChipDemo />
           </div>
           <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground">Legend · MonthCalendar (칸 규칙: 연차 / 연휴 / 연휴 밖)</p>
+            <p className="text-xs font-medium text-muted-foreground">Legend · MonthCalendar (연차 = 연한 민트 블록, 공휴일·연휴 속 주말 = 흰 블록, 연휴 밖 = 점선. "연차"와 공휴일 이름은 블록 아래)</p>
             <Legend />
             <div className="rounded-panel bg-board p-5">
               <MonthCalendar plan={SAMPLE_PLAN} />
             </div>
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">CalendarSheet (캘린더에 담기 선택창: 애플·구글·아웃룩·네이버·파일)</p>
+            <CalendarSheetDemo />
           </div>
         </div>
       </Section>

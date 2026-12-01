@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_KR } from "next/font/google";
+import { Jua, Noto_Sans_KR } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,15 @@ const noto = Noto_Sans_KR({
   display: "swap",
   preload: false,
   variable: "--font-noto",
+});
+
+// 주아체: 첫 질문 제목에만 쓴다
+const jua = Jua({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  preload: false,
+  variable: "--font-jua",
 });
 
 export const metadata: Metadata = {
@@ -24,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={cn("font-sans", noto.variable)}>
+    <html lang="ko" className={cn("font-sans", noto.variable, jua.variable)}>
       <body className="font-sans">
         <main className="mx-auto min-h-screen w-full max-w-[480px] px-4 pb-24 pt-8 lg:max-w-[1080px] lg:px-10 lg:pt-8">
           {children}

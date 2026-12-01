@@ -16,23 +16,30 @@ const COLS = 5;
 export default function LeaveStepper({ value, onChange, min = 0, max = 25, label = "내 연차 블록" }: Props) {
   // 키보드로 입력하는 동안에는 지우고 다시 쓸 수 있게 입력 중인 글자를 따로 들고 있는다
   const [draft, setDraft] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  const shown = draft ?? String(value).padStart(2, "0");
   const slots = Math.min(max, Math.max(10, Math.ceil((value + 1) / COLS) * COLS));
   return (
     <div className="space-y-5 rounded-panel bg-board p-5 text-white">
-      <div className="flex items-end justify-between">
+      <div className="flex items-center justify-between">
         <div className="space-y-1">
           <p className="text-xs text-white/60">{label}</p>
           <p className="text-sm font-medium" aria-live="polite">
             블록 <span className="num">{value}</span>개 준비 완료
           </p>
         </div>
+        {/* ch 단위가 입력 칸과 같은 글자 크기·굵기로 계산되게 감싸는 칸에도 같은 글자 스타일을 준다 */}
+        <span className="num relative inline-block text-[56px] font-black leading-none">
         <input
           type="text"
           inputMode="numeric"
           autoComplete="off"
           aria-label={`남은 연차 개수 (${min}~${max})`}
-          value={draft ?? String(value).padStart(2, "0")}
-          onFocus={(e) => e.currentTarget.select()}
+          value={shown}
+          onFocus={(e) => {
+            setFocused(true);
+            e.currentTarget.select();
+          }}
           onChange={(e) => {
             const digits = e.target.value.replace(/\D/g, "").slice(-2);
             if (digits === "") {
@@ -43,9 +50,21 @@ export default function LeaveStepper({ value, onChange, min = 0, max = 25, label
             onChange(next);
             setDraft(Number(digits) > max ? String(next) : digits);
           }}
-          onBlur={() => setDraft(null)}
-          className="num w-[2.4ch] rounded-control bg-transparent text-center text-[56px] font-black leading-none text-pink outline-none focus-visible:bg-white/10"
+          onBlur={() => {
+            setFocused(false);
+            setDraft(null);
+          }}
+          className="num block h-[1.5em] w-[3ch] rounded-control pb-[0.12em] bg-transparent text-center text-[56px] font-black leading-none text-pink caret-transparent outline-none focus-visible:bg-white/10"
         />
+        {/* 기본 커서는 글자 크기만큼 길어서, 숫자 높이(위 0.37em ~ 높이 0.75em)에 맞춘 짧은 커서를 직접 그린다. 글자를 쓰기 시작한 뒤에만 보인다 */}
+        {focused && draft !== null && (
+          <span
+            aria-hidden
+            className="caret-blink pointer-events-none absolute top-[0.37em] h-[0.75em] w-[3px] rounded-full bg-pink"
+            style={{ left: `calc(50% + ${shown.length / 2}ch + 2px)` }}
+          />
+        )}
+        </span>
       </div>
       <div className="grid grid-cols-5 gap-x-2 gap-y-3" aria-hidden>
         {Array.from({ length: slots }, (_, i) => (
