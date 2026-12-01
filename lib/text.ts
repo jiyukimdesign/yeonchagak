@@ -55,3 +55,17 @@ export function describeConditions(c: {
   if (c.preferMonths.length > 0) parts.push(`${months(c.preferMonths)} 위주로`);
   return parts.length > 0 ? `${parts.join(", ")} 짰어요` : "";
 }
+
+/**
+ * 결과 카드의 추천 이유. AI가 쓴 이유가 있으면 그대로 쓰고,
+ * 기본 문구("연차 N개로 M일 쉬어요")뿐이면 코드가 연휴 내용으로 만든다.
+ * 예) "추석 연휴에 연차 2개를 붙였어요 · 1개당 4.5일"
+ */
+export function planReason(plan: Range & { why: string }): string {
+  if (plan.why && plan.why !== defaultWhy(plan)) return plan.why;
+  const { leaveCount, totalDays } = planStats(plan);
+  const title = planTitle(plan);
+  if (leaveCount === 0) return `연차 없이 쉬는 ${title}예요`;
+  const perLeave = Math.round((totalDays / leaveCount) * 10) / 10;
+  return `${title}에 연차 ${leaveCount}개를 붙였어요 · 1개당 ${perLeave}일`;
+}

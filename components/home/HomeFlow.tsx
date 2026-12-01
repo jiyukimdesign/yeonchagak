@@ -14,6 +14,7 @@ import { usePlanActions } from "@/components/usePlanActions";
 import { usePlanner } from "@/components/usePlanner";
 import { Button } from "@/components/ui/button";
 import CalendarSheet from "@/components/CalendarSheet";
+import { buildHeadline, type HeadlinePart } from "@/lib/headline";
 import type { Plan } from "@/lib/types";
 import ResultPager from "./ResultPager";
 
@@ -28,6 +29,7 @@ export default function HomeFlow() {
   const [view, setView] = useState<"input" | "result">("input");
   const [step, setStep] = useState(0);
   const [sheetPlan, setSheetPlan] = useState<Plan | null>(null);
+  const [headline, setHeadline] = useState<HeadlinePart[]>([]);
   const [leave, setLeave] = useState(DEFAULT_LEAVE);
   const [chips, setChips] = useState<string[]>(["최대한 길게"]);
   const [excludeMonths, setExcludeMonths] = useState<number[]>([]);
@@ -38,7 +40,9 @@ export default function HomeFlow() {
   const result = planner.result;
 
   const handleRecalc = async () => {
-    await planner.run({ leave, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
+    const next = await planner.run({ leave, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
+    // 계산할 때 고른 칩과 나온 조합 전체 기준으로 헤드라인 문구를 정한다
+    setHeadline(buildHeadline(next.plans, chips));
     setView("result");
   };
 
@@ -47,6 +51,7 @@ export default function HomeFlow() {
       {view === "result" && result ? (
         <ResultPager
           plans={result.plans}
+          headline={headline}
           note={result.note}
           onAddCalendar={setSheetPlan}
           onInvite={() => copyInvite(result.leave, result.excludeMonths)}
@@ -68,11 +73,7 @@ export default function HomeFlow() {
               <span key={i} className={`h-2.5 flex-1 rounded-full ${i <= step ? "bg-board" : "bg-gray-300"}`} />
             ))}
           </div>
-          <h1
-            className={`whitespace-pre-line py-4 leading-[1.25] tracking-tight ${
-              step === 0 ? "font-[family-name:var(--font-jua),var(--font-noto)] text-[34px] font-normal" : "text-[30px] font-black"
-            }`}
-          >
+          <h1 className="whitespace-pre-line py-4 font-[family-name:var(--font-jua),var(--font-noto)] text-[34px] font-normal leading-[1.25] tracking-tight">
             {TITLES[step]}
           </h1>
           <div className="flex-1 space-y-5">

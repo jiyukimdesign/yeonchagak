@@ -42,8 +42,8 @@
   --color-tint: #d9f7ee;
   --color-line: #e2e4ea;
   /* 테트리스 판: 슬레이트 판 위에 블록을 쌓는다 */
-  --color-board: #4b4f63;
-  --color-board-deep: #3d4154;
+  --color-board: #5c6075;
+  --color-board-deep: #4d5166;
   --color-block: #ffffff;
   --color-block-edge: #c9ccd8;
   --color-pink: #1fe0b0;

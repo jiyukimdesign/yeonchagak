@@ -14,10 +14,21 @@ interface Props {
   onAddCalendar: () => void;
 }
 
-export function LineClearBadge() {
+/** 덤으로 쉬는 날 = 총 연휴 일수 − 쓴 연차 수. 공휴일과 주말이 공짜로 붙여 준 날 */
+export function bonusDays(plan: Pick<Plan, "start" | "end" | "leaveDates">): number {
+  const { totalDays, leaveCount } = planStats(plan);
+  return totalDays - leaveCount;
+}
+
+export function BonusBadge({ days }: { days: number }) {
   return (
-    <Badge className="tile tile-pink h-auto !text-ink px-3 py-1 text-[11px] font-black tracking-wider">
-      LINE CLEAR
+    <Badge
+      aria-label={`공휴일과 주말로 덤으로 쉬는 날 ${days}일`}
+      className="tile tile-pink h-auto !text-ink px-3 py-1 text-[12px] font-black tracking-wider"
+    >
+      <span>
+        <span className="num">+{days}</span>일 덤
+      </span>
     </Badge>
   );
 }
@@ -39,7 +50,7 @@ export default function PlanCard({ plan, index = 0, onAddCalendar }: Props) {
             </p>
           </div>
           <span className="flex flex-col items-end gap-1.5">
-            <LineClearBadge />
+            <BonusBadge days={bonusDays(plan)} />
             {plan.notPreferred && (
               <Badge className="h-auto bg-white/15 px-2 py-1 text-[11px] font-bold text-white">선호 달 아님</Badge>
             )}

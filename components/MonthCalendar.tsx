@@ -48,12 +48,12 @@ export default function MonthCalendar({ plan, compact }: Props) {
 
   return (
     <section>
-      <h3 className="mb-3 text-sm font-bold text-white">
+      <h3 className="mb-3 text-center text-sm font-bold text-white">
         <span className="num">{title}</span>
       </h3>
       <div className="grid grid-cols-7 gap-x-1 gap-y-8 text-center text-xs">
         {WEEKDAYS.map((w, i) => (
-          <span key={w} className={`-mb-5 pb-1 ${i === 0 ? "text-pink" : "text-white/60"}`}>
+          <span key={w} className={`-mb-5 pb-1 ${i === 0 || i === 6 ? "text-pink" : "text-white/60"}`}>
             {w}
           </span>
         ))}

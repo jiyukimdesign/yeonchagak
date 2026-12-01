@@ -2,13 +2,15 @@
 
 import { useRef, useState } from "react";
 import { labelDate, planStats } from "@/lib/calendar";
+import type { HeadlinePart } from "@/lib/headline";
+import { planReason } from "@/lib/text";
 import type { Plan } from "@/lib/types";
 import MonthCalendar from "@/components/MonthCalendar";
-import { LineClearBadge } from "@/components/PlanCard";
 import { Button } from "@/components/ui/button";
 
 interface Props {
   plans: Plan[];
+  headline: HeadlinePart[];
   note: string | null;
   onAddCalendar: (plan: Plan) => void;
   onInvite: () => void;
@@ -16,7 +18,7 @@ interface Props {
 }
 
 /** 결과 한 화면: 조합 카드를 한 장씩 좌우로 넘긴다. 스크롤 없이 버튼이 항상 보인다 */
-export default function ResultPager({ plans, note, onAddCalendar, onInvite, onBack }: Props) {
+export default function ResultPager({ plans, headline, note, onAddCalendar, onInvite, onBack }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const top = plans[0] ? planStats(plans[0]) : null;
@@ -40,9 +42,16 @@ export default function ResultPager({ plans, note, onAddCalendar, onInvite, onBa
   return (
     <>
       <div className="space-y-1">
-        <h1 className="text-[24px] font-black leading-tight tracking-tight">
-          연차 <span className="num text-brand">{top.leaveCount}개</span>로{" "}
-          <span className="num text-brand">{top.totalDays}일</span> 쉬어요
+        <h1 className="font-[family-name:var(--font-jua),var(--font-noto)] text-[30px] font-normal leading-tight tracking-tight">
+          {headline.map((part, i) =>
+            part.hl ? (
+              <span key={i} className="num text-brand">
+                {part.text}
+              </span>
+            ) : (
+              <span key={i}>{part.text}</span>
+            ),
+          )}
         </h1>
         {note && <p className="text-xs text-gray-600">{note}</p>}
       </div>
@@ -61,16 +70,15 @@ export default function ResultPager({ plans, note, onAddCalendar, onInvite, onBa
               className="mr-3 flex w-full shrink-0 snap-center flex-col gap-3 overflow-hidden rounded-panel bg-board p-4 text-white last:mr-0"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="space-y-0.5">
-                  <p className="num text-xs text-white/60">
-                    {labelDate(plan.start)} ~ {labelDate(plan.end)}
-                  </p>
+                <div className="space-y-1">
                   <p className="flex items-baseline gap-1">
                     <span className="num text-[32px] font-black leading-none">{s.totalDays}</span>
                     <span className="text-base font-bold">일 연휴</span>
                   </p>
+                  <p className="num text-xs text-white/60">
+                    {labelDate(plan.start)} ~ {labelDate(plan.end)}
+                  </p>
                 </div>
-                <LineClearBadge />
               </div>
               <div className="min-h-0 flex-1 overflow-hidden">
                 <MonthCalendar plan={plan} compact />
@@ -80,7 +88,7 @@ export default function ResultPager({ plans, note, onAddCalendar, onInvite, onBa
                 <p className="text-xs leading-snug text-white/90">
                   <span className="font-bold">연차 블록 {s.leaveCount}개</span>
                   <br />
-                  {plan.why}
+                  {planReason(plan)}
                 </p>
               </div>
             </article>

@@ -23,8 +23,8 @@ export default function LeaveStepper({ value, onChange, min = 0, max = 25, label
     <div className="space-y-5 rounded-panel bg-board p-5 text-white">
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <p className="text-xs text-white/60">{label}</p>
-          <p className="text-sm font-medium" aria-live="polite">
+          <p className="text-sm text-white/60">{label}</p>
+          <p className="text-lg font-bold leading-snug" aria-live="polite">
             블록 <span className="num">{value}</span>개 준비 완료
           </p>
         </div>

@@ -12,7 +12,7 @@ const noto = Noto_Sans_KR({
   variable: "--font-noto",
 });
 
-// 주아체: 첫 질문 제목에만 쓴다
+// 주아체: 단계 제목과 결과 제목에 쓴다
 const jua = Jua({
   subsets: ["latin"],
   weight: "400",

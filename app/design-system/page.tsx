@@ -24,7 +24,7 @@ import { Input } from "@/components/ui/input"
 import Legend from "@/components/Legend"
 import Logo from "@/components/Logo"
 import MonthCalendar from "@/components/MonthCalendar"
-import { LineClearBadge } from "@/components/PlanCard"
+import { BonusBadge } from "@/components/PlanCard"
 import { CalendarSheetDemo, ConditionChipDemo, MonthToggleDemo, PlayStyleDemo, StepperDemo } from "./BrandDemos"
 
 export const metadata: Metadata = { title: "디자인 시스템 · 연차각" }
@@ -35,7 +35,7 @@ const brandButtonVariants = ["accent", "ink", "line", "chip", "month", "play", "
 /** 연차각 고유 색 토큰 (app/globals.css @theme). 클래스 이름은 bg-<name> */
 const tokens = [
   { group: "바탕·글자", items: [["paper", "#f2f3f6"], ["ink", "#111827"], ["line", "#e2e4ea"]] },
-  { group: "테트리스 판", items: [["board", "#4b4f63"], ["board-deep", "#3d4154"], ["block", "#ffffff"], ["block-edge", "#c9ccd8"]] },
+  { group: "테트리스 판", items: [["board", "#5c6075"], ["board-deep", "#4d5166"], ["block", "#ffffff"], ["block-edge", "#c9ccd8"]] },
   { group: "민트 (연차 블록·숫자·강조). 이름은 pink·hot이지만 값은 민트. 밝은 초록과 연한 초록만 쓴다", items: [["pink", "#1fe0b0"], ["pink-soft", "#d9f7ee"], ["pink-edge", "#8de8cd"]] },
   { group: "민트 (버튼·강조)", items: [["brand", "#00c896"], ["hot", "#00c896"], ["hot-edge", "#00c896"]] },
 ] as const
@@ -160,10 +160,10 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section title="연차각 컴포넌트">
-        <Row label="Logo · STAGE 배지 · LINE CLEAR 배지">
+        <Row label="Logo · STAGE 배지 · 덤 배지 (+N일 덤 = 총 연휴 − 연차)">
           <Logo />
           <span className="rounded-full bg-board px-3 py-1 text-[11px] font-black tracking-wider text-white">STAGE 2027</span>
-          <LineClearBadge />
+          <BonusBadge days={9} />
         </Row>
         <div className="max-w-[440px] space-y-6">
           <div className="space-y-2">
