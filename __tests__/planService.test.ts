@@ -154,8 +154,8 @@ describe("parsePlanRequest", () => {
   });
 
   it("알 수 없는 칩은 버리고 조건은 200자로 자른다", () => {
-    const req = parsePlanRequest({ leave: 8, chips: ["해외여행", "항공권 싼 때", "해외여행"], condition: "가".repeat(300) });
-    expect(req?.chips).toEqual(["해외여행"]);
+    const req = parsePlanRequest({ leave: 8, chips: ["자주 쉬기", "항공권 싼 때", "자주 쉬기"], condition: "가".repeat(300) });
+    expect(req?.chips).toEqual(["자주 쉬기"]);
     expect(req?.condition).toHaveLength(200);
   });
 });

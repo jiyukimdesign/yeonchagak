@@ -32,8 +32,15 @@ describe("결과 헤드라인", () => {
   it("칩에 따라 문구가 달라진다", () => {
     const plans = [short, may];
     expect(text(buildHeadline(plans, ["연차 아끼기"]))).toBe("연차 아껴도 최대 17일 쉬어요");
-    expect(text(buildHeadline(plans, ["해외여행"]))).toBe("연차 8개로 최대 17일, 해외여행 다녀와요");
+    // 연차 1 + 8개, 5일 + 17일 → 조합 전체를 한 묶음으로 말한다
+    expect(text(buildHeadline(plans, ["자주 쉬기"]))).toBe("연차 9개로 2번, 총 22일 쉬어요");
+    expect(buildHeadline(plans, ["자주 쉬기"]).filter((p) => p.hl).map((p) => p.text)).toEqual(["9개", "2번", "22일"]);
+    expect(text(buildHeadline([may], ["자주 쉬기"]))).toBe("연차 8개로 짧게 17일 쉬어요");
     expect(text(buildHeadline(plans, ["주말 붙이기"]))).toBe("주말 붙여서 최대 17일 쭉 쉬어요");
+  });
+
+  it("자주 쉬기는 연차 아끼기보다 먼저 쓴다", () => {
+    expect(text(buildHeadline([short, may], ["연차 아끼기", "자주 쉬기"]))).toBe("연차 9개로 2번, 총 22일 쉬어요");
   });
 
   it("칩이 여러 개면 우선순위가 높은 문구를 쓴다", () => {

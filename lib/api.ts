@@ -1,7 +1,7 @@
 import { MAX_LEAVE } from "./invite";
 import type { Plan } from "./types";
 
-export const CHIP_OPTIONS = ["최대한 길게", "연차 아끼기", "해외여행", "주말 붙이기"] as const;
+export const CHIP_OPTIONS = ["최대한 길게", "연차 아끼기", "자주 쉬기", "주말 붙이기"] as const;
 export const MAX_CONDITION = 200;
 
 export interface PlanRequest {

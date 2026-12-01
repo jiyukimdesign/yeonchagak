@@ -10,7 +10,8 @@ const WINDOW_END = "2028-01-10";
 
 export const MIN_DAYS = 3;
 export const PLAN_COUNT = 3;
-export const OVERSEAS_MIN_DAYS = 7;
+/** 자주 쉬기: 연차를 써서 쉬는 짧은 연휴만 남긴다. 이 일수 이하가 "짧다" */
+export const FREQUENT_MAX_DAYS = 5;
 /** 비선호 달 조합이 선호 달 조합보다 이만큼 길면 같이 보여준다 */
 export const PREFER_MARGIN_DAYS = 3;
 
@@ -120,6 +121,20 @@ export function pickNonOverlapping(
   return picked;
 }
 
+/** 날짜가 겹치지 않으면서 연차 합이 예산을 넘지 않게 limit개까지 고른다(자주 쉬기: 여러 번 나눠 쓰는 연차) */
+export function pickWithinBudget(sorted: readonly Candidate[], limit: number, budget: number): Candidate[] {
+  const picked: Candidate[] = [];
+  let used = 0;
+  for (const c of sorted) {
+    if (picked.length >= limit) break;
+    if (used + c.leaveCount > budget) continue;
+    if (picked.some((p) => c.start <= p.end && p.start <= c.end)) continue;
+    picked.push(c);
+    used += c.leaveCount;
+  }
+  return picked;
+}
+
 function isPreferred(c: Candidate, prefer: ReadonlySet<number>): boolean {
   let inPrefer = 0;
   let date = c.start;
@@ -142,11 +157,13 @@ export function toPlan(c: Candidate, notPreferred = false): Plan {
 }
 
 /** 칩과 조건으로 연휴 조합 상위 3개를 고른다. 날짜 계산은 전부 여기서 한다 */
-export function recommend({ leave, chips, conditions }: RecommendInput): Plan[] {
+function recommendRaw({ leave, chips, conditions }: RecommendInput): Plan[] {
   const budget = usableLeave(leave, conditions.keepLeave);
   let cands = buildCandidates(budget, conditions.excludeMonths);
 
-  if (chips.includes("해외여행")) cands = cands.filter((c) => c.totalDays >= OVERSEAS_MIN_DAYS);
+  if (chips.includes("자주 쉬기")) {
+    cands = cands.filter((c) => c.totalDays <= FREQUENT_MAX_DAYS && c.leaveCount >= 1);
+  }
   if (chips.includes("주말 붙이기")) {
     cands = cands.filter((c) => weekday(c.start) === 6 && weekday(c.end) === 0);
   }
@@ -157,7 +174,11 @@ export function recommend({ leave, chips, conditions }: RecommendInput): Plan[] 
   cands.sort(byEfficiency ? compareEfficient : compareLongest);
 
   const prefer = new Set(conditions.preferMonths.filter((m) => !conditions.excludeMonths.includes(m)));
-  if (prefer.size === 0) return pickNonOverlapping(cands, PLAN_COUNT).map((c) => toPlan(c));
+  const frequent = chips.includes("자주 쉬기");
+  if (prefer.size === 0) {
+    const picks = frequent ? pickWithinBudget(cands, PLAN_COUNT, budget) : pickNonOverlapping(cands, PLAN_COUNT);
+    return picks.map((c) => toPlan(c));
+  }
 
   const preferred = cands.filter((c) => isPreferred(c, prefer));
   const others = cands.filter((c) => !isPreferred(c, prefer));
@@ -175,4 +196,19 @@ export function recommend({ leave, chips, conditions }: RecommendInput): Plan[] 
 
   const fill = pickNonOverlapping(others, PLAN_COUNT - preferredPicks.length, preferredPicks);
   return [...preferredPicks.map((c) => toPlan(c)), ...fill.map((c) => toPlan(c, true))];
+}
+
+/** 자주 쉬기는 조합들의 연차 합이 남은 연차(비상용 제외)를 넘지 않게 앞에서부터 고른다 */
+export function recommend(input: RecommendInput): Plan[] {
+  const plans = recommendRaw(input);
+  if (!input.chips.includes("자주 쉬기")) return plans;
+  const budget = usableLeave(input.leave, input.conditions.keepLeave);
+  const kept: Plan[] = [];
+  let used = 0;
+  for (const p of plans) {
+    if (used + p.leaveDates.length > budget) continue;
+    kept.push(p);
+    used += p.leaveDates.length;
+  }
+  return kept;
 }

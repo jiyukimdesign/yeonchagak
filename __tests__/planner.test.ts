@@ -70,10 +70,31 @@ describe("조건 반영", () => {
     expect([...ratios].sort((a, b) => b - a)).toEqual(ratios);
   });
 
-  it("해외여행: 7일 이상만 나온다", () => {
-    const plans = recommend({ leave: 8, chips: ["해외여행"], conditions: NO_CONDITIONS });
+  it("자주 쉬기: 연차를 쓰는 5일 이하의 짧은 연휴만 나온다", () => {
+    const plans = recommend({ leave: 8, chips: ["자주 쉬기"], conditions: NO_CONDITIONS });
     expect(plans.length).toBeGreaterThan(0);
-    for (const p of plans) expect(total(p)).toBeGreaterThanOrEqual(7);
+    for (const p of plans) {
+      expect(total(p)).toBeLessThanOrEqual(5);
+      expect(p.leaveDates.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("자주 쉬기: 조합들의 연차 합이 남은 연차를 넘지 않고 날짜가 겹치지 않는다", () => {
+    for (const leave of [3, 5, 8]) {
+      const plans = recommend({ leave, chips: ["자주 쉬기"], conditions: NO_CONDITIONS });
+      const sum = plans.reduce((acc, p) => acc + p.leaveDates.length, 0);
+      expect(sum).toBeLessThanOrEqual(leave);
+      for (let i = 0; i < plans.length; i++) {
+        for (let j = i + 1; j < plans.length; j++) {
+          expect(plans[i].start <= plans[j].end && plans[j].start <= plans[i].end).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("자주 쉬기: 비상용으로 남긴 연차는 합계에 쓰지 않는다", () => {
+    const plans = recommend({ leave: 4, chips: ["자주 쉬기"], conditions: { ...NO_CONDITIONS, keepLeave: 2 } });
+    expect(plans.reduce((acc, p) => acc + p.leaveDates.length, 0)).toBeLessThanOrEqual(2);
   });
 
   it("주말 붙이기: 토요일에 시작해 일요일에 끝난다", () => {
@@ -114,8 +135,8 @@ describe("조건 반영", () => {
     for (const p of plans) expect(p.leaveDates).toHaveLength(0);
   });
 
-  it("해외여행인데 연차 0개면 빈 결과다", () => {
-    expect(recommend({ leave: 0, chips: ["해외여행"], conditions: NO_CONDITIONS })).toEqual([]);
+  it("자주 쉬기인데 연차 0개면 빈 결과다", () => {
+    expect(recommend({ leave: 0, chips: ["자주 쉬기"], conditions: NO_CONDITIONS })).toEqual([]);
   });
 });
 

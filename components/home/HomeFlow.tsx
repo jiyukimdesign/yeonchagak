@@ -29,6 +29,8 @@ export default function HomeFlow() {
   const [step, setStep] = useState(0);
   const [sheetPlan, setSheetPlan] = useState<Plan | null>(null);
   const [headline, setHeadline] = useState<HeadlinePart[]>([]);
+  // 자주 쉬기를 골라 계산했을 때만 결과를 세로 스크롤 목록으로 보여 준다
+  const [listView, setListView] = useState(false);
   const [leave, setLeave] = useState(DEFAULT_LEAVE);
   const [chips, setChips] = useState<string[]>(["최대한 길게"]);
   const [excludeMonths, setExcludeMonths] = useState<number[]>([]);
@@ -42,6 +44,7 @@ export default function HomeFlow() {
     const next = await planner.run({ leave, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
     // 계산할 때 고른 칩과 나온 조합 전체 기준으로 헤드라인 문구를 정한다
     setHeadline(buildHeadline(next.plans, chips));
+    setListView(chips.includes("자주 쉬기"));
     setView("result");
   };
 
@@ -51,6 +54,7 @@ export default function HomeFlow() {
         <ResultPager
           plans={result.plans}
           headline={headline}
+          list={listView}
           note={result.note}
           onAddCalendar={setSheetPlan}
           onInvite={() => copyInvite(result.leave, result.excludeMonths)}
