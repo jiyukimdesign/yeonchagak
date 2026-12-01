@@ -24,7 +24,6 @@ import { Input } from "@/components/ui/input"
 import Legend from "@/components/Legend"
 import Logo from "@/components/Logo"
 import MonthCalendar from "@/components/MonthCalendar"
-import { BonusBadge } from "@/components/PlanCard"
 import { CalendarSheetDemo, ConditionChipDemo, MonthToggleDemo, PlayStyleDemo, StepperDemo } from "./BrandDemos"
 
 export const metadata: Metadata = { title: "디자인 시스템 · 연차각" }
@@ -160,10 +159,9 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section title="연차각 컴포넌트">
-        <Row label="Logo · STAGE 배지 · 덤 배지 (+N일 덤 = 총 연휴 − 연차)">
+        <Row label="Logo · STAGE 배지">
           <Logo />
           <span className="rounded-full bg-board px-3 py-1 text-[11px] font-black tracking-wider text-white">STAGE 2027</span>
-          <BonusBadge days={9} />
         </Row>
         <div className="max-w-[440px] space-y-6">
           <div className="space-y-2">

@@ -15,11 +15,19 @@ const SHAPES: Record<string, number[][]> = {
   "주말 붙이기": [[1, 1], [1, 1]],
 };
 
+/** 조각 아이콘: 블록 하나만 민트색, 나머지는 흐린 회색. 선택돼서 배경이 어두워지면 회색은 흐린 흰색으로 바뀐다 */
 function Piece({ shape }: { shape: number[][] }) {
+  const cells = shape.flat();
+  const accent = cells.findIndex((on) => on === 1);
   return (
     <span className="inline-grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${shape[0].length}, 9px)` }} aria-hidden>
-      {shape.flat().map((on, i) => (
-        <span key={i} className={`h-[9px] w-[9px] rounded-[2px] ${on ? "bg-pink-edge" : ""}`} />
+      {cells.map((on, i) => (
+        <span
+          key={i}
+          className={`h-[9px] w-[9px] rounded-[2px] ${
+            !on ? "" : i === accent ? "bg-pink" : "bg-gray-300 group-aria-pressed/button:bg-white/40"
+          }`}
+        />
       ))}
     </span>
   );

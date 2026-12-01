@@ -12,7 +12,6 @@ import { commonPlans } from "@/lib/common";
 import { DEFAULT_LEAVE } from "@/lib/invite";
 import type { Plan } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { BonusBadge, bonusDays } from "@/components/PlanCard";
 import { Card } from "@/components/ui/card";
 
 interface Props {
@@ -100,7 +99,6 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
                             <span className="num text-[44px] font-black leading-none">{totalDays}</span>
                             <span className="text-lg font-bold">일 연휴</span>
                           </p>
-                          <BonusBadge days={bonusDays(plan)} />
                         </div>
                         <p className="num text-sm text-white/60">
                           {labelDate(plan.start)} ~ {labelDate(plan.end)}
