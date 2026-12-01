@@ -1,4 +1,6 @@
 "use client";
+import { Button } from "@/components/ui/button";
+
 
 interface Props {
   options: readonly string[];
@@ -12,19 +14,16 @@ export default function ChipGroup({ options, selected, onToggle }: Props) {
       {options.map((option) => {
         const on = selected.includes(option);
         return (
-          <button
+          <Button
             key={option}
             type="button"
+            variant="chip"
+            size="chip"
             aria-pressed={on}
             onClick={() => onToggle(option)}
-            className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
-              on
-                ? "border-ink bg-ink text-white"
-                : "border-gray-300 bg-white text-ink hover:border-gray-400"
-            }`}
           >
             {option}
-          </button>
+          </Button>
         );
       })}
     </div>

@@ -15,6 +15,8 @@ import { DEFAULT_LEAVE } from "@/lib/invite";
 import { efficiency, planTitle } from "@/lib/text";
 import CompactStepper from "./CompactStepper";
 import YearOverview from "./YearOverview";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 const OVERVIEW_LEGEND = [
   { label: "연차", className: "bg-ink" },
@@ -79,27 +81,29 @@ export default function WebHome() {
             <label htmlFor="web-condition" className="block text-xs text-gray-500">
               조건 추가
             </label>
-            <textarea
+            <Textarea
               id="web-condition"
               rows={3}
               maxLength={MAX_CONDITION}
               value={condition}
               onChange={(e) => setCondition(e.target.value)}
               placeholder="예: 6월은 빼줘"
-              className="w-full resize-none rounded-control border border-gray-200 bg-paper p-3 text-sm outline-none transition-colors focus:border-ink"
+              className="resize-none rounded-control border-gray-200 bg-paper p-3 text-sm"
             />
             <ConditionSuggestions condition={condition} max={MAX_CONDITION} onChange={setCondition} />
             <p className="num text-right text-xs text-gray-500">
               {condition.length}/{MAX_CONDITION}
             </p>
-            <button
+            <Button
               type="button"
+              variant="accent"
+              size="cta"
               onClick={handleRecalc}
               disabled={planner.loading}
-              className="btn-accent w-full"
+              className="w-full"
             >
               {planner.loading ? "연차각 재보는 중…" : "연차각 재보기"}
-            </button>
+            </Button>
           </section>
         </aside>
 
@@ -201,16 +205,17 @@ export default function WebHome() {
                   <MonthCalendar plan={selected} />
                   <Legend />
                   <div className="grid grid-cols-2 gap-3 pt-1">
-                    <button type="button" onClick={() => addCalendar(selected)} className="btn-ink">
+                    <Button type="button" variant="ink" size="cta" onClick={() => addCalendar(selected)}>
                       캘린더에 담기
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="accent"
+                      size="cta"
                       onClick={() => result && copyInvite(result.leave, result.excludeMonths)}
-                      className="btn-accent"
                     >
                       친구랑 맞춰보기
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </section>

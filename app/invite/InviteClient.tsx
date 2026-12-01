@@ -11,6 +11,9 @@ import { labelDate, planStats } from "@/lib/calendar";
 import { commonPlans } from "@/lib/common";
 import { DEFAULT_LEAVE } from "@/lib/invite";
 import type { Plan } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 interface Props {
   hostLeave: number;
@@ -60,9 +63,9 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
             <MonthToggle selected={myExclude} onToggle={toggleMonth} />
           </div>
 
-          <button type="button" onClick={handleFind} className="btn-accent w-full text-lg">
+          <Button type="button" variant="accent" size="cta" onClick={handleFind} className="w-full text-lg">
             같이 쉬는 날 찾기
-          </button>
+          </Button>
         </section>
 
         <section className="space-y-4">
@@ -86,9 +89,9 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
                 result.map((plan, i) => {
                   const { totalDays, leaveCount } = planStats(plan);
                   return (
-                    <article
+                    <Card
                       key={plan.id}
-                      className="reveal space-y-5 rounded-panel border border-line bg-white p-5"
+                      className="reveal block space-y-5 rounded-panel bg-white p-5 shadow-none ring-line"
                       style={{ "--d": `${i * 80}ms` } as CSSProperties}
                     >
                       <div className="space-y-2">
@@ -97,9 +100,9 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
                             <span className="num text-[44px] font-bold leading-none">{totalDays}</span>
                             <span className="text-lg font-bold">일 연휴</span>
                           </p>
-                          <span className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">
+                          <Badge className="h-auto bg-ink px-3 py-1 text-xs font-bold text-white">
                             연차 <span className="num">{leaveCount}</span>개
-                          </span>
+                          </Badge>
                         </div>
                         <p className="num text-sm text-gray-600">
                           {labelDate(plan.start)} ~ {labelDate(plan.end)}
@@ -114,7 +117,7 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
                         ))}
                       </div>
                       <p className="border-t border-line pt-4 text-sm">{plan.why}</p>
-                    </article>
+                    </Card>
                   );
                 })
               )}

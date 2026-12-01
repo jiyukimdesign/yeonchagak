@@ -4,6 +4,9 @@ import type { CSSProperties } from "react";
 import { labelDate, planStats } from "@/lib/calendar";
 import type { Plan } from "@/lib/types";
 import MonthCalendar from "./MonthCalendar";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 interface Props {
   plan: Plan;
@@ -16,8 +19,8 @@ export default function PlanCard({ plan, index = 0, onAddCalendar }: Props) {
   const { totalDays, leaveCount } = planStats(plan);
 
   return (
-    <article
-      className="reveal space-y-5 rounded-panel border border-line bg-white p-5"
+    <Card
+      className="reveal block space-y-5 rounded-panel bg-white p-5 shadow-none ring-line"
       style={{ "--d": `${index * 80}ms` } as CSSProperties}
     >
       <div className="space-y-2">
@@ -28,13 +31,13 @@ export default function PlanCard({ plan, index = 0, onAddCalendar }: Props) {
           </p>
           <span className="flex items-center gap-1.5 pb-1">
             {plan.notPreferred && (
-              <span className="rounded-full bg-gray-100 px-2 py-1 text-[11px] font-bold text-gray-600">
+              <Badge variant="secondary" className="h-auto bg-gray-100 px-2 py-1 text-[11px] font-bold text-gray-600">
                 선호 달 아님
-              </span>
+              </Badge>
             )}
-            <span className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">
+            <Badge className="h-auto bg-ink px-3 py-1 text-xs font-bold text-white">
               연차 <span className="num">{leaveCount}</span>개
-            </span>
+            </Badge>
           </span>
         </div>
         <p className="num text-sm text-gray-600">
@@ -43,9 +46,9 @@ export default function PlanCard({ plan, index = 0, onAddCalendar }: Props) {
       </div>
       <MonthCalendar plan={plan} />
       <p className="border-t border-line pt-4 text-sm">{plan.why}</p>
-      <button type="button" onClick={onAddCalendar} className="btn-accent w-full">
+      <Button type="button" variant="accent" size="cta" onClick={onAddCalendar} className="w-full">
         캘린더에 담기
-      </button>
-    </article>
+      </Button>
+    </Card>
   );
 }

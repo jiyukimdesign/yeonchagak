@@ -1,4 +1,6 @@
 "use client";
+import { Button } from "@/components/ui/button";
+
 
 interface Props {
   selected: readonly number[];
@@ -13,19 +15,17 @@ export default function MonthToggle({ selected, onToggle }: Props) {
       {MONTHS.map((month) => {
         const on = selected.includes(month);
         return (
-          <button
+          <Button
             key={month}
             type="button"
+            variant="month"
+            size="month"
             aria-pressed={on}
             onClick={() => onToggle(month)}
-            className={`num rounded-control border py-3 text-sm font-medium transition-colors ${
-              on
-                ? "border-brand bg-brand text-white"
-                : "border-gray-300 bg-white text-ink hover:border-gray-400"
-            }`}
+            className="num"
           >
             {month}월
-          </button>
+          </Button>
         );
       })}
     </div>

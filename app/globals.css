@@ -160,17 +160,8 @@
     @apply inline-flex items-center justify-center rounded-control px-4 py-3.5 font-bold transition-colors active:translate-y-px disabled:opacity-60;
   }
 
-  .btn-accent {
-    @apply inline-flex items-center justify-center rounded-control px-4 py-3.5 font-bold transition-colors active:translate-y-px disabled:opacity-60 bg-brand text-white hover:bg-brand-dark;
-  }
 
-  .btn-ink {
-    @apply inline-flex items-center justify-center rounded-control px-4 py-3.5 font-bold transition-colors active:translate-y-px disabled:opacity-60 bg-ink text-white hover:bg-gray-800;
-  }
 
-  .btn-line {
-    @apply inline-flex items-center justify-center rounded-control px-4 py-3.5 font-bold transition-colors active:translate-y-px disabled:opacity-60 border border-gray-300 bg-white hover:bg-gray-50;
-  }
 
   /* 결과가 나올 때 한 번만 올라오며 나타난다 */
   .reveal {

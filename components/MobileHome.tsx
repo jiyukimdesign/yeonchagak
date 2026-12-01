@@ -13,6 +13,8 @@ import PlanCard from "./PlanCard";
 import { useToast } from "./Toast";
 import { usePlanActions } from "./usePlanActions";
 import { usePlanner } from "./usePlanner";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function MobileHome() {
   const [view, setView] = useState<"input" | "result">("input");
@@ -66,16 +68,17 @@ export default function MobileHome() {
             </div>
           )}
           <div className="grid grid-cols-2 gap-3 pt-2">
-            <button
+            <Button
               type="button"
+              variant="accent"
+              size="cta"
               onClick={() => copyInvite(result.leave, result.excludeMonths)}
-              className="btn-accent"
             >
               친구랑 맞춰보기
-            </button>
-            <button type="button" onClick={() => setView("input")} className="btn-line">
+            </Button>
+            <Button type="button" variant="line" size="cta" onClick={() => setView("input")}>
               조건 바꾸기
-            </button>
+            </Button>
           </div>
         </section>
         {toast}
@@ -104,14 +107,14 @@ export default function MobileHome() {
           <label htmlFor="condition" className="text-sm font-bold">
             추가 조건
           </label>
-          <textarea
+          <Textarea
             id="condition"
             rows={2}
             maxLength={MAX_CONDITION}
             value={condition}
             onChange={(e) => setCondition(e.target.value)}
             placeholder="예: 6월은 빼줘"
-            className="w-full resize-none rounded-control border border-gray-300 bg-white p-3 text-sm outline-none transition-colors focus:border-ink"
+            className="resize-none rounded-control border-gray-300 bg-white p-3 text-sm"
           />
           <ConditionSuggestions condition={condition} max={MAX_CONDITION} onChange={setCondition} />
           <p className="num text-right text-xs text-gray-500">
@@ -119,14 +122,16 @@ export default function MobileHome() {
           </p>
         </div>
 
-        <button
+        <Button
           type="button"
+          variant="accent"
+          size="cta"
           onClick={handleRecalc}
           disabled={planner.loading}
-          className="btn-accent w-full text-lg"
+          className="w-full text-lg"
         >
           {planner.loading ? "연차각 재보는 중…" : "연차각 재보기"}
-        </button>
+        </Button>
       </section>
       {toast}
     </>
