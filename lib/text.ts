@@ -15,12 +15,16 @@ export function commonWhy(plan: Range): string {
   return `둘 다 연차 ${leaveCount}개로 ${totalDays}일 쉬어요`;
 }
 
-/** 연휴 구간에 걸린 공휴일 이름 (등장 순서, 중복 제거) */
+/** 대체공휴일에 달력과 이름 목록에서 쓰는 표시 */
+export const SUBSTITUTE = "대체";
+
+/** 연휴 구간에 걸린 공휴일 이름 (등장 순서, 중복 제거, 대체공휴일 제외) */
 export function holidayNames(plan: Pick<Plan, "start" | "end">): string[] {
   const names: string[] = [];
   for (let d = plan.start; d <= plan.end; d = addDays(d, 1)) {
     const name = holidayName(d);
-    if (name && !names.includes(name)) names.push(name);
+    // "대체"는 원래 공휴일 옆에 붙는 표시라서 이름 목록에는 넣지 않는다
+    if (name && name !== SUBSTITUTE && !names.includes(name)) names.push(name);
   }
   return names;
 }
@@ -68,4 +72,22 @@ export function planReason(plan: Range & { why: string }): string {
   if (leaveCount === 0) return `연차 없이 쉬는 ${title}예요`;
   const perLeave = Math.round((totalDays / leaveCount) * 10) / 10;
   return `${title}에 연차 ${leaveCount}개를 붙였어요 · 1개당 ${perLeave}일`;
+}
+
+/** 화면에 줄여 쓰는 공휴일 이름의 원래 이름 */
+const FULL_HOLIDAY_NAME: Record<string, string> = { 부처님: "부처님오신날" };
+
+/** 카드 부제: "노동절 · 어린이날 · 부처님오신날 연휴". 공휴일이 없으면 "주말 연휴" */
+export function holidayLine(plan: Pick<Plan, "start" | "end">): string {
+  const names = holidayNames(plan).map((n) => FULL_HOLIDAY_NAME[n] ?? n);
+  return `${names.length > 0 ? names.join(" · ") : "주말"} 연휴`;
+}
+
+/** 효율을 소수점 대신 문장으로: "연차 1개로 2일 넘게 쉬어요". 연차 1개로 2일 이상일 때만 쓴다 */
+export function efficiencyLine(plan: Range): string | null {
+  const { leaveCount, totalDays } = planStats(plan);
+  if (leaveCount === 0) return null;
+  const ratio = totalDays / leaveCount;
+  if (ratio < 2) return null;
+  return Number.isInteger(ratio) ? `연차 1개로 ${ratio}일 쉬어요` : `연차 1개로 ${Math.floor(ratio)}일 넘게 쉬어요`;
 }

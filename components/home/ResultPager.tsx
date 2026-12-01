@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { labelDate, planStats } from "@/lib/calendar";
+import { longDate, planBreakdown, planStats } from "@/lib/calendar";
 import type { HeadlinePart } from "@/lib/headline";
-import { planReason } from "@/lib/text";
+import { defaultWhy, efficiencyLine, holidayLine } from "@/lib/text";
 import type { Plan } from "@/lib/types";
 import MonthCalendar from "@/components/MonthCalendar";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,37 @@ interface Props {
   onAddCalendar: (plan: Plan) => void;
   onInvite: () => void;
   onBack: () => void;
+}
+
+const CHIP = "num inline-flex items-center rounded-[8px] px-2 py-1 text-xs font-black text-ink";
+
+/** 하단 박스: 연차 8일 + 공휴일 4일 + 주말 5일 = 17일 쉼. 칩 색은 달력 블록 색과 같다 */
+function Breakdown({ plan }: { plan: Plan }) {
+  const b = planBreakdown(plan);
+  const parts = [
+    { label: "연차", n: b.leave, className: "bg-pink-soft" },
+    { label: "공휴일", n: b.holiday, className: "bg-white" },
+    { label: "주말", n: b.weekend, className: "bg-white" },
+  ].filter((p) => p.n > 0);
+  // AI가 쓴 이유가 있으면 그것을, 없으면 효율을 문장으로 쓴다
+  const sentence = plan.why && plan.why !== defaultWhy(plan) ? plan.why : efficiencyLine(plan);
+  return (
+    <div className="space-y-2 rounded-control bg-board-deep px-3 py-3">
+      <p className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-white/90">
+        {parts.map((p, i) => (
+          <span key={p.label} className="inline-flex items-center gap-1.5">
+            {i > 0 && <span aria-hidden>+</span>}
+            <span className={`${CHIP} ${p.className}`}>
+              {p.label} {p.n}일
+            </span>
+          </span>
+        ))}
+        <span aria-hidden>=</span>
+        <span className="num text-[15px] font-black text-pink">{b.total}일 쉼</span>
+      </p>
+      {sentence && <p className="text-xs text-white/70">{sentence}</p>}
+    </div>
+  );
 }
 
 /** 결과 한 화면: 조합 카드를 한 장씩 좌우로 넘긴다. 스크롤 없이 버튼이 항상 보인다 */
@@ -62,35 +93,22 @@ export default function ResultPager({ plans, headline, note, onAddCalendar, onIn
         className="-mx-4 flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {plans.map((plan, i) => {
-          const s = planStats(plan);
           return (
             <article
               key={plan.id}
               aria-label={`조합 ${i + 1}`}
               className="mr-3 flex w-full shrink-0 snap-center flex-col gap-3 overflow-hidden rounded-panel bg-board p-4 text-white last:mr-0"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <p className="flex items-baseline gap-1">
-                    <span className="num text-[32px] font-black leading-none">{s.totalDays}</span>
-                    <span className="text-base font-bold">일 연휴</span>
-                  </p>
-                  <p className="num text-xs text-white/60">
-                    {labelDate(plan.start)} ~ {labelDate(plan.end)}
-                  </p>
-                </div>
+              <div className="space-y-1">
+                <p className="num text-[20px] font-black leading-tight">
+                  {longDate(plan.start)} – {longDate(plan.end)}
+                </p>
+                <p className="text-xs text-white/60">{holidayLine(plan)}</p>
               </div>
               <div className="min-h-0 flex-1 overflow-hidden">
                 <MonthCalendar plan={plan} compact />
               </div>
-              <div className="flex items-center gap-3 rounded-control bg-board-deep px-3 py-2.5">
-                <span className="num text-2xl font-black text-pink">{String(s.leaveCount).padStart(2, "0")}</span>
-                <p className="text-xs leading-snug text-white/90">
-                  <span className="font-bold">연차 블록 {s.leaveCount}개</span>
-                  <br />
-                  {planReason(plan)}
-                </p>
-              </div>
+              <Breakdown plan={plan} />
             </article>
           );
         })}

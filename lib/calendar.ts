@@ -36,6 +36,12 @@ export function shortDate(iso: string): string {
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
 }
 
+/** "4월 30일(금)" */
+export function longDate(iso: string): string {
+  const d = parseDate(iso);
+  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${WEEKDAYS[weekday(iso)]})`;
+}
+
 export function labelDate(iso: string): string {
   return `${shortDate(iso)}(${WEEKDAYS[weekday(iso)]})`;
 }
@@ -81,6 +87,17 @@ export function planStats(plan: Pick<Plan, "start" | "end" | "leaveDates">) {
     totalDays: diffDays(plan.start, plan.end) + 1,
     leaveCount: plan.leaveDates.length,
   };
+}
+
+/** 연휴가 어떻게 만들어졌는지: 연차 + 공휴일 + 주말 = 총 일수 (달력 블록 색과 같은 구분) */
+export function planBreakdown(plan: Pick<Plan, "start" | "end" | "leaveDates">) {
+  const leave = new Set(plan.leaveDates);
+  const counts = { leave: 0, holiday: 0, weekend: 0 };
+  for (let d = plan.start; d <= plan.end; d = addDays(d, 1)) {
+    const { kind } = classifyDay(d, leave, true);
+    if (kind === "leave" || kind === "holiday" || kind === "weekend") counts[kind] += 1;
+  }
+  return { ...counts, total: diffDays(plan.start, plan.end) + 1 };
 }
 
 export function monthsBetween(start: string, end: string): { year: number; month: number }[] {

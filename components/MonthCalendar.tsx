@@ -48,7 +48,7 @@ export default function MonthCalendar({ plan, compact }: Props) {
 
   return (
     <section>
-      <h3 className="mb-3 text-center text-sm font-bold text-white">
+      <h3 className="mb-4 mt-4 text-center text-sm font-bold text-white">
         <span className="num">{title}</span>
       </h3>
       <div className="grid grid-cols-7 gap-x-1 gap-y-8 text-center text-xs">
@@ -59,8 +59,9 @@ export default function MonthCalendar({ plan, compact }: Props) {
         ))}
         {dates.map((date) => {
           const day = classifyDay(date, leave, inPlan(date));
-          // 블록 아래 글씨: 연차는 "연차", 공휴일은 이어지는 날마다 이름을 쓴다
-          const label = day.kind === "leave" ? "연차" : day.kind === "holiday" ? day.name : undefined;
+          // 블록 아래 글씨: 연차는 "연차", 공휴일은 이어지는 날마다 이름, 주말은 "주말"
+          // 연휴 구간 안의 주말에만 "주말"을 쓴다(구간 밖 칸은 kind가 outside라 글씨가 없다)
+          const label = day.kind === "leave" ? "연차" : day.kind === "holiday" ? day.name : day.kind === "weekend" ? "주말" : undefined;
           const dayNum = Number(date.slice(8));
           // 달이 바뀌는 1일은 "5/1"로 써서 경계를 알려 준다
           const numText = dayNum === 1 && date !== plan.start ? `${Number(date.slice(5, 7))}/1` : dayNum;
@@ -73,7 +74,7 @@ export default function MonthCalendar({ plan, compact }: Props) {
               </span>
               {/* 연차·공휴일 이름은 블록 밖, 아래에 둔다 */}
               {label && (
-                <span className="absolute inset-x-0 top-[calc(100%+8px)] text-[10px] font-bold leading-[1.1] text-white/80">
+                <span className={`absolute inset-x-0 top-[calc(100%+8px)] text-[10px] leading-[1.1] ${day.kind === "leave" ? "font-bold text-white" : "font-normal text-white/80"}`}>
                   {labelLines(label).map((line) => (
                     <span key={line} className="block">
                       {line}
