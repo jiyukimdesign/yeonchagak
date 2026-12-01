@@ -11,6 +11,8 @@ const CLIENT_TIMEOUT_MS = 45_000;
 export interface PlanResult extends PlanResponse {
   /** 이 결과를 계산할 때 쓴 연차 수 */
   leave: number;
+  /** 서버 호출이 실패해 이 기기에서 칩만으로 계산했는지 */
+  usedFallback: boolean;
 }
 
 /** "연차각 재보기": 서버에서 계산하고, 서버가 실패하면 칩만으로 이 기기에서 계산한다 */
@@ -29,6 +31,7 @@ export function usePlanner(onToast: (message: string) => void) {
       preferMonths: request.preferMonths,
     };
     let data: PlanResponse;
+    let usedFallback = false;
     try {
       const response = await fetch("/api/plan", {
         method: "POST",
@@ -39,6 +42,7 @@ export function usePlanner(onToast: (message: string) => void) {
       if (!response.ok) throw new Error(`status ${response.status}`);
       data = (await response.json()) as PlanResponse;
     } catch {
+      usedFallback = true;
       data = {
         plans: recommend({
           leave: request.leave,
@@ -53,7 +57,7 @@ export function usePlanner(onToast: (message: string) => void) {
     }
 
     if (data.conditionIgnored) onToast("추가 조건은 빼고 짰어요");
-    const next = { ...data, leave: request.leave };
+    const next = { ...data, leave: request.leave, usedFallback };
     setResult(next);
     setLoading(false);
     return next;

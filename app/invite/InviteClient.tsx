@@ -9,6 +9,7 @@ import MonthToggle from "@/components/MonthToggle";
 import { useToast } from "@/components/Toast";
 import { labelDate, planStats } from "@/lib/calendar";
 import { commonPlans } from "@/lib/common";
+import { track } from "@/lib/track";
 import { DEFAULT_LEAVE } from "@/lib/invite";
 import type { Plan } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,11 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
   const [result, setResult] = useState<Plan[] | null>(null);
   const { toast, show } = useToast();
 
+  // Amplitude: 친구가 초대 링크를 열었다
+  useEffect(() => {
+    track("invite_funnel", { stage: "opened" });
+  }, []);
+
   useEffect(() => {
     if (invalid) show("초대 링크의 값이 이상해서 기본값으로 바꿨어요");
   }, [invalid, show]);
@@ -35,7 +41,12 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
       prev.includes(month) ? prev.filter((m) => m !== month) : [...prev, month],
     );
 
-  const handleFind = () => setResult(commonPlans(hostLeave, hostExclude, myLeave, myExclude));
+  const handleFind = () => {
+    const plans = commonPlans(hostLeave, hostExclude, myLeave, myExclude);
+    setResult(plans);
+    // Amplitude: 친구가 같이 쉬는 날을 찾았고, 겹치는 조합이 몇 개 나왔는지
+    track("invite_funnel", { stage: "searched", matches: plans.length });
+  };
 
   return (
     <>

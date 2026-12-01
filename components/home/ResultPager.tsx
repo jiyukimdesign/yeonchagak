@@ -15,6 +15,8 @@ interface Props {
   onAddCalendar: (plan: Plan) => void;
   onInvite: () => void;
   onBack: () => void;
+  /** 카드를 넘겨서 새 카드가 보일 때(처음 카드는 제외). index는 0부터 */
+  onCardViewed?: (index: number) => void;
 }
 
 const CHIP = "num inline-flex items-center rounded-[8px] px-2 py-1 text-xs font-black text-ink";
@@ -61,10 +63,11 @@ function PlanHead({ plan }: { plan: Plan }) {
 }
 
 /** 결과 한 화면: 조합 카드를 한 장씩 좌우로 넘긴다. 스크롤 없이 헤드라인과 버튼이 항상 보인다 */
-export default function ResultPager({ plans, headline, note, onAddCalendar, onInvite, onBack }: Props) {
+export default function ResultPager({ plans, headline, note, onAddCalendar, onInvite, onBack, onCardViewed }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const top = plans[0] ? planStats(plans[0]) : null;
+  const lastViewed = useRef(0);
 
   const go = (i: number) => {
     const el = ref.current;
@@ -101,7 +104,14 @@ export default function ResultPager({ plans, headline, note, onAddCalendar, onIn
 
       <div
         ref={ref}
-        onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        onScroll={(e) => {
+          const next = Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth);
+          setIndex(next);
+          if (next !== lastViewed.current) {
+            lastViewed.current = next;
+            onCardViewed?.(next);
+          }
+        }}
         className="-mx-4 flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {plans.map((plan, i) => (

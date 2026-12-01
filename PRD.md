@@ -78,7 +78,9 @@ Next.js(App Router) + Tailwind CSS / DB 없음 / Anthropic API(서버 라우트,
   - 노동절(5/1)과 제헌절(7/17)은 2026년부터 공휴일이다. 2027년에는 둘 다 토요일이라 5/3, 7/19이 대체공휴일이다.
   - 현충일(6/6)은 대체공휴일 대상이 아니다.
   - 대체공휴일은 달력 블록 아래에 원래 공휴일 이름 대신 "대체"라고 쓴다(예: 5/1 노동절, 5/3 대체). 카드 제목·이유 문구의 공휴일 이름에는 넣지 않는다.
-- 집계 이벤트: recalc_click, calendar_add, invite_copy
+- 집계 이벤트: recalc_click, calendar_add, invite_copy(Vercel Analytics)
+- Amplitude: 브라우저 SDK autocapture(페이지뷰·세션·폼·클릭)와 직접 보내는 이벤트 5종. 속성에는 숫자와 고정 선택지 이름만 넣고 직접 쓴 글은 넣지 않는다. 키는 `NEXT_PUBLIC_AMPLITUDE_API_KEY`(없으면 꺼짐).
+  - `step_viewed`(step, seconds_on_previous) · `plan_generated`(leave, half, chips, extras, exclude_months_count, plans_count, duration_ms, empty, used_fallback) · `plan_card_viewed`(card_index, cards_total, chips) · `calendar_add`(target, card_index, seconds_since_start) · `invite_funnel`(stage: copied/opened/searched, matches)
 
 ## 10. 마일스톤과 완료 기준
 - [x] M1: 화면 1~3이 더미 데이터로 동작(고정 조합 카드, 달력 칸 규칙, .ics 내려받기, 초대 링크 흐름)

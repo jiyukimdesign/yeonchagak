@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CHIP_OPTIONS, MAX_HALF } from "@/lib/api";
 import { CONDITION_LABELS, resolveConditions } from "@/lib/conditions";
 import { DEFAULT_LEAVE } from "@/lib/invite";
@@ -14,6 +14,7 @@ import { usePlanner } from "@/components/usePlanner";
 import { Button } from "@/components/ui/button";
 import CalendarSheet from "@/components/CalendarSheet";
 import { buildHeadline, type HeadlinePart } from "@/lib/headline";
+import { track } from "@/lib/track";
 import type { Plan } from "@/lib/types";
 import ResultPager from "./ResultPager";
 
@@ -40,8 +41,29 @@ export default function HomeFlow() {
   const { addCalendar, copyInvite } = usePlanActions(show);
   const result = planner.result;
 
+  // Amplitude: 입력 단계가 열릴 때마다 보낸다. 앞 단계에서 머문 시간으로 이탈 지점을 본다
+  const stepOpenedAt = useRef(Date.now());
+  useEffect(() => {
+    const now = Date.now();
+    track("step_viewed", { step: step + 1, seconds_on_previous: Math.round((now - stepOpenedAt.current) / 1000) });
+    stepOpenedAt.current = now;
+  }, [step]);
+
   const handleRecalc = async () => {
+    const startedAt = Date.now();
     const next = await planner.run({ leave, half, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
+    // Amplitude: 어떤 조건으로 결과가 나왔는지(글로 쓴 값은 보내지 않는다)
+    track("plan_generated", {
+      leave,
+      half,
+      chips,
+      extras,
+      exclude_months_count: excludeMonths.length,
+      plans_count: next.plans.length,
+      duration_ms: Date.now() - startedAt,
+      empty: next.plans.length === 0,
+      used_fallback: next.usedFallback,
+    });
     // 계산할 때 고른 칩과 나온 조합 전체 기준으로 헤드라인 문구를 정한다
     setHeadline(buildHeadline(next.plans, chips));
     setView("result");
@@ -55,6 +77,7 @@ export default function HomeFlow() {
           headline={headline}
           note={result.note}
           onAddCalendar={setSheetPlan}
+          onCardViewed={(index) => track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips })}
           onInvite={() => copyInvite(result.leave, result.excludeMonths)}
           onBack={() => {
             setStep(0);
@@ -121,7 +144,7 @@ export default function HomeFlow() {
       )}
       <CalendarSheet
         open={sheetPlan !== null}
-        onPick={(target) => sheetPlan && addCalendar(sheetPlan, target)}
+        onPick={(target) => sheetPlan && addCalendar(sheetPlan, target, result ? result.plans.indexOf(sheetPlan) : 0)}
         onClose={() => setSheetPlan(null)}
       />
       {toast}

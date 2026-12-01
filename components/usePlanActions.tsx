@@ -3,14 +3,17 @@
 import { trackEvent } from "@/lib/analytics";
 import { type CalendarTarget, googleCalendarUrl, outlookCalendarUrl } from "@/lib/calendarLinks";
 import { icsPath } from "@/lib/icsRequest";
+import { secondsSinceStart, track } from "@/lib/track";
 import { buildInviteUrl } from "@/lib/invite";
 import type { Plan } from "@/lib/types";
 
 /** 캘린더 담기·초대 링크 복사. 모바일과 웹 화면이 함께 쓴다 */
 export function usePlanActions(show: (message: string) => void) {
   /** 고른 캘린더로 일정을 보낸다. 네이버는 공개된 추가 주소가 없어 파일을 받아 가져오기를 안내한다 */
-  const addCalendar = (plan: Plan, target: CalendarTarget) => {
+  const addCalendar = (plan: Plan, target: CalendarTarget, cardIndex = 0) => {
     trackEvent("calendar_add");
+    // Amplitude: 어떤 캘린더를, 몇 번째 카드를, 시작 후 몇 초에 담았는지
+    track("calendar_add", { target, card_index: cardIndex + 1, seconds_since_start: secondsSinceStart() });
     switch (target) {
       case "apple":
         // 서버가 text/calendar로 내려 주는 주소로 이동하면 아이폰·맥 사파리가 "캘린더에 추가" 창을 띄운다
@@ -39,6 +42,7 @@ export function usePlanActions(show: (message: string) => void) {
     try {
       await navigator.clipboard.writeText(url);
       trackEvent("invite_copy");
+      track("invite_funnel", { stage: "copied" });
       show("초대 링크를 복사했어요");
     } catch {
       show("링크 복사에 실패했어요");
