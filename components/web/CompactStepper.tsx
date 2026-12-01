@@ -23,7 +23,7 @@ export default function CompactStepper({ value, onChange, min = 0, max = 25 }: P
         −
       </button>
       <div aria-live="polite">
-        <span className="num text-[44px] font-bold leading-none text-accent">{value}</span>
+        <span className="num text-[44px] font-bold leading-none text-brand">{value}</span>
         <span className="ml-0.5 text-base font-bold">개</span>
       </div>
       <button

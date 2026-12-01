@@ -7,7 +7,7 @@ const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 /** 한눈에 보기 색: 연차 = 검정, 공휴일 = 연한 빨강 + 빨간 테두리, 주말 = 연한 회색 */
 const OVERVIEW_CLASS: Record<DayKind, string> = {
   leave: "bg-ink text-white",
-  holiday: "border border-accent bg-tint text-ink",
+  holiday: "border border-brand bg-tint text-ink",
   weekend: "bg-gray-100 text-gray-500",
   outside: "text-ink",
 };

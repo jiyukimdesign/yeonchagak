@@ -18,7 +18,7 @@ import YearOverview from "./YearOverview";
 
 const OVERVIEW_LEGEND = [
   { label: "연차", className: "bg-ink" },
-  { label: "공휴일", className: "border border-accent bg-tint" },
+  { label: "공휴일", className: "border border-brand bg-tint" },
   { label: "주말", className: "bg-gray-200" },
 ];
 
@@ -107,8 +107,8 @@ export default function WebHome() {
           <div className="flex items-end justify-between gap-6">
             {top ? (
               <h1 className={HEADLINE}>
-                연차 <span className="num text-accent">{top.leaveCount}개</span>로{" "}
-                <span className="num text-accent">{top.totalDays}일</span>,
+                연차 <span className="num text-brand">{top.leaveCount}개</span>로{" "}
+                <span className="num text-brand">{top.totalDays}일</span>,
                 <br />
                 2027 연차각 나왔습니다
               </h1>
@@ -116,13 +116,13 @@ export default function WebHome() {
               <h1 className={HEADLINE}>
                 조건에 맞는 연휴가
                 <br />
-                <span className="text-accent">없어요</span>
+                <span className="text-brand">없어요</span>
               </h1>
             ) : (
               <h1 className={HEADLINE}>
                 남은 연차로 가장 길게 쉬는
                 <br />
-                <span className="text-accent">2027년 연휴</span>를 찾아드려요
+                <span className="text-brand">2027년 연휴</span>를 찾아드려요
               </h1>
             )}
             <p className="flex shrink-0 items-center gap-3 pb-2 text-xs text-gray-600">

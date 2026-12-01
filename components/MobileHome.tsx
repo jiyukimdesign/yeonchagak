@@ -42,8 +42,8 @@ export default function MobileHome() {
             <>
               <div className="space-y-2">
                 <h1 className="text-[28px] font-bold leading-[1.25] tracking-tight">
-                  연차 <span className="num text-accent">{top.leaveCount}개</span>로{" "}
-                  <span className="num text-accent">{top.totalDays}일</span> 쉬어요
+                  연차 <span className="num text-brand">{top.leaveCount}개</span>로{" "}
+                  <span className="num text-brand">{top.totalDays}일</span> 쉬어요
                 </h1>
                 {result.note && <p className="text-sm text-gray-600">{result.note}</p>}
               </div>

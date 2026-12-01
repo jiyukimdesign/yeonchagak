@@ -48,7 +48,7 @@ export default function MonthCalendar({ plan }: Props) {
             </h3>
             <div className="grid grid-cols-7 gap-1 text-center text-xs">
               {WEEKDAYS.map((w, i) => (
-                <span key={w} className={`pb-1 ${i === 0 ? "text-accent" : "text-gray-500"}`}>
+                <span key={w} className={`pb-1 ${i === 0 ? "text-brand" : "text-gray-500"}`}>
                   {w}
                 </span>
               ))}

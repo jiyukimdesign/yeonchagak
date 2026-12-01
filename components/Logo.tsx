@@ -4,7 +4,7 @@ export default function Logo() {
       <span className="flex items-end gap-0.5" aria-hidden>
         <span className="h-2 w-2 rounded-sm bg-ink" />
         <span className="h-3 w-2 rounded-sm bg-ink" />
-        <span className="h-4 w-2 rounded-sm bg-accent" />
+        <span className="h-4 w-2 rounded-sm bg-brand" />
       </span>
       <span className="text-xl font-bold">연차각</span>
     </span>

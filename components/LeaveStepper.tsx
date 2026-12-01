@@ -23,7 +23,7 @@ export default function LeaveStepper({ value, onChange, min = 0, max = 25 }: Pro
         −
       </button>
       <div className="text-center" aria-live="polite">
-        <span className="num text-[72px] font-bold leading-none text-accent">{value}</span>
+        <span className="num text-[72px] font-bold leading-none text-brand">{value}</span>
         <span className="ml-1 text-xl font-bold">개</span>
       </div>
       <button

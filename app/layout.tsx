@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Sans_KR } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { cn } from "@/lib/utils";
 
 const noto = Noto_Sans_KR({
   subsets: ["latin"],
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={noto.variable}>
+    <html lang="ko" className={cn("font-sans", noto.variable)}>
       <body className="font-sans">
         <main className="mx-auto min-h-screen w-full max-w-[480px] px-4 pb-24 pt-8 lg:max-w-[1080px] lg:px-10 lg:pt-8">
           {children}
