@@ -15,3 +15,13 @@ export function track(event: string, properties?: Record<string, string | number
   if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY) return;
   amplitude.track(event, properties);
 }
+
+/**
+ * 쌓여 있는 이벤트를 지금 보내고, 최대 maxMs까지만 기다린다.
+ * 페이지를 이동하기 직전에 부르면 이동하는 순간 이벤트가 사라지는 것을 막는다.
+ * 키가 없거나 전송이 늦어도 maxMs 뒤에는 그냥 진행한다.
+ */
+export async function flushTracking(maxMs = 400): Promise<void> {
+  if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY) return;
+  await Promise.race([amplitude.flush().promise, new Promise<void>((resolve) => setTimeout(resolve, maxMs))]);
+}
