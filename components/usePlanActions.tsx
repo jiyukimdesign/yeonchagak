@@ -53,10 +53,11 @@ export function usePlanActions(show: (message: string) => void) {
     const canShare = typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches;
     if (canShare) {
       try {
+        // 문구와 링크를 text 하나에 줄바꿈 한 번으로 이어 붙인다. text와 url을 따로 주면 카카오톡이
+        // 둘 사이에 빈 줄을 하나 더 넣는다
         await navigator.share({
           title: "연차각 · 같이 쉬는 날 찾기",
-          text: `상대방은 연차가 ${leave}개 있네요. 같이 쉬는 날을 맞춰봐요!`,
-          url,
+          text: `상대방은 연차가 ${leave}개 있네요. 같이 쉬는 날을 맞춰봐요!\n${url}`,
         });
         trackEvent("invite_copy");
         track("invite_funnel", { stage: "shared" });
