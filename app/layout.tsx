@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Jua, Noto_Sans_KR } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import AmplitudeInit from "@/components/AmplitudeInit";
 import { cn } from "@/lib/utils";
 
 const noto = Noto_Sans_KR({
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <Analytics />
+        <AmplitudeInit />
       </body>
     </html>
   );

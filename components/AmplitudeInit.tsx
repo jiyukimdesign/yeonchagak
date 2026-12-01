@@ -1,0 +1,27 @@
+"use client";
+
+import * as amplitude from "@amplitude/analytics-browser";
+import { useEffect } from "react";
+
+/**
+ * Amplitude 초기화. 브라우저에서만 한 번 실행한다.
+ * autocapture: 페이지뷰, 클릭(elementInteractions), 폼 입력(formInteractions)을 자동으로 보낸다.
+ * 키(NEXT_PUBLIC_AMPLITUDE_API_KEY)가 없으면 아무것도 하지 않는다.
+ */
+export default function AmplitudeInit() {
+  useEffect(() => {
+    const apiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
+    if (!apiKey) return;
+    amplitude.init(apiKey, {
+      autocapture: {
+        pageViews: true,
+        sessions: true,
+        formInteractions: true,
+        // 클릭은 기본으로 꺼져 있어서 직접 켠다
+        elementInteractions: true,
+      },
+    });
+  }, []);
+
+  return null;
+}

@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@amplitude/analytics-browser": "^2.50.1",
     "@anthropic-ai/sdk": "^1.15.0",
     "@base-ui/react": "^1.9.0",
     "@tailwindcss/postcss": "^4.3.5",
