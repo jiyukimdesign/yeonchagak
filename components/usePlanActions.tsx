@@ -2,7 +2,7 @@
 
 import { trackEvent } from "@/lib/analytics";
 import { type CalendarTarget, googleCalendarUrl, outlookCalendarUrl } from "@/lib/calendarLinks";
-import { downloadIcs, openIcs } from "@/lib/ics";
+import { icsPath } from "@/lib/icsRequest";
 import { buildInviteUrl } from "@/lib/invite";
 import type { Plan } from "@/lib/types";
 
@@ -13,7 +13,8 @@ export function usePlanActions(show: (message: string) => void) {
     trackEvent("calendar_add");
     switch (target) {
       case "apple":
-        openIcs(plan);
+        // 서버가 text/calendar로 내려 주는 주소로 이동하면 아이폰·맥 사파리가 "캘린더에 추가" 창을 띄운다
+        window.location.href = icsPath(plan, false);
         break;
       case "google":
         window.open(googleCalendarUrl(plan), "_blank", "noopener");
@@ -22,11 +23,11 @@ export function usePlanActions(show: (message: string) => void) {
         window.open(outlookCalendarUrl(plan), "_blank", "noopener");
         break;
       case "naver":
-        downloadIcs(plan);
+        window.location.href = icsPath(plan, true);
         show("파일을 받았어요. 네이버 캘린더에서 가져오기 해 주세요");
         break;
       case "file":
-        downloadIcs(plan);
+        window.location.href = icsPath(plan, true);
         show("캘린더 파일을 내려받았어요");
         break;
     }

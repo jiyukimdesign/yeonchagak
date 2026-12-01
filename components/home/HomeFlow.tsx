@@ -6,7 +6,6 @@ import { CONDITION_LABELS, resolveConditions } from "@/lib/conditions";
 import { DEFAULT_LEAVE } from "@/lib/invite";
 import ChipGroup from "@/components/ChipGroup";
 import LeaveStepper from "@/components/LeaveStepper";
-import Logo from "@/components/Logo";
 import MonthToggle from "@/components/MonthToggle";
 import PlayStyleCards from "@/components/PlayStyleCards";
 import { useToast } from "@/components/Toast";
@@ -62,12 +61,9 @@ export default function HomeFlow() {
         />
       ) : (
         <>
-          <div className="flex items-center justify-between">
-            <Logo />
-            <span className="num rounded-full bg-board px-3 py-1 text-[11px] font-black tracking-wider text-white">
-              STAGE {step + 1} / {TITLES.length}
-            </span>
-          </div>
+          <p className="num py-2 text-center text-sm font-black tracking-wider text-gray-500">
+            STAGE {step + 1} / {TITLES.length}
+          </p>
           <div className="flex gap-2" aria-hidden>
             {TITLES.map((_, i) => (
               <span key={i} className={`h-2.5 flex-1 rounded-full ${i <= step ? "bg-board" : "bg-gray-300"}`} />
@@ -105,12 +101,11 @@ export default function HomeFlow() {
             </Button>
             {step < LAST_STEP ? (
               <Button type="button" variant="accent" size="cta" onClick={() => setStep(step + 1)}>
-                다음 →
+                다음
               </Button>
             ) : (
-              <Button type="button" variant="accent" size="cta" onClick={handleRecalc} disabled={planner.loading} className="justify-between px-6 text-lg font-black">
-                <span>{planner.loading ? "재보는 중…" : "연차각 재보기"}</span>
-                <span aria-hidden>→</span>
+              <Button type="button" variant="accent" size="cta" onClick={handleRecalc} disabled={planner.loading} className="text-lg font-black">
+                {planner.loading ? "재보는 중…" : "연차각 재보기"}
               </Button>
             )}
           </div>
