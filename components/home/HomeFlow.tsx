@@ -144,7 +144,7 @@ export default function HomeFlow() {
       )}
       <CalendarSheet
         open={sheetPlan !== null}
-        onPick={(target) => sheetPlan && addCalendar(sheetPlan, target, result ? result.plans.indexOf(sheetPlan) : 0)}
+        onPick={(target) => (sheetPlan ? addCalendar(sheetPlan, target, result ? result.plans.indexOf(sheetPlan) : 0) : undefined)}
         onClose={() => setSheetPlan(null)}
       />
       {toast}

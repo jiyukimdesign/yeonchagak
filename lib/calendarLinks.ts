@@ -4,11 +4,11 @@ import type { Plan } from "./types";
 export type CalendarTarget = "apple" | "google" | "outlook" | "naver" | "file";
 
 export const CALENDAR_OPTIONS: readonly { target: CalendarTarget; label: string; hint: string }[] = [
-  { target: "apple", label: "애플 캘린더", hint: "열면 추가 창이 떠요" },
+  { target: "apple", label: "애플 캘린더", hint: "파일을 받아 열기" },
   { target: "google", label: "구글 캘린더", hint: "새 창에서 열려요" },
   { target: "outlook", label: "아웃룩 캘린더", hint: "새 창에서 열려요" },
   { target: "naver", label: "네이버 캘린더", hint: "파일을 받아 가져오기" },
-  { target: "file", label: "파일로 받기 (.ics)", hint: "다른 캘린더 앱용" },
+  { target: "file", label: "파일로 받기 (.ics)", hint: "파일만 받기" },
 ];
 
 /** 반차가 있으면 "반차: 4/30(앞), 5/17(뒤)"처럼 날짜를 알려 준다. 일정 시간은 정하지 않는다 */
@@ -28,6 +28,13 @@ function details(plan: Plan): { title: string; body: string } {
 }
 
 /** 구글 캘린더 일정 추가 화면. API 연동이 아니라 값이 채워진 주소로 이동한다. 종일 일정의 끝 날짜는 포함하지 않는 날짜(다음 날)를 쓴다 */
+/** 파일을 받는 항목을 고른 뒤 선택창에 남기는 안내. 같은 창에서 열리는 항목(구글·아웃룩)은 없다 */
+export const FILE_NOTICES: Partial<Record<CalendarTarget, string>> = {
+  apple: "일정 파일을 받았어요. 받은 파일을 열면 캘린더에 추가돼요. 크롬은 내려받기 표시줄에서 파일을 눌러요.",
+  naver: "일정 파일을 받았어요. 네이버 캘린더에서 가져오기로 이 파일을 올려 주세요.",
+  file: "일정 파일을 받았어요. 쓰는 캘린더 앱에서 이 파일을 열어 주세요.",
+};
+
 export function googleCalendarUrl(plan: Plan): string {
   const { title, body } = details(plan);
   const compact = (iso: string) => iso.replaceAll("-", "");

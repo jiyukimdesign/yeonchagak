@@ -1,7 +1,7 @@
 "use client";
 
 import { trackEvent } from "@/lib/analytics";
-import { type CalendarTarget, googleCalendarUrl, outlookCalendarUrl } from "@/lib/calendarLinks";
+import { type CalendarTarget, FILE_NOTICES, googleCalendarUrl, outlookCalendarUrl } from "@/lib/calendarLinks";
 import { icsPath } from "@/lib/icsRequest";
 import { flushTracking, secondsSinceStart, track } from "@/lib/track";
 import { buildInviteUrl } from "@/lib/invite";
@@ -17,7 +17,8 @@ export function usePlanActions(show: (message: string) => void) {
   };
 
   /** 고른 캘린더로 일정을 보낸다. 네이버는 공개된 추가 주소가 없어 파일을 받아 가져오기를 안내한다 */
-  const addCalendar = (plan: Plan, target: CalendarTarget, cardIndex = 0) => {
+  /** 선택창에 남길 안내 문구를 돌려준다. 없으면 선택창을 바로 닫는다 */
+  const addCalendar = (plan: Plan, target: CalendarTarget, cardIndex = 0): string | undefined => {
     trackEvent("calendar_add");
     // Amplitude: 어떤 캘린더를, 몇 번째 카드를, 시작 후 몇 초에 담았는지
     track("calendar_add", { target, card_index: cardIndex + 1, seconds_since_start: secondsSinceStart() });
@@ -25,7 +26,8 @@ export function usePlanActions(show: (message: string) => void) {
       case "apple":
         // 서버가 text/calendar로 내려 주는 주소로 이동하면 아이폰·맥 사파리가 "캘린더에 추가" 창을 띄운다
         navigateAfterFlush(icsPath(plan, false));
-        break;
+        // 아이폰 사파리는 "캘린더에 추가" 창이 바로 떠서 안내가 필요 없다
+        return /iPhone|iPad|iPod/.test(navigator.userAgent) ? undefined : FILE_NOTICES.apple;
       case "google":
         window.open(googleCalendarUrl(plan), "_blank", "noopener");
         break;
@@ -34,12 +36,10 @@ export function usePlanActions(show: (message: string) => void) {
         break;
       case "naver":
         navigateAfterFlush(icsPath(plan, true));
-        show("파일을 받았어요. 네이버 캘린더에서 가져오기 해 주세요");
-        break;
+        return FILE_NOTICES.naver;
       case "file":
         navigateAfterFlush(icsPath(plan, true));
-        show("캘린더 파일을 내려받았어요");
-        break;
+        return FILE_NOTICES.file;
     }
   };
 

@@ -118,13 +118,16 @@ export default function ResultPager({ plans, headline, note, onAddCalendar, onIn
           <article
             key={plan.id}
             aria-label={`조합 ${i + 1}`}
-            className="mr-3 flex w-full shrink-0 snap-center flex-col gap-3 overflow-hidden rounded-panel bg-board p-4 text-white last:mr-0"
+            className="mr-3 flex min-h-0 w-full shrink-0 snap-center flex-col gap-3 overflow-hidden rounded-panel bg-board p-4 text-white last:mr-0"
           >
-            <PlanHead plan={plan} />
-            <div className="min-h-0 flex-1 overflow-hidden">
+            {/* 화면이 낮아 내용이 길어지면 이 영역만 스크롤하고, 아래 구성 박스는 제자리에 둔다 */}
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <PlanHead plan={plan} />
               <MonthCalendar plan={plan} compact />
             </div>
-            <Breakdown plan={plan} />
+            <div className="shrink-0">
+              <Breakdown plan={plan} />
+            </div>
           </article>
         ))}
       </div>
