@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import LeaveStepper from "@/components/LeaveStepper";
 import Legend from "@/components/Legend";
+import Logo from "@/components/Logo";
 import MonthCalendar from "@/components/MonthCalendar";
 import MonthToggle from "@/components/MonthToggle";
 import { useToast } from "@/components/Toast";
@@ -38,37 +39,35 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
     <>
       <div className="space-y-8 lg:grid lg:grid-cols-[400px_1fr] lg:items-start lg:gap-12 lg:space-y-0">
         <section className="space-y-8 lg:sticky lg:top-8">
-          <header className="space-y-3 rounded-2xl bg-tint p-4">
-            <p className="text-sm font-bold text-accent">연차각</p>
-            <h1 className="text-xl font-bold">친구가 같이 쉬는 날을 찾고 있어요</h1>
+          <header className="space-y-4 rounded-panel bg-tint p-5">
+            <Logo />
+            <h1 className="text-[22px] font-bold leading-tight tracking-tight">
+              친구가 같이 쉬는 날을 찾고 있어요
+            </h1>
             <p className="text-sm text-gray-700">
-              친구는 연차 {hostLeave}개
+              친구는 연차 <span className="num">{hostLeave}</span>개
               {hostExclude.length > 0 && ` · ${hostExclude.map((m) => `${m}월`).join(", ")} 제외`}
             </p>
           </header>
 
           <div className="space-y-3">
-            <p className="text-sm font-medium">내 남은 연차</p>
+            <p className="text-sm font-bold">내 남은 연차</p>
             <LeaveStepper value={myLeave} onChange={setMyLeave} />
           </div>
 
           <div className="space-y-3">
-            <p className="text-sm font-medium">피하고 싶은 달</p>
+            <p className="text-sm font-bold">피하고 싶은 달</p>
             <MonthToggle selected={myExclude} onToggle={toggleMonth} />
           </div>
 
-          <button
-            type="button"
-            onClick={handleFind}
-            className="w-full rounded-xl bg-accent py-4 text-lg font-bold text-white"
-          >
+          <button type="button" onClick={handleFind} className="btn-accent w-full text-lg">
             같이 쉬는 날 찾기
           </button>
         </section>
 
         <section className="space-y-4">
           {result === null ? (
-            <p className="hidden rounded-2xl border border-dashed border-gray-300 p-10 text-center text-sm text-gray-500 lg:block">
+            <p className="hidden rounded-panel border border-dashed border-gray-300 p-10 text-center text-sm text-gray-500 lg:block">
               &quot;같이 쉬는 날 찾기&quot;를 누르면
               <br />
               둘 다 쉬는 조합이 여기에 나와요
@@ -77,26 +76,35 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
             <>
               <Legend />
               {result.length === 0 ? (
-                <p className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm">
-                  겹치는 연휴가 없어요
-                </p>
+                <div className="space-y-2 rounded-panel border border-dashed border-gray-300 p-8 text-center">
+                  <p className="font-bold">겹치는 연휴가 없어요</p>
+                  <p className="text-sm text-gray-600">
+                    피하고 싶은 달이나 연차 수를 바꿔서 다시 찾아보세요.
+                  </p>
+                </div>
               ) : (
-                result.map((plan) => {
+                result.map((plan, i) => {
                   const { totalDays, leaveCount } = planStats(plan);
                   return (
                     <article
                       key={plan.id}
-                      className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4"
+                      className="reveal space-y-5 rounded-panel border border-line bg-white p-5"
+                      style={{ "--d": `${i * 80}ms` } as CSSProperties}
                     >
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-2xl font-bold">{totalDays}일 연휴</span>
-                        <span className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">
-                          연차 {leaveCount}개
-                        </span>
+                      <div className="space-y-2">
+                        <div className="flex items-end justify-between gap-3">
+                          <p className="flex items-baseline gap-1">
+                            <span className="num text-[44px] font-bold leading-none">{totalDays}</span>
+                            <span className="text-lg font-bold">일 연휴</span>
+                          </p>
+                          <span className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-white">
+                            연차 <span className="num">{leaveCount}</span>개
+                          </span>
+                        </div>
+                        <p className="num text-sm text-gray-600">
+                          {labelDate(plan.start)} ~ {labelDate(plan.end)}
+                        </p>
                       </div>
-                      <p className="text-sm text-gray-600">
-                        {labelDate(plan.start)} ~ {labelDate(plan.end)}
-                      </p>
                       <div className="grid gap-5 md:grid-cols-2">
                         {["나", "친구"].map((who) => (
                           <div key={who} className="space-y-2">
@@ -105,7 +113,7 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
                           </div>
                         ))}
                       </div>
-                      <p className="text-sm">{plan.why}</p>
+                      <p className="border-t border-line pt-4 text-sm">{plan.why}</p>
                     </article>
                   );
                 })

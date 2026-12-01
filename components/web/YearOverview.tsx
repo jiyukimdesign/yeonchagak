@@ -28,11 +28,13 @@ export default function YearOverview({ selected }: { selected: Plan | null }) {
       {MONTHS.map((month) => (
         <section
           key={month}
-          className={`rounded-2xl bg-white p-3 ${
-            planMonths.has(month) ? "ring-2 ring-ink" : "ring-1 ring-transparent"
+          className={`rounded-2xl bg-white p-3 transition-shadow ${
+            planMonths.has(month) ? "ring-2 ring-ink" : "ring-1 ring-line"
           }`}
         >
-          <h3 className="mb-2 text-xs font-bold">{month}월</h3>
+          <h3 className="mb-2 text-[13px] font-bold">
+            <span className="num">{month}</span>월
+          </h3>
           <div className="grid grid-cols-7 gap-[3px]">
             {monthCells(YEAR, month).map((date, i) => {
               if (!date) return <span key={`blank-${i}`} />;
@@ -40,7 +42,7 @@ export default function YearOverview({ selected }: { selected: Plan | null }) {
               return (
                 <span
                   key={date}
-                  className={`flex h-5 items-center justify-center rounded text-[10px] font-medium ${OVERVIEW_CLASS[kind]}`}
+                  className={`num flex h-[22px] items-center justify-center rounded-[6px] text-[11px] font-medium ${OVERVIEW_CLASS[kind]}`}
                 >
                   {Number(date.slice(8))}
                 </span>

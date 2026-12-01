@@ -11,7 +11,7 @@ import { DAY_CLASS } from "./dayStyles";
 
 const MAX_LABEL_CHARS = 4;
 
-/** 4글자를 넘는 이름은 반으로 나눠 두 줄로 쓴다 (부처님/오신날) */
+/** 4글자를 넘는 이름은 반으로 나눠 두 줄로 쓴다 */
 function labelLines(name: string): string[] {
   if (name.length <= MAX_LABEL_CHARS) return [name];
   const mid = Math.ceil(name.length / 2);
@@ -44,11 +44,11 @@ export default function MonthCalendar({ plan }: Props) {
         return (
           <section key={`${year}-${month}`}>
             <h3 className="mb-2 text-sm font-bold">
-              {year}년 {month}월
+              <span className="num">{year}</span>년 <span className="num">{month}</span>월
             </h3>
             <div className="grid grid-cols-7 gap-1 text-center text-xs">
-              {WEEKDAYS.map((w) => (
-                <span key={w} className="pb-1 text-gray-500">
+              {WEEKDAYS.map((w, i) => (
+                <span key={w} className={`pb-1 ${i === 0 ? "text-accent" : "text-gray-500"}`}>
                   {w}
                 </span>
               ))}
@@ -65,9 +65,9 @@ export default function MonthCalendar({ plan }: Props) {
                 return (
                   <span
                     key={date}
-                    className={`flex h-12 flex-col items-center justify-center rounded font-medium ${DAY_CLASS[day.kind]}`}
+                    className={`flex h-12 flex-col items-center justify-center rounded-cell font-medium ${DAY_CLASS[day.kind]}`}
                   >
-                    <span>{Number(date.slice(8))}</span>
+                    <span className="num text-[13px]">{Number(date.slice(8))}</span>
                     {label &&
                       labelLines(label).map((line) => (
                         <span key={line} className="text-[9px] font-normal leading-tight">

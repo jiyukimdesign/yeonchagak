@@ -8,6 +8,7 @@ import ChipGroup from "./ChipGroup";
 import ConditionSuggestions from "./ConditionSuggestions";
 import LeaveStepper from "./LeaveStepper";
 import Legend from "./Legend";
+import Logo from "./Logo";
 import PlanCard from "./PlanCard";
 import { useToast } from "./Toast";
 import { usePlanActions } from "./usePlanActions";
@@ -36,40 +37,43 @@ export default function MobileHome() {
     const top = result.plans[0] ? planStats(result.plans[0]) : null;
     return (
       <>
-        <section className="space-y-4">
+        <section className="space-y-5">
           {top ? (
             <>
-              <h1 className="text-2xl font-bold">
-                연차 {top.leaveCount}개로 {top.totalDays}일 쉬어요
-              </h1>
-              {result.note && <p className="text-sm text-gray-600">{result.note}</p>}
+              <div className="space-y-2">
+                <h1 className="text-[28px] font-bold leading-[1.25] tracking-tight">
+                  연차 <span className="num text-accent">{top.leaveCount}개</span>로{" "}
+                  <span className="num text-accent">{top.totalDays}일</span> 쉬어요
+                </h1>
+                {result.note && <p className="text-sm text-gray-600">{result.note}</p>}
+              </div>
               <Legend />
-              <div className="space-y-3">
-                {result.plans.map((plan) => (
-                  <PlanCard key={plan.id} plan={plan} onAddCalendar={() => addCalendar(plan)} />
+              <div className="space-y-4">
+                {result.plans.map((plan, i) => (
+                  <PlanCard
+                    key={plan.id}
+                    plan={plan}
+                    index={i}
+                    onAddCalendar={() => addCalendar(plan)}
+                  />
                 ))}
               </div>
             </>
           ) : (
-            <p className="rounded-2xl border border-gray-200 bg-white p-6 text-center text-sm">
-              조건에 맞는 연휴가 없어요.
-              <br />
-              칩이나 추가 조건을 바꿔 보세요.
-            </p>
+            <div className="space-y-2 rounded-panel border border-dashed border-gray-300 p-8 text-center">
+              <p className="font-bold">조건에 맞는 연휴가 없어요</p>
+              <p className="text-sm text-gray-600">칩이나 추가 조건을 바꿔서 다시 재보세요.</p>
+            </div>
           )}
           <div className="grid grid-cols-2 gap-3 pt-2">
             <button
               type="button"
               onClick={() => copyInvite(result.leave, result.excludeMonths)}
-              className="rounded-xl bg-accent py-4 font-bold text-white"
+              className="btn-accent"
             >
               친구랑 맞춰보기
             </button>
-            <button
-              type="button"
-              onClick={() => setView("input")}
-              className="rounded-xl border border-gray-300 bg-white py-4 font-bold"
-            >
+            <button type="button" onClick={() => setView("input")} className="btn-line">
               조건 바꾸기
             </button>
           </div>
@@ -82,20 +86,22 @@ export default function MobileHome() {
   return (
     <>
       <section className="space-y-8">
-        <header className="space-y-3">
-          <p className="text-sm font-bold text-accent">연차각</p>
-          <h1 className="text-2xl font-bold">2027년, 남은 연차 몇 개예요?</h1>
+        <header className="space-y-5">
+          <Logo />
+          <h1 className="text-[28px] font-bold leading-[1.25] tracking-tight">
+            2027년, 남은 연차 몇 개예요?
+          </h1>
         </header>
 
         <LeaveStepper value={leave} onChange={setLeave} />
 
         <div className="space-y-3">
-          <p className="text-sm font-medium">어떻게 쉬고 싶어요? (복수 선택)</p>
+          <p className="text-sm font-bold">어떻게 쉬고 싶어요? (복수 선택)</p>
           <ChipGroup options={CHIP_OPTIONS} selected={chips} onToggle={toggleChip} />
         </div>
 
-        <div className="space-y-2">
-          <label htmlFor="condition" className="text-sm font-medium">
+        <div className="space-y-3">
+          <label htmlFor="condition" className="text-sm font-bold">
             추가 조건
           </label>
           <textarea
@@ -105,10 +111,10 @@ export default function MobileHome() {
             value={condition}
             onChange={(e) => setCondition(e.target.value)}
             placeholder="예: 6월은 빼줘"
-            className="w-full resize-none rounded-xl border border-gray-300 bg-white p-3 text-sm outline-none focus:border-ink"
+            className="w-full resize-none rounded-control border border-gray-300 bg-white p-3 text-sm outline-none transition-colors focus:border-ink"
           />
           <ConditionSuggestions condition={condition} max={MAX_CONDITION} onChange={setCondition} />
-          <p className="text-right text-xs text-gray-500">
+          <p className="num text-right text-xs text-gray-500">
             {condition.length}/{MAX_CONDITION}
           </p>
         </div>
@@ -117,7 +123,7 @@ export default function MobileHome() {
           type="button"
           onClick={handleRecalc}
           disabled={planner.loading}
-          className="w-full rounded-xl bg-accent py-4 text-lg font-bold text-white disabled:opacity-60"
+          className="btn-accent w-full text-lg"
         >
           {planner.loading ? "연차각 재보는 중…" : "연차각 재보기"}
         </button>

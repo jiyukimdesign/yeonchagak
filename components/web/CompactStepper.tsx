@@ -7,6 +7,9 @@ interface Props {
   max?: number;
 }
 
+const buttonClass =
+  "flex h-10 w-10 items-center justify-center rounded-control text-xl font-bold transition-colors active:translate-y-px disabled:opacity-30";
+
 export default function CompactStepper({ value, onChange, min = 0, max = 25 }: Props) {
   return (
     <div className="flex items-center justify-between">
@@ -15,12 +18,12 @@ export default function CompactStepper({ value, onChange, min = 0, max = 25 }: P
         aria-label="연차 줄이기"
         disabled={value <= min}
         onClick={() => onChange(value - 1)}
-        className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-xl font-bold disabled:opacity-30"
+        className={`${buttonClass} bg-gray-100 hover:bg-gray-200`}
       >
         −
       </button>
       <div aria-live="polite">
-        <span className="text-4xl font-bold tabular-nums text-accent">{value}</span>
+        <span className="num text-[44px] font-bold leading-none text-accent">{value}</span>
         <span className="ml-0.5 text-base font-bold">개</span>
       </div>
       <button
@@ -28,7 +31,7 @@ export default function CompactStepper({ value, onChange, min = 0, max = 25 }: P
         aria-label="연차 늘리기"
         disabled={value >= max}
         onClick={() => onChange(value + 1)}
-        className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-xl font-bold text-white disabled:opacity-30"
+        className={`${buttonClass} bg-ink text-white hover:bg-gray-800`}
       >
         +
       </button>

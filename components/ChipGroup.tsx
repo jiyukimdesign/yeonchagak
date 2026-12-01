@@ -17,8 +17,10 @@ export default function ChipGroup({ options, selected, onToggle }: Props) {
             type="button"
             aria-pressed={on}
             onClick={() => onToggle(option)}
-            className={`rounded-full border px-4 py-2 text-sm font-medium ${
-              on ? "border-ink bg-ink text-white" : "border-gray-300 bg-white text-ink"
+            className={`rounded-full border px-4 py-2.5 text-sm font-medium transition-colors ${
+              on
+                ? "border-ink bg-ink text-white"
+                : "border-gray-300 bg-white text-ink hover:border-gray-400"
             }`}
           >
             {option}

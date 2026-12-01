@@ -18,8 +18,10 @@ export default function MonthToggle({ selected, onToggle }: Props) {
             type="button"
             aria-pressed={on}
             onClick={() => onToggle(month)}
-            className={`rounded-xl border py-3 text-sm font-medium ${
-              on ? "border-accent bg-accent text-white" : "border-gray-300 bg-white text-ink"
+            className={`num rounded-control border py-3 text-sm font-medium transition-colors ${
+              on
+                ? "border-accent bg-accent text-white"
+                : "border-gray-300 bg-white text-ink hover:border-gray-400"
             }`}
           >
             {month}월
