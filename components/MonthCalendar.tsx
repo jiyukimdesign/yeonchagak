@@ -43,12 +43,12 @@ export default function MonthCalendar({ plan }: Props) {
         const weeks = toWeeks(monthCells(year, month)).filter((week) => week.some(inPlan));
         return (
           <section key={`${year}-${month}`}>
-            <h3 className="mb-2 text-sm font-bold">
+            <h3 className="mb-3 text-sm font-bold text-white">
               <span className="num">{year}</span>년 <span className="num">{month}</span>월
             </h3>
             <div className="grid grid-cols-7 gap-1 text-center text-xs">
               {WEEKDAYS.map((w, i) => (
-                <span key={w} className={`pb-1 ${i === 0 ? "text-brand" : "text-gray-500"}`}>
+                <span key={w} className={`pb-1 ${i === 0 ? "text-pink" : "text-white/60"}`}>
                   {w}
                 </span>
               ))}
@@ -65,7 +65,7 @@ export default function MonthCalendar({ plan }: Props) {
                 return (
                   <span
                     key={date}
-                    className={`flex h-12 flex-col items-center justify-center rounded-cell font-medium ${DAY_CLASS[day.kind]}`}
+                    className={`flex h-12 flex-col items-center justify-center font-bold ${DAY_CLASS[day.kind]}`}
                   >
                     <span className="num text-[13px]">{Number(date.slice(8))}</span>
                     {label &&

@@ -6,6 +6,7 @@ import { CONDITION_LABELS, resolveConditions } from "@/lib/conditions";
 import { planStats } from "@/lib/calendar";
 import { DEFAULT_LEAVE } from "@/lib/invite";
 import ChipGroup from "./ChipGroup";
+import PlayStyleCards from "./PlayStyleCards";
 import LeaveStepper from "./LeaveStepper";
 import MonthToggle from "./MonthToggle";
 import Legend from "./Legend";
@@ -50,7 +51,7 @@ export default function MobileHome() {
           {top ? (
             <>
               <div className="space-y-2">
-                <h1 className="text-[28px] font-bold leading-[1.25] tracking-tight">
+                <h1 className="text-[28px] font-black leading-[1.25] tracking-tight">
                   연차 <span className="num text-brand">{top.leaveCount}개</span>로{" "}
                   <span className="num text-brand">{top.totalDays}일</span> 쉬어요
                 </h1>
@@ -97,17 +98,26 @@ export default function MobileHome() {
     <>
       <section className="space-y-8">
         <header className="space-y-5">
-          <Logo />
-          <h1 className="text-[28px] font-bold leading-[1.25] tracking-tight">
-            2027년, 남은 연차 몇 개예요?
+          <div className="flex items-center justify-between">
+            <Logo />
+            <span className="rounded-full bg-board px-3 py-1 text-[11px] font-black tracking-wider text-white">
+              STAGE 2027
+            </span>
+          </div>
+          <h1 className="text-[30px] font-black leading-[1.25] tracking-tight">
+            남은 연차 끼워서
+            <br />
+            <span className="text-brand">한 줄 클리어</span> 해볼까요?
           </h1>
         </header>
 
         <LeaveStepper value={leave} onChange={setLeave} />
 
         <div className="space-y-3">
-          <p className="text-sm font-bold">어떻게 쉬고 싶어요? (복수 선택)</p>
-          <ChipGroup options={CHIP_OPTIONS} selected={chips} onToggle={toggleChip} />
+          <p className="text-sm font-bold">
+            플레이 방식 <span className="font-normal text-gray-500">여러 개 골라도 돼요</span>
+          </p>
+          <PlayStyleCards options={CHIP_OPTIONS} selected={chips} onToggle={toggleChip} />
         </div>
 
         <div className="space-y-3">
@@ -115,8 +125,8 @@ export default function MobileHome() {
           <MonthToggle selected={excludeMonths} onToggle={toggleMonth} />
         </div>
 
-        <div className="space-y-3">
-          <p className="text-sm font-bold">추가 조건</p>
+        <div className="space-y-3 rounded-panel border border-dashed border-gray-300 bg-white p-4">
+          <p className="text-sm font-bold text-gray-500">조건</p>
           <ChipGroup options={CONDITION_LABELS} selected={extras} onToggle={toggleExtra} />
         </div>
 
@@ -126,9 +136,10 @@ export default function MobileHome() {
           size="cta"
           onClick={handleRecalc}
           disabled={planner.loading}
-          className="w-full text-lg"
+          className="w-full justify-between px-6 text-lg font-black"
         >
-          {planner.loading ? "연차각 재보는 중…" : "연차각 재보기"}
+          <span>{planner.loading ? "연차각 재보는 중…" : "연차각 재보기"}</span>
+          <span aria-hidden>→</span>
         </Button>
       </section>
       {toast}

@@ -21,10 +21,25 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import Legend from "@/components/Legend"
+import Logo from "@/components/Logo"
+import MonthCalendar from "@/components/MonthCalendar"
+import { LineClearBadge } from "@/components/PlanCard"
+import { ConditionChipDemo, MonthToggleDemo, PlayStyleDemo, StepperDemo } from "./BrandDemos"
 
 export const metadata: Metadata = { title: "디자인 시스템 · 연차각" }
 
 const buttonVariants = ["default", "outline", "secondary", "ghost", "destructive", "link"] as const
+const brandButtonVariants = ["accent", "ink", "line", "chip", "month", "play", "stepper", "stepperAlt"] as const
+
+/** 연차각 고유 색 토큰 (app/globals.css @theme). 클래스 이름은 bg-<name> */
+const tokens = [
+  { group: "바탕·글자", items: [["paper", "#f2f3f6"], ["ink", "#111827"], ["line", "#e2e4ea"]] },
+  { group: "테트리스 판", items: [["board", "#4b4f63"], ["board-deep", "#3d4154"], ["block", "#ffffff"], ["block-edge", "#c9ccd8"]] },
+  { group: "분홍 (연휴 블록)", items: [["pink", "#f6a6ab"], ["pink-soft", "#fbdde0"], ["pink-edge", "#e9777d"]] },
+  { group: "빨강 (버튼·강조)", items: [["brand", "#d93036"], ["hot", "#cf4f54"], ["hot-edge", "#a53a3f"]] },
+] as const
+const SAMPLE_PLAN = { start: "2027-09-11", end: "2027-09-19", leaveDates: ["2027-09-13", "2027-09-17"] }
 const buttonSizes = ["xs", "sm", "default", "lg"] as const
 const iconSizes = ["icon-xs", "icon-sm", "icon", "icon-lg"] as const
 const badgeVariants = ["default", "secondary", "destructive", "outline", "ghost", "link"] as const
@@ -53,7 +68,7 @@ export default function DesignSystemPage() {
       <header className="space-y-1">
         <h1 className="text-3xl font-bold">디자인 시스템</h1>
         <p className="text-muted-foreground">
-          shadcn/ui 컴포넌트를 variant와 상태별로 모아 본다. (button, input, card, badge, dialog)
+          shadcn/ui 컴포넌트와 연차각 토큰·테트리스 컴포넌트를 variant와 상태별로 모아 본다.
         </p>
       </header>
 
@@ -81,6 +96,92 @@ export default function DesignSystemPage() {
         <Row label="aria-invalid">
           <Button variant="outline" aria-invalid>invalid</Button>
         </Row>
+      </Section>
+
+      <Section title="연차각 토큰">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {tokens.map((g) => (
+            <div key={g.group} className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">{g.group}</p>
+              <div className="flex flex-wrap gap-3">
+                {g.items.map(([name, hex]) => (
+                  <div key={name} className="space-y-1 text-xs">
+                    <span className="block h-12 w-20 rounded-control border border-line" style={{ background: hex }} />
+                    <p className="font-bold">{name}</p>
+                    <p className="num text-muted-foreground">{hex}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <Row label="모서리 위계: panel 20px > control 12px > cell 8px">
+          <span className="rounded-panel bg-board px-6 py-4 text-white">panel</span>
+          <span className="rounded-control bg-board px-6 py-4 text-white">control</span>
+          <span className="rounded-cell bg-board px-6 py-4 text-white">cell</span>
+        </Row>
+        <Row label="블록 · 빈 칸 (.block / .slot)">
+          <div className="flex gap-2 rounded-panel bg-board p-4">
+            <span className="tile tile-white h-11 w-14" />
+            <span className="tile tile-pink h-11 w-14" />
+            <span className="slot h-11 w-14" />
+          </div>
+        </Row>
+      </Section>
+
+      <Section title="연차각 Button variant">
+        <Row label="variant">
+          {brandButtonVariants.map((v) => (
+            <Button key={v} variant={v} size="cta">{v}</Button>
+          ))}
+        </Row>
+        <Row label="aria-pressed (chip · month · play)">
+          {(["chip", "month", "play"] as const).map((v) => (
+            <Button key={v} variant={v} size="cta" aria-pressed>{v} pressed</Button>
+          ))}
+        </Row>
+        <Row label="판 위 버튼 (blockWhite · blockGhost)">
+          <div className="flex gap-3 rounded-panel bg-board p-4">
+            <Button variant="blockGhost" size="board">− 블록 빼기</Button>
+            <Button variant="blockWhite" size="board">+ 블록 넣기</Button>
+          </div>
+        </Row>
+        <Row label="disabled">
+          <Button variant="accent" size="cta" disabled>accent</Button>
+        </Row>
+      </Section>
+
+      <Section title="연차각 컴포넌트">
+        <Row label="Logo · STAGE 배지 · LINE CLEAR 배지">
+          <Logo />
+          <span className="rounded-full bg-board px-3 py-1 text-[11px] font-black tracking-wider text-white">STAGE 2027</span>
+          <LineClearBadge />
+        </Row>
+        <div className="max-w-[440px] space-y-6">
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">LeaveStepper (연차 블록 판)</p>
+            <StepperDemo />
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">PlayStyleCards (방식 칩)</p>
+            <PlayStyleDemo />
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">MonthToggle (피하고 싶은 달)</p>
+            <MonthToggleDemo />
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">ChipGroup (조건 칩)</p>
+            <ConditionChipDemo />
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">Legend · MonthCalendar (칸 규칙: 연차 / 연휴 / 연휴 밖)</p>
+            <Legend />
+            <div className="rounded-panel bg-board p-5">
+              <MonthCalendar plan={SAMPLE_PLAN} />
+            </div>
+          </div>
+        </div>
       </Section>
 
       <Section title="Input">

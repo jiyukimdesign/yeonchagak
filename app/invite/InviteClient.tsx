@@ -42,7 +42,7 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
     <>
       <div className="space-y-8 lg:grid lg:grid-cols-[400px_1fr] lg:items-start lg:gap-12 lg:space-y-0">
         <section className="space-y-8 lg:sticky lg:top-8">
-          <header className="space-y-4 rounded-panel bg-tint p-5">
+          <header className="space-y-4 rounded-panel bg-pink-soft p-5">
             <Logo />
             <h1 className="text-[22px] font-bold leading-tight tracking-tight">
               친구가 같이 쉬는 날을 찾고 있어요
@@ -55,7 +55,7 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
 
           <div className="space-y-3">
             <p className="text-sm font-bold">내 남은 연차</p>
-            <LeaveStepper value={myLeave} onChange={setMyLeave} />
+            <LeaveStepper value={myLeave} onChange={setMyLeave} label="내 연차 블록" />
           </div>
 
           <div className="space-y-3">
@@ -87,36 +87,35 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
                 </div>
               ) : (
                 result.map((plan, i) => {
-                  const { totalDays, leaveCount } = planStats(plan);
+                  const { totalDays } = planStats(plan);
                   return (
                     <Card
                       key={plan.id}
-                      className="reveal block space-y-5 rounded-panel bg-white p-5 shadow-none ring-line"
+                      className="reveal block space-y-5 rounded-panel bg-board p-5 text-white shadow-none ring-0"
                       style={{ "--d": `${i * 80}ms` } as CSSProperties}
                     >
                       <div className="space-y-2">
                         <div className="flex items-end justify-between gap-3">
                           <p className="flex items-baseline gap-1">
-                            <span className="num text-[44px] font-bold leading-none">{totalDays}</span>
+                            <span className="num text-[44px] font-black leading-none">{totalDays}</span>
                             <span className="text-lg font-bold">일 연휴</span>
                           </p>
-                          <Badge className="h-auto bg-ink px-3 py-1 text-xs font-bold text-white">
-                            연차 <span className="num">{leaveCount}</span>개
+                          <Badge className="tile tile-pink h-auto !text-hot-edge !shadow-none px-3 py-1 text-[11px] font-black tracking-wider">LINE CLEAR
                           </Badge>
                         </div>
-                        <p className="num text-sm text-gray-600">
+                        <p className="num text-sm text-white/60">
                           {labelDate(plan.start)} ~ {labelDate(plan.end)}
                         </p>
                       </div>
                       <div className="grid gap-5 md:grid-cols-2">
                         {["나", "친구"].map((who) => (
                           <div key={who} className="space-y-2">
-                            <p className="text-xs font-bold text-gray-500">{who}</p>
+                            <p className="text-xs font-bold text-white/60">{who}</p>
                             <MonthCalendar plan={plan} />
                           </div>
                         ))}
                       </div>
-                      <p className="border-t border-line pt-4 text-sm">{plan.why}</p>
+                      <p className="rounded-control bg-board-deep px-4 py-3 text-sm text-white/90">{plan.why}</p>
                     </Card>
                   );
                 })

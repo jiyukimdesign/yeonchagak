@@ -35,16 +35,70 @@
 
 /* 연차각 고유 색: shadcn의 accent(중립 강조)와 이름이 겹치지 않게 brand로 쓴다 */
 @theme {
-  --color-paper: #f7f7f5;
+  --color-paper: #f2f3f6;
   --color-ink: #111827;
   --color-brand: #d93036;
   --color-brand-dark: #b9252b;
   --color-tint: #fce4e4;
-  --color-line: #e5e5e0;
+  --color-line: #e2e4ea;
+  /* 테트리스 판: 슬레이트 판 위에 블록을 쌓는다 */
+  --color-board: #4b4f63;
+  --color-board-deep: #3d4154;
+  --color-block: #ffffff;
+  --color-block-edge: #c9ccd8;
+  --color-pink: #f6a6ab;
+  --color-pink-soft: #fbdde0;
+  --color-pink-edge: #e9777d;
+  --color-hot: #cf4f54;
+  --color-hot-edge: #a53a3f;
   /* 큰 패널 > 컨트롤 > 달력 칸 순으로 모서리를 줄여 위계를 만든다 */
   --radius-panel: 20px;
   --radius-control: 12px;
   --radius-cell: 8px;
+}
+
+/* 블록(tile)은 모양을 하나로 통일한다: 모서리 10px, 1.5px 테두리, 아래 3px 그림자.
+   테두리와 그림자는 같은 색(--edge)이고, 색만 tile-* 로 바꾼다. variant(aria-pressed:)와 함께 쓰려고 @utility로 정의한다 */
+@utility tile {
+  border: 1.5px solid var(--edge);
+  box-shadow: 0 3px 0 var(--edge);
+  border-radius: 10px;
+  transition: transform 0.08s, box-shadow 0.08s;
+  &:is(button):active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--edge);
+  }
+}
+@utility tile-white {
+  --edge: var(--color-block-edge);
+  background: var(--color-block);
+  color: var(--color-ink);
+}
+@utility tile-pink {
+  --edge: var(--color-pink-edge);
+  background: var(--color-pink-soft);
+  color: var(--color-hot-edge);
+}
+@utility tile-hot {
+  --edge: var(--color-hot-edge);
+  background: var(--color-hot);
+  color: #fff;
+}
+@utility tile-dark {
+  --edge: var(--color-board-deep);
+  background: var(--color-board);
+  color: #fff;
+}
+@utility tile-ghost {
+  --edge: rgb(255 255 255 / 0.4);
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+/* 빈 칸: 블록과 같은 크기·모서리, 점선 */
+@utility slot {
+  border: 1.5px dashed rgb(255 255 255 / 0.28);
+  border-radius: 10px;
 }
 
 @layer base {
@@ -77,7 +131,7 @@
     background: var(--color-tint);
   }
   :root {
-    --background: oklch(1 0 0);
+    --background: #f2f3f6;
     --foreground: oklch(0.147 0.004 49.25);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.147 0.004 49.25);
