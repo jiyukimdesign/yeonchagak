@@ -1,16 +1,10 @@
 import MobileHome from "@/components/MobileHome";
-import WebHome from "@/components/web/WebHome";
 
-// 모바일(1024px 미만)과 웹(lg 이상)은 화면을 따로 만든다
+// 모바일과 웹은 같은 화면을 쓴다. 웹에서는 가운데에 조금 더 넓게 놓는다
 export default function Home() {
   return (
-    <>
-      <div className="lg:hidden">
-        <MobileHome />
-      </div>
-      <div className="hidden lg:block">
-        <WebHome />
-      </div>
-    </>
+    <div className="mx-auto w-full max-w-[640px]">
+      <MobileHome />
+    </div>
   );
 }

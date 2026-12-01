@@ -8,6 +8,11 @@ export interface PlanRequest {
   leave: number;
   chips: string[];
   condition: string;
+  /** 사용자가 직접 고른 피하고 싶은 달(1~12). AI 없이도 적용한다 */
+  excludeMonths: number[];
+  /** 칩으로 고른 조건: 남겨둘 연차 수와 선호 달. AI 없이도 적용한다 */
+  keepLeave: number;
+  preferMonths: number[];
 }
 
 export interface PlanResponse {
@@ -20,21 +25,34 @@ export interface PlanResponse {
   conditionIgnored: boolean;
 }
 
+function toMonths(value: unknown[] | undefined): number[] {
+  const months = (value ?? []).filter(
+    (m): m is number => typeof m === "number" && Number.isInteger(m) && m >= 1 && m <= 12,
+  );
+  return [...new Set(months)].sort((a, b) => a - b);
+}
+
 /** 요청 본문을 검증하고 범위를 보정한다. 형식이 틀리면 null */
 export function parsePlanRequest(body: unknown): PlanRequest | null {
   if (typeof body !== "object" || body === null) return null;
-  const { leave, chips, condition } = body as Record<string, unknown>;
+  const { leave, chips, condition, excludeMonths, keepLeave, preferMonths } = body as Record<string, unknown>;
 
   if (typeof leave !== "number" || !Number.isInteger(leave) || leave < 0 || leave > MAX_LEAVE) {
     return null;
   }
   if (!Array.isArray(chips)) return null;
   if (condition !== undefined && typeof condition !== "string") return null;
+  if (excludeMonths !== undefined && !Array.isArray(excludeMonths)) return null;
+  if (preferMonths !== undefined && !Array.isArray(preferMonths)) return null;
+  if (keepLeave !== undefined && (typeof keepLeave !== "number" || !Number.isInteger(keepLeave))) return null;
 
   const allowed: readonly string[] = CHIP_OPTIONS;
   return {
     leave,
     chips: [...new Set(chips.filter((c): c is string => typeof c === "string" && allowed.includes(c)))],
     condition: (condition ?? "").trim().slice(0, MAX_CONDITION),
+    excludeMonths: toMonths(excludeMonths),
+    keepLeave: Math.min(Math.max(keepLeave ?? 0, 0), leave),
+    preferMonths: toMonths(preferMonths),
   };
 }

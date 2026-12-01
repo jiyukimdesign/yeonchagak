@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CHIP_OPTIONS, MAX_CONDITION } from "@/lib/api";
+import { CHIP_OPTIONS } from "@/lib/api";
+import { CONDITION_LABELS, resolveConditions } from "@/lib/conditions";
 import { planStats } from "@/lib/calendar";
 import { DEFAULT_LEAVE } from "@/lib/invite";
 import ChipGroup from "./ChipGroup";
-import ConditionSuggestions from "./ConditionSuggestions";
 import LeaveStepper from "./LeaveStepper";
+import MonthToggle from "./MonthToggle";
 import Legend from "./Legend";
 import Logo from "./Logo";
 import PlanCard from "./PlanCard";
@@ -14,13 +15,13 @@ import { useToast } from "./Toast";
 import { usePlanActions } from "./usePlanActions";
 import { usePlanner } from "./usePlanner";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 
 export default function MobileHome() {
   const [view, setView] = useState<"input" | "result">("input");
   const [leave, setLeave] = useState(DEFAULT_LEAVE);
   const [chips, setChips] = useState<string[]>(["최대한 길게"]);
-  const [condition, setCondition] = useState("");
+  const [excludeMonths, setExcludeMonths] = useState<number[]>([]);
+  const [extras, setExtras] = useState<string[]>([]);
   const { toast, show } = useToast();
   const planner = usePlanner(show);
   const { addCalendar, copyInvite } = usePlanActions(show);
@@ -29,8 +30,14 @@ export default function MobileHome() {
   const toggleChip = (chip: string) =>
     setChips((prev) => (prev.includes(chip) ? prev.filter((c) => c !== chip) : [...prev, chip]));
 
+  const toggleExtra = (label: string) =>
+    setExtras((prev) => (prev.includes(label) ? prev.filter((e) => e !== label) : [...prev, label]));
+
+  const toggleMonth = (month: number) =>
+    setExcludeMonths((prev) => (prev.includes(month) ? prev.filter((m) => m !== month) : [...prev, month]));
+
   const handleRecalc = async () => {
-    await planner.run({ leave, chips, condition: condition.trim() });
+    await planner.run({ leave, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
     setView("result");
     window.scrollTo(0, 0);
   };
@@ -104,22 +111,13 @@ export default function MobileHome() {
         </div>
 
         <div className="space-y-3">
-          <label htmlFor="condition" className="text-sm font-bold">
-            추가 조건
-          </label>
-          <Textarea
-            id="condition"
-            rows={2}
-            maxLength={MAX_CONDITION}
-            value={condition}
-            onChange={(e) => setCondition(e.target.value)}
-            placeholder="예: 6월은 빼줘"
-            className="resize-none rounded-control border-gray-300 bg-white p-3 text-sm"
-          />
-          <ConditionSuggestions condition={condition} max={MAX_CONDITION} onChange={setCondition} />
-          <p className="num text-right text-xs text-gray-500">
-            {condition.length}/{MAX_CONDITION}
-          </p>
+          <p className="text-sm font-bold">피하고 싶은 달</p>
+          <MonthToggle selected={excludeMonths} onToggle={toggleMonth} />
+        </div>
+
+        <div className="space-y-3">
+          <p className="text-sm font-bold">추가 조건</p>
+          <ChipGroup options={CONDITION_LABELS} selected={extras} onToggle={toggleExtra} />
         </div>
 
         <Button

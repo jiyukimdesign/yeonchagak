@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { interpretCondition, writeReasons } from "./ai";
 import type { PlanRequest, PlanResponse } from "./api";
-import { NO_CONDITIONS, recommend } from "./planner";
+import { NO_CONDITIONS, recommend, type Conditions } from "./planner";
 import { describeConditions } from "./text";
 
 /**
@@ -12,7 +12,15 @@ export async function buildPlanResponse(
   request: PlanRequest,
   client: Anthropic | null,
 ): Promise<PlanResponse> {
-  let conditions = NO_CONDITIONS;
+  // 직접 고른 달과 칩 조건은 AI와 상관없이 항상 적용한다
+  const manual = request.excludeMonths;
+  const hasManual = manual.length > 0 || request.keepLeave > 0 || request.preferMonths.length > 0;
+  let conditions: Conditions = {
+    ...NO_CONDITIONS,
+    excludeMonths: manual,
+    keepLeave: request.keepLeave,
+    preferMonths: request.preferMonths,
+  };
   let note: string | null = null;
   let conditionIgnored = false;
   let aiAvailable = client !== null;
@@ -20,13 +28,21 @@ export async function buildPlanResponse(
   if (request.condition !== "") {
     const interpreted = client ? await interpretCondition(client, request) : null;
     if (interpreted) {
-      conditions = interpreted;
-      note = interpreted.note || describeConditions(interpreted) || null;
+      const excludeMonths = [...new Set([...manual, ...interpreted.excludeMonths])].sort((a, b) => a - b);
+      conditions = {
+        ...interpreted,
+        excludeMonths,
+        keepLeave: Math.max(interpreted.keepLeave, request.keepLeave),
+        preferMonths: [...new Set([...interpreted.preferMonths, ...request.preferMonths])].sort((a, b) => a - b),
+      };
+      // 직접 고른 달이 있으면 AI 요약에 빠질 수 있어서 코드가 만든 요약을 쓴다
+      note = (!hasManual && interpreted.note) || describeConditions(conditions) || null;
     } else {
       conditionIgnored = true;
       aiAvailable = false;
     }
   }
+  if (note === null && hasManual) note = describeConditions(conditions) || null;
 
   const plans = recommend({ leave: request.leave, chips: request.chips, conditions });
 

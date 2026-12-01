@@ -20,7 +20,14 @@ function fakeClient(replies: { interpret?: Reply; reasons?: Reply }): Anthropic 
   return { messages: { create } } as unknown as Anthropic;
 }
 
-const request = (condition: string) => ({ leave: 7, chips: ["최대한 길게"], condition });
+const request = (condition: string, excludeMonths: number[] = [], keepLeave = 0, preferMonths: number[] = []) => ({
+  leave: 7,
+  chips: ["최대한 길게"],
+  condition,
+  excludeMonths,
+  keepLeave,
+  preferMonths,
+});
 
 describe("buildPlanResponse", () => {
   it("조건 해석이 되면 keepLeave를 빼고 계산하고, 이유와 요약을 쓴다", async () => {
@@ -69,6 +76,36 @@ describe("buildPlanResponse", () => {
     expect((await buildPlanResponse(request(""), null)).conditionIgnored).toBe(false);
   });
 
+  it("직접 고른 달은 AI 없이도 적용한다", async () => {
+    const res = await buildPlanResponse(request("", [5]), null);
+    expect(res.excludeMonths).toEqual([5]);
+    expect(res.note).toBe("5월 빼고 짰어요");
+    for (const p of res.plans) expect(p.leaveDates.some((d) => d.startsWith("2027-05"))).toBe(false);
+  });
+
+  it("직접 고른 달과 AI가 읽은 달을 합친다", async () => {
+    const client = fakeClient({
+      interpret: { excludeMonths: [6], keepLeave: 0, preferMonths: [], note: "6월 빼고 짰어요" },
+      reasons: { plans: [] },
+    });
+    const res = await buildPlanResponse(request("6월은 빼줘", [5]), client);
+    expect(res.excludeMonths).toEqual([5, 6]);
+    expect(res.note).toBe("5·6월 빼고 짰어요");
+  });
+
+  it("조건 해석이 실패해도 직접 고른 달은 남긴다", async () => {
+    const client = fakeClient({ interpret: new Error("timeout") });
+    const res = await buildPlanResponse(request("아무 말", [5]), client);
+    expect(res.conditionIgnored).toBe(true);
+    expect(res.excludeMonths).toEqual([5]);
+  });
+
+  it("칩 조건(남길 연차, 선호 달)은 AI 없이 적용한다", async () => {
+    const res = await buildPlanResponse(request("", [], 1, [9, 10, 11]), null);
+    expect(res.note).toBe("1개 남겨서, 9·10·11월 위주로 짰어요");
+    for (const p of res.plans) expect(p.leaveDates.length).toBeLessThanOrEqual(6);
+  });
+
   it("이유 작성이 실패해도 기본 문구로 결과를 준다", async () => {
     const client = fakeClient({ reasons: new Error("down") });
     const res = await buildPlanResponse(request(""), client);
@@ -99,6 +136,21 @@ describe("parsePlanRequest", () => {
     expect(parsePlanRequest({ leave: 1.5, chips: [] })).toBeNull();
     expect(parsePlanRequest({ leave: 8, chips: "x" })).toBeNull();
     expect(parsePlanRequest(null)).toBeNull();
+  });
+
+  it("제외 달은 1~12 정수만 남기고 중복을 없앤다", () => {
+    const req = parsePlanRequest({ leave: 8, chips: [], excludeMonths: [6, 6, 0, 13, 1.5, "7", 3] });
+    expect(req?.excludeMonths).toEqual([3, 6]);
+    expect(parsePlanRequest({ leave: 8, chips: [] })?.excludeMonths).toEqual([]);
+    expect(parsePlanRequest({ leave: 8, chips: [], excludeMonths: "6" })).toBeNull();
+  });
+
+  it("남길 연차는 0~연차 수로 보정하고 선호 달은 1~12만 남긴다", () => {
+    const req = parsePlanRequest({ leave: 3, chips: [], keepLeave: 9, preferMonths: [9, 13, 9] });
+    expect(req?.keepLeave).toBe(3);
+    expect(req?.preferMonths).toEqual([9]);
+    expect(parsePlanRequest({ leave: 3, chips: [], keepLeave: -2 })?.keepLeave).toBe(0);
+    expect(parsePlanRequest({ leave: 3, chips: [], keepLeave: 1.5 })).toBeNull();
   });
 
   it("알 수 없는 칩은 버리고 조건은 200자로 자른다", () => {

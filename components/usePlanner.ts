@@ -4,6 +4,7 @@ import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import type { PlanRequest, PlanResponse } from "@/lib/api";
 import { NO_CONDITIONS, recommend } from "@/lib/planner";
+import { describeConditions } from "@/lib/text";
 
 const CLIENT_TIMEOUT_MS = 45_000;
 
@@ -21,6 +22,12 @@ export function usePlanner(onToast: (message: string) => void) {
     trackEvent("recalc_click");
     setLoading(true);
 
+    const fallback = {
+      ...NO_CONDITIONS,
+      excludeMonths: request.excludeMonths,
+      keepLeave: request.keepLeave,
+      preferMonths: request.preferMonths,
+    };
     let data: PlanResponse;
     try {
       const response = await fetch("/api/plan", {
@@ -33,9 +40,13 @@ export function usePlanner(onToast: (message: string) => void) {
       data = (await response.json()) as PlanResponse;
     } catch {
       data = {
-        plans: recommend({ leave: request.leave, chips: request.chips, conditions: NO_CONDITIONS }),
-        note: null,
-        excludeMonths: [],
+        plans: recommend({
+          leave: request.leave,
+          chips: request.chips,
+          conditions: fallback,
+        }),
+        note: describeConditions(fallback) || null,
+        excludeMonths: request.excludeMonths,
         conditionIgnored: request.condition.trim() !== "",
       };
     }
