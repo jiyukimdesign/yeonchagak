@@ -57,12 +57,16 @@
   --radius-cell: 8px;
 }
 
-/* 블록(tile)은 모양을 하나로 통일한다: 모서리 10px, 1.5px 테두리, 아래 3px 그림자.
+/* 블록(tile)은 모양을 하나로 통일한다: 모서리 10px, 오른쪽·아래 2px 테두리, 아래 3px 그림자.
    테두리와 그림자는 같은 색(--edge)이고, 색만 tile-* 로 바꾼다. variant(aria-pressed:)와 함께 쓰려고 @utility로 정의한다 */
 @utility tile {
-  border: 1.5px solid var(--edge);
+  border: 2px solid var(--edge);
+  /* 버튼 기본 스타일(border 1px, border-transparent)보다 우선해서 span 블록과 버튼의 두께·색을 같게 한다 */
+  /* 위·왼쪽 테두리는 없애고 오른쪽·아래에만 둔다. 빛이 왼쪽 위에서 오는 느낌 */
+  border-width: 0 2px 2px 0 !important;
+  border-color: var(--edge) !important;
   box-shadow: 0 3px 0 var(--edge);
-  border-radius: 10px;
+  border-radius: 10px !important;
   transition: transform 0.08s, box-shadow 0.08s;
   &:is(button):active:not(:disabled) {
     transform: translateY(2px);
@@ -93,12 +97,13 @@
   --edge: rgb(255 255 255 / 0.4);
   background: transparent;
   color: #fff;
-  box-shadow: none;
 }
-/* 빈 칸: 블록과 같은 크기·모서리, 점선 */
+/* 빈 칸: 점선 테두리. 블록과 같은 두께·모서리, 그림자와 채움은 없다 */
 @utility slot {
-  border: 1.5px dashed rgb(255 255 255 / 0.28);
+  border: 2px dashed rgb(255 255 255 / 0.28);
   border-radius: 10px;
+  /* 블록은 아래 그림자 3px 때문에 눈에 보이는 높이가 3px 더 크다. 쓰는 곳에서 높이를 3px 키우고(!h-[..]), 아래 여백을 빼서 줄 높이는 그대로 둔다 */
+  margin-bottom: -3px;
 }
 
 @layer base {

@@ -120,11 +120,11 @@ export default function DesignSystemPage() {
           <span className="rounded-control bg-board px-6 py-4 text-white">control</span>
           <span className="rounded-cell bg-board px-6 py-4 text-white">cell</span>
         </Row>
-        <Row label="블록 · 빈 칸 (.block / .slot)">
+        <Row label="블록 · 빈 칸 (.tile / .slot)">
           <div className="flex gap-2 rounded-panel bg-board p-4">
             <span className="tile tile-white h-11 w-14" />
             <span className="tile tile-pink h-11 w-14" />
-            <span className="slot h-11 w-14" />
+            <span className="slot !h-[47px] w-14" />
           </div>
         </Row>
       </Section>

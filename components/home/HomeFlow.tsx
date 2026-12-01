@@ -1,0 +1,109 @@
+"use client";
+
+import { useState } from "react";
+import { CHIP_OPTIONS } from "@/lib/api";
+import { CONDITION_LABELS, resolveConditions } from "@/lib/conditions";
+import { DEFAULT_LEAVE } from "@/lib/invite";
+import ChipGroup from "@/components/ChipGroup";
+import LeaveStepper from "@/components/LeaveStepper";
+import Logo from "@/components/Logo";
+import MonthToggle from "@/components/MonthToggle";
+import PlayStyleCards from "@/components/PlayStyleCards";
+import { useToast } from "@/components/Toast";
+import { usePlanActions } from "@/components/usePlanActions";
+import { usePlanner } from "@/components/usePlanner";
+import { Button } from "@/components/ui/button";
+import ResultPager from "./ResultPager";
+
+const toggle = <T,>(list: T[], item: T) =>
+  list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+
+const TITLES = ["남은 연차가\n몇 개예요?", "어떻게\n쉬고 싶어요?", "피하고 싶은 달이\n있어요?"];
+const LAST_STEP = TITLES.length - 1;
+
+/** 메인: 스크롤 없이 한 화면에 한 가지만 묻는 3단계 입력 → 조합 카드를 한 장씩 넘기는 결과 */
+export default function HomeFlow() {
+  const [view, setView] = useState<"input" | "result">("input");
+  const [step, setStep] = useState(0);
+  const [leave, setLeave] = useState(DEFAULT_LEAVE);
+  const [chips, setChips] = useState<string[]>(["최대한 길게"]);
+  const [excludeMonths, setExcludeMonths] = useState<number[]>([]);
+  const [extras, setExtras] = useState<string[]>([]);
+  const { toast, show } = useToast();
+  const planner = usePlanner(show);
+  const { addCalendar, copyInvite } = usePlanActions(show);
+  const result = planner.result;
+
+  const handleRecalc = async () => {
+    await planner.run({ leave, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
+    setView("result");
+  };
+
+  return (
+    <div className="fixed inset-0 z-10 mx-auto flex w-full max-w-[480px] flex-col gap-3.5 overflow-hidden bg-paper px-4 pb-5 pt-5">
+      {view === "result" && result ? (
+        <ResultPager
+          plans={result.plans}
+          note={result.note}
+          onAddCalendar={addCalendar}
+          onInvite={() => copyInvite(result.leave, result.excludeMonths)}
+          onBack={() => setView("input")}
+        />
+      ) : (
+        <>
+          <div className="flex items-center justify-between">
+            <Logo />
+            <span className="num rounded-full bg-board px-3 py-1 text-[11px] font-black tracking-wider text-white">
+              STAGE {step + 1} / {TITLES.length}
+            </span>
+          </div>
+          <div className="flex gap-2" aria-hidden>
+            {TITLES.map((_, i) => (
+              <span key={i} className={`h-2.5 flex-1 rounded-full ${i <= step ? "bg-board" : "bg-gray-300"}`} />
+            ))}
+          </div>
+          <h1 className="whitespace-pre-line text-[30px] font-black leading-[1.25] tracking-tight">{TITLES[step]}</h1>
+          <div className="flex-1 space-y-5">
+            {step === 0 && <LeaveStepper value={leave} onChange={setLeave} />}
+            {step === 1 && (
+              <>
+                <div className="space-y-2">
+                  <p className="text-sm font-bold">
+                    플레이 방식 <span className="font-normal text-gray-500">여러 개 골라도 돼요</span>
+                  </p>
+                  <PlayStyleCards options={CHIP_OPTIONS} selected={chips} onToggle={(c) => setChips((p) => toggle(p, c))} />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-sm font-bold text-gray-500">조건</p>
+                  <ChipGroup options={CONDITION_LABELS} selected={extras} onToggle={(e) => setExtras((p) => toggle(p, e))} compact />
+                </div>
+              </>
+            )}
+            {step === 2 && (
+              <div className="space-y-3">
+                <p className="text-sm text-gray-600">없으면 그냥 넘어가도 돼요.</p>
+                <MonthToggle selected={excludeMonths} onToggle={(m) => setExcludeMonths((p) => toggle(p, m))} />
+              </div>
+            )}
+          </div>
+          <div className="grid grid-cols-[1fr_2fr] gap-3">
+            <Button type="button" variant="line" size="cta" disabled={step === 0} onClick={() => setStep(step - 1)}>
+              이전
+            </Button>
+            {step < LAST_STEP ? (
+              <Button type="button" variant="accent" size="cta" onClick={() => setStep(step + 1)}>
+                다음 →
+              </Button>
+            ) : (
+              <Button type="button" variant="accent" size="cta" onClick={handleRecalc} disabled={planner.loading} className="justify-between px-6 text-lg font-black">
+                <span>{planner.loading ? "재보는 중…" : "연차각 재보기"}</span>
+                <span aria-hidden>→</span>
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+      {toast}
+    </div>
+  );
+}

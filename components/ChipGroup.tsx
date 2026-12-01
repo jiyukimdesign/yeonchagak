@@ -6,11 +6,12 @@ interface Props {
   options: readonly string[];
   selected: readonly string[];
   onToggle: (option: string) => void;
+  compact?: boolean;
 }
 
-export default function ChipGroup({ options, selected, onToggle }: Props) {
+export default function ChipGroup({ options, selected, onToggle, compact }: Props) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-x-2 gap-y-3">
       {options.map((option) => {
         const on = selected.includes(option);
         return (
@@ -18,7 +19,7 @@ export default function ChipGroup({ options, selected, onToggle }: Props) {
             key={option}
             type="button"
             variant="chip"
-            size="chip"
+            size={compact ? "chipSm" : "chip"}
             aria-pressed={on}
             onClick={() => onToggle(option)}
           >

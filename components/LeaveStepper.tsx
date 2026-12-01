@@ -27,12 +27,9 @@ export default function LeaveStepper({ value, onChange, min = 0, max = 25, label
           {String(value).padStart(2, "0")}
         </span>
       </div>
-      <div className="grid grid-cols-5 gap-2" aria-hidden>
+      <div className="grid grid-cols-5 gap-x-2 gap-y-3" aria-hidden>
         {Array.from({ length: slots }, (_, i) => (
-          <span
-            key={i}
-            className={`h-11 ${i < value ? "tile tile-white" : "slot"}`}
-          />
+          <span key={i} className={i < value ? "tile tile-white h-11" : "slot !h-[47px]"} />
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3">

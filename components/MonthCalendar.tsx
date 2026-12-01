@@ -18,12 +18,20 @@ function labelLines(name: string): string[] {
   return [name.slice(0, mid), name.slice(mid)];
 }
 
+/** 점선 칸은 블록의 아래 그림자 3px만큼 더 키운다 */
+function cellHeight(outside: boolean, compact?: boolean): string {
+  if (compact) return outside ? "!h-[43px]" : "h-10";
+  return outside ? "!h-[51px]" : "h-12";
+}
+
 interface Props {
   plan: Pick<Plan, "start" | "end" | "leaveDates">;
+  /** 한 화면에 넣을 때 칸 높이를 줄인다 */
+  compact?: boolean;
 }
 
 /** 연휴가 걸친 주만 이어서 보여준다. 달이 바뀌어도 달력을 나누지 않고 한 판에 붙인다 */
-export default function MonthCalendar({ plan }: Props) {
+export default function MonthCalendar({ plan, compact }: Props) {
   const leave = new Set(plan.leaveDates);
   const inPlan = (date: string) => date >= plan.start && date <= plan.end;
 
@@ -44,7 +52,7 @@ export default function MonthCalendar({ plan }: Props) {
       <h3 className="mb-3 text-sm font-bold text-white">
         <span className="num">{title}</span>
       </h3>
-      <div className="grid grid-cols-7 gap-1 text-center text-xs">
+      <div className="grid grid-cols-7 gap-x-1 gap-y-2 text-center text-xs">
         {WEEKDAYS.map((w, i) => (
           <span key={w} className={`pb-1 ${i === 0 ? "text-pink" : "text-white/60"}`}>
             {w}
@@ -65,7 +73,7 @@ export default function MonthCalendar({ plan }: Props) {
           return (
             <span
               key={date}
-              className={`flex h-12 flex-col items-center justify-center font-bold ${DAY_CLASS[day.kind]}`}
+              className={`flex flex-col items-center justify-center font-bold ${DAY_CLASS[day.kind]} ${cellHeight(day.kind === "outside", compact)}`}
             >
               <span className="num text-[13px]">{numText}</span>
               {label &&

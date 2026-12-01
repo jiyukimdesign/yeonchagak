@@ -27,7 +27,7 @@ function Piece({ shape }: { shape: number[][] }) {
 
 export default function PlayStyleCards({ options, selected, onToggle }: Props) {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-4">
       {options.map((option) => (
         <Button
           key={option}

@@ -100,7 +100,7 @@ export default function InviteClient({ hostLeave, hostExclude, invalid }: Props)
                             <span className="num text-[44px] font-black leading-none">{totalDays}</span>
                             <span className="text-lg font-bold">일 연휴</span>
                           </p>
-                          <Badge className="tile tile-pink h-auto !text-hot-edge !shadow-none px-3 py-1 text-[11px] font-black tracking-wider">LINE CLEAR
+                          <Badge className="tile tile-pink h-auto !text-hot-edge px-3 py-1 text-[11px] font-black tracking-wider">LINE CLEAR
                           </Badge>
                         </div>
                         <p className="num text-sm text-white/60">
