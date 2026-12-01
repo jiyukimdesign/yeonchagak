@@ -80,7 +80,9 @@ Next.js(App Router) + Tailwind CSS / DB 없음 / Anthropic API(서버 라우트,
   - 연차 2개 → 9일 (9/11~9/19, 추석)
   - 연차 4개 → 9일 (12/25~1/2, 연말연시 패딩 케이스)
   - 진행 상태: 계산, 단위 테스트(26개), API 라우트, 실패 폴백은 완료. 실제 Anthropic 호출(조건 해석·이유 작성) 확인은 계정 크레딧을 충전한 뒤에 한다. 그때까지 AI 없이 칩만으로 동작한다.
-- [ ] M3: Vercel 배포, 실제 URL 접속과 집계 이벤트 3개 확인
+- [x] M3: Vercel 배포, 실제 URL 접속과 집계 이벤트 3개 확인
+  - 배포 URL: https://yeoncha-gak.vercel.app/
+  - 확인: 페이지 3개 200, 이벤트 3개(recalc_click, calendar_add, invite_copy) 실제 클릭 시 `/_vercel/insights/event` POST 200. Vercel 대시보드 Events 반영은 몇 분 뒤 직접 확인
 - 완료 기준: 직장인 동료 1명이 URL만 받고 설명 없이 60초 안에 연휴 조합을 받아 캘린더에 담는다
 
 ## 에이전트 작업 규칙
