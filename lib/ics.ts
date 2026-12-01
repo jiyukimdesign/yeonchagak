@@ -28,6 +28,14 @@ export function buildIcs(plan: Plan): string {
   ].join("\r\n");
 }
 
+/** 애플 기기에서는 파일을 바로 열어 "캘린더에 추가" 창을 띄운다. 그 외 브라우저에서는 내려받는다 */
+export function openIcs(plan: Plan): void {
+  const blob = new Blob([buildIcs(plan)], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  window.location.href = url;
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 export function downloadIcs(plan: Plan): void {
   const blob = new Blob([buildIcs(plan)], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);

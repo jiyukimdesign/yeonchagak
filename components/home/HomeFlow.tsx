@@ -13,6 +13,8 @@ import { useToast } from "@/components/Toast";
 import { usePlanActions } from "@/components/usePlanActions";
 import { usePlanner } from "@/components/usePlanner";
 import { Button } from "@/components/ui/button";
+import CalendarSheet from "@/components/CalendarSheet";
+import type { Plan } from "@/lib/types";
 import ResultPager from "./ResultPager";
 
 const toggle = <T,>(list: T[], item: T) =>
@@ -25,6 +27,7 @@ const LAST_STEP = TITLES.length - 1;
 export default function HomeFlow() {
   const [view, setView] = useState<"input" | "result">("input");
   const [step, setStep] = useState(0);
+  const [sheetPlan, setSheetPlan] = useState<Plan | null>(null);
   const [leave, setLeave] = useState(DEFAULT_LEAVE);
   const [chips, setChips] = useState<string[]>(["최대한 길게"]);
   const [excludeMonths, setExcludeMonths] = useState<number[]>([]);
@@ -45,7 +48,7 @@ export default function HomeFlow() {
         <ResultPager
           plans={result.plans}
           note={result.note}
-          onAddCalendar={addCalendar}
+          onAddCalendar={setSheetPlan}
           onInvite={() => copyInvite(result.leave, result.excludeMonths)}
           onBack={() => {
             setStep(0);
@@ -106,6 +109,11 @@ export default function HomeFlow() {
           </div>
         </>
       )}
+      <CalendarSheet
+        open={sheetPlan !== null}
+        onPick={(target) => sheetPlan && addCalendar(sheetPlan, target)}
+        onClose={() => setSheetPlan(null)}
+      />
       {toast}
     </div>
   );
