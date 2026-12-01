@@ -55,7 +55,7 @@ export function usePlanActions(show: (message: string) => void) {
       try {
         await navigator.share({
           title: "연차각 · 같이 쉬는 날 찾기",
-          text: `나는 연차 ${leave}개 있어요. 같이 쉬는 날 맞춰봐요!`,
+          text: `친구는 연차가 ${leave}개 있어요. 같이 쉬는 날 맞춰봐요!`,
           url,
         });
         trackEvent("invite_copy");
