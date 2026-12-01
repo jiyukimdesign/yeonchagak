@@ -3,8 +3,8 @@ import {
   addDays,
   classifyDay,
   holidayName,
-  monthCells,
   monthsBetween,
+  weekday,
 } from "@/lib/calendar";
 import type { Plan } from "@/lib/types";
 import { DAY_CLASS } from "./dayStyles";
@@ -18,69 +18,66 @@ function labelLines(name: string): string[] {
   return [name.slice(0, mid), name.slice(mid)];
 }
 
-function toWeeks(cells: (string | null)[]): (string | null)[][] {
-  const weeks: (string | null)[][] = [];
-  for (let i = 0; i < cells.length; i += 7) {
-    const week = cells.slice(i, i + 7);
-    while (week.length < 7) week.push(null);
-    weeks.push(week);
-  }
-  return weeks;
-}
-
 interface Props {
   plan: Pick<Plan, "start" | "end" | "leaveDates">;
 }
 
-/** 연휴가 걸친 달을 달력으로 보여준다. 연휴와 겹치는 주만 남긴다 */
+/** 연휴가 걸친 주만 이어서 보여준다. 달이 바뀌어도 달력을 나누지 않고 한 판에 붙인다 */
 export default function MonthCalendar({ plan }: Props) {
   const leave = new Set(plan.leaveDates);
-  const inPlan = (date: string | null) => !!date && date >= plan.start && date <= plan.end;
+  const inPlan = (date: string) => date >= plan.start && date <= plan.end;
+
+  const first = addDays(plan.start, -weekday(plan.start));
+  const last = addDays(plan.end, 6 - weekday(plan.end));
+  const dates: string[] = [];
+  for (let d = first; d <= last; d = addDays(d, 1)) dates.push(d);
+
+  const months = monthsBetween(plan.start, plan.end);
+  const startYear = months[0].year;
+  const title =
+    months.length === 1
+      ? `${startYear}년 ${months[0].month}월`
+      : `${startYear}년 ${months.map((m, i) => (i > 0 && m.year !== startYear ? `${m.year}년 ${m.month}월` : `${m.month}월`)).join(" · ")}`;
 
   return (
-    <div className="space-y-5">
-      {monthsBetween(plan.start, plan.end).map(({ year, month }) => {
-        const weeks = toWeeks(monthCells(year, month)).filter((week) => week.some(inPlan));
-        return (
-          <section key={`${year}-${month}`}>
-            <h3 className="mb-3 text-sm font-bold text-white">
-              <span className="num">{year}</span>년 <span className="num">{month}</span>월
-            </h3>
-            <div className="grid grid-cols-7 gap-1 text-center text-xs">
-              {WEEKDAYS.map((w, i) => (
-                <span key={w} className={`pb-1 ${i === 0 ? "text-pink" : "text-white/60"}`}>
-                  {w}
-                </span>
-              ))}
-              {weeks.flat().map((date, i) => {
-                if (!date) return <span key={`blank-${i}`} />;
-                const day = classifyDay(date, leave, inPlan(date));
-                // 공휴일 이름은 같은 이름이 이어지는 구간의 첫 칸에만 쓴다
-                const label =
-                  day.kind === "leave"
-                    ? "연차"
-                    : day.kind === "holiday" && holidayName(addDays(date, -1)) !== day.name
-                      ? day.name
-                      : undefined;
-                return (
-                  <span
-                    key={date}
-                    className={`flex h-12 flex-col items-center justify-center font-bold ${DAY_CLASS[day.kind]}`}
-                  >
-                    <span className="num text-[13px]">{Number(date.slice(8))}</span>
-                    {label &&
-                      labelLines(label).map((line) => (
-                        <span key={line} className="text-[9px] font-normal leading-tight">
-                          {line}
-                        </span>
-                      ))}
+    <section>
+      <h3 className="mb-3 text-sm font-bold text-white">
+        <span className="num">{title}</span>
+      </h3>
+      <div className="grid grid-cols-7 gap-1 text-center text-xs">
+        {WEEKDAYS.map((w, i) => (
+          <span key={w} className={`pb-1 ${i === 0 ? "text-pink" : "text-white/60"}`}>
+            {w}
+          </span>
+        ))}
+        {dates.map((date) => {
+          const day = classifyDay(date, leave, inPlan(date));
+          // 공휴일 이름은 같은 이름이 이어지는 구간의 첫 칸에만 쓴다
+          const label =
+            day.kind === "leave"
+              ? "연차"
+              : day.kind === "holiday" && holidayName(addDays(date, -1)) !== day.name
+                ? day.name
+                : undefined;
+          const dayNum = Number(date.slice(8));
+          // 달이 바뀌는 1일은 "5/1"로 써서 경계를 알려 준다
+          const numText = dayNum === 1 && date !== plan.start ? `${Number(date.slice(5, 7))}/1` : dayNum;
+          return (
+            <span
+              key={date}
+              className={`flex h-12 flex-col items-center justify-center font-bold ${DAY_CLASS[day.kind]}`}
+            >
+              <span className="num text-[13px]">{numText}</span>
+              {label &&
+                labelLines(label).map((line) => (
+                  <span key={line} className="text-[9px] font-normal leading-tight">
+                    {line}
                   </span>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
-    </div>
+                ))}
+            </span>
+          );
+        })}
+      </div>
+    </section>
   );
 }
