@@ -63,14 +63,14 @@
   border: 2px solid var(--edge);
   /* 버튼 기본 스타일(border 1px, border-transparent)보다 우선해서 span 블록과 버튼의 두께·색을 같게 한다 */
   /* 위·왼쪽 테두리는 없애고 오른쪽·아래에만 둔다. 빛이 왼쪽 위에서 오는 느낌 */
-  border-width: 0 2px 2px 0 !important;
+  border-width: var(--tile-bws) !important;
   border-color: var(--edge) !important;
-  box-shadow: 0 3px 0 var(--edge);
-  border-radius: 10px !important;
+  box-shadow: 0 var(--tile-lift) 0 var(--edge);
+  border-radius: var(--tile-radius) !important;
   transition: transform 0.08s, box-shadow 0.08s;
   &:is(button):active:not(:disabled) {
     transform: translateY(2px);
-    box-shadow: 0 1px 0 var(--edge);
+    box-shadow: 0 calc(var(--tile-lift) / 3) 0 var(--edge);
   }
 }
 @utility tile-white {
@@ -100,10 +100,42 @@
 }
 /* 빈 칸: 점선 테두리. 블록과 같은 두께·모서리, 그림자와 채움은 없다 */
 @utility slot {
-  border: 2px dashed rgb(255 255 255 / 0.28);
-  border-radius: 10px;
+  border: var(--slot-bw) dashed rgb(255 255 255 / 0.28);
+  border-radius: var(--tile-radius);
   /* 블록은 아래 그림자 3px 때문에 눈에 보이는 높이가 3px 더 크다. 쓰는 곳에서 높이를 3px 키우고(!h-[..]), 아래 여백을 빼서 줄 높이는 그대로 둔다 */
-  margin-bottom: -3px;
+  margin-bottom: calc(-1 * var(--tile-lift));
+}
+
+/* 블록 모양 값. 기본은 테트리스 블록이고, 테마(.theme-mint)에서 값만 바꿔 납작한 톤으로 바꾼다 */
+:root {
+  --tile-lift: 3px;
+  --tile-bws: 0 2px 2px 0;
+  --tile-radius: 10px;
+  --slot-bw: 2px;
+}
+
+/* 시안: 민트 톤(money-trans 참고). 초록은 밝은 형광 초록(버튼·숫자)과 연한 형광 초록(블록)만 쓰고, 짙은 초록은 쓰지 않는다. 색과 글꼴만 바꾼다. 블록 모양(테두리·그림자·모서리)은 건드리지 않는다 */
+.theme-mint {
+  --color-paper: #f9fafb;
+  --color-ink: #191f28;
+  --color-board: #4b4f63;
+  --color-board-deep: #3d4154;
+  --color-block: #ffffff;
+  --color-block-edge: #c9ccd8;
+  --color-pink: #1fe0b0;
+  --color-pink-soft: #d9f7ee;
+  --color-pink-edge: #8de8cd;
+  --color-hot: #00c896;
+  --color-hot-edge: #00c896;
+  --color-brand: #00c896;
+  --color-line: #e5e8eb;
+  --background: #f9fafb;
+  background: #f9fafb;
+  color: #191f28;
+  font-family: Pretendard, -apple-system, "system-ui", "Noto Sans KR", sans-serif;
+}
+.theme-mint .tile-pink {
+  color: #191f28;
 }
 
 @layer base {

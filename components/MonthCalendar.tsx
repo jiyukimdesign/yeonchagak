@@ -2,7 +2,6 @@ import {
   WEEKDAYS,
   addDays,
   classifyDay,
-  holidayName,
   monthsBetween,
   weekday,
 } from "@/lib/calendar";
@@ -20,8 +19,8 @@ function labelLines(name: string): string[] {
 
 /** 점선 칸은 블록의 아래 그림자 3px만큼 더 키운다 */
 function cellHeight(outside: boolean, compact?: boolean): string {
-  if (compact) return outside ? "!h-[43px]" : "h-10";
-  return outside ? "!h-[51px]" : "h-12";
+  if (compact) return outside ? "!h-[calc(40px+var(--tile-lift))]" : "h-10";
+  return outside ? "!h-[calc(48px+var(--tile-lift))]" : "h-12";
 }
 
 interface Props {
@@ -52,36 +51,36 @@ export default function MonthCalendar({ plan, compact }: Props) {
       <h3 className="mb-3 text-sm font-bold text-white">
         <span className="num">{title}</span>
       </h3>
-      <div className="grid grid-cols-7 gap-x-1 gap-y-2 text-center text-xs">
+      <div className="grid grid-cols-7 gap-x-1 gap-y-8 text-center text-xs">
         {WEEKDAYS.map((w, i) => (
-          <span key={w} className={`pb-1 ${i === 0 ? "text-pink" : "text-white/60"}`}>
+          <span key={w} className={`-mb-5 pb-1 ${i === 0 ? "text-pink" : "text-white/60"}`}>
             {w}
           </span>
         ))}
         {dates.map((date) => {
           const day = classifyDay(date, leave, inPlan(date));
-          // 공휴일 이름은 같은 이름이 이어지는 구간의 첫 칸에만 쓴다
-          const label =
-            day.kind === "leave"
-              ? "연차"
-              : day.kind === "holiday" && holidayName(addDays(date, -1)) !== day.name
-                ? day.name
-                : undefined;
+          // 블록 아래 글씨: 연차는 "연차", 공휴일은 이어지는 날마다 이름을 쓴다
+          const label = day.kind === "leave" ? "연차" : day.kind === "holiday" ? day.name : undefined;
           const dayNum = Number(date.slice(8));
           // 달이 바뀌는 1일은 "5/1"로 써서 경계를 알려 준다
           const numText = dayNum === 1 && date !== plan.start ? `${Number(date.slice(5, 7))}/1` : dayNum;
           return (
-            <span
-              key={date}
-              className={`flex flex-col items-center justify-center font-bold ${DAY_CLASS[day.kind]} ${cellHeight(day.kind === "outside", compact)}`}
-            >
-              <span className="num text-[13px]">{numText}</span>
-              {label &&
-                labelLines(label).map((line) => (
-                  <span key={line} className="text-[9px] font-normal leading-tight">
-                    {line}
-                  </span>
-                ))}
+            <span key={date} className="relative">
+              <span
+                className={`flex flex-col items-center justify-center font-bold ${DAY_CLASS[day.kind]} ${cellHeight(day.kind === "outside", compact)}`}
+              >
+                <span className="num text-[13px]">{numText}</span>
+              </span>
+              {/* 연차·공휴일 이름은 블록 밖, 아래에 둔다 */}
+              {label && (
+                <span className="absolute inset-x-0 top-[calc(100%+8px)] text-[10px] font-bold leading-[1.1] text-white/80">
+                  {labelLines(label).map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </span>
+              )}
             </span>
           );
         })}

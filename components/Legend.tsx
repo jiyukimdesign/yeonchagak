@@ -1,6 +1,6 @@
 const ITEMS = [
-  { label: "연차 블록", className: "tile tile-white" },
-  { label: "공휴일·연휴 속 주말", className: "tile tile-pink" },
+  { label: "연차 블록", className: "tile tile-pink" },
+  { label: "공휴일·연휴 속 주말", className: "tile tile-white" },
   { label: "연휴 밖", className: "slot !mb-0 !border-board/50" },
 ];
 

@@ -47,7 +47,10 @@ export default function HomeFlow() {
           note={result.note}
           onAddCalendar={addCalendar}
           onInvite={() => copyInvite(result.leave, result.excludeMonths)}
-          onBack={() => setView("input")}
+          onBack={() => {
+            setStep(0);
+            setView("input");
+          }}
         />
       ) : (
         <>
