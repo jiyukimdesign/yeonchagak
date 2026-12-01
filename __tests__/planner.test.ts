@@ -92,6 +92,13 @@ describe("조건 반영", () => {
     }
   });
 
+  it("자주 쉬기: 남은 연차까지 나눠 쓰고 달 순서로 놓는다", () => {
+    const plans = recommend({ leave: 8, chips: ["자주 쉬기"], conditions: NO_CONDITIONS });
+    expect(plans.reduce((acc, p) => acc + p.leaveDates.length, 0)).toBe(8);
+    const starts = plans.map((p) => p.start);
+    expect([...starts].sort()).toEqual(starts);
+  });
+
   it("자주 쉬기: 비상용으로 남긴 연차는 합계에 쓰지 않는다", () => {
     const plans = recommend({ leave: 4, chips: ["자주 쉬기"], conditions: { ...NO_CONDITIONS, keepLeave: 2 } });
     expect(plans.reduce((acc, p) => acc + p.leaveDates.length, 0)).toBeLessThanOrEqual(2);

@@ -12,6 +12,8 @@ export const MIN_DAYS = 3;
 export const PLAN_COUNT = 3;
 /** 자주 쉬기: 연차를 써서 쉬는 짧은 연휴만 남긴다. 이 일수 이하가 "짧다" */
 export const FREQUENT_MAX_DAYS = 5;
+/** 자주 쉬기: 남은 연차를 나눠 쓰는 조합을 이 개수까지 보여준다 */
+export const FREQUENT_MAX_PLANS = 8;
 /** 비선호 달 조합이 선호 달 조합보다 이만큼 길면 같이 보여준다 */
 export const PREFER_MARGIN_DAYS = 3;
 
@@ -171,13 +173,19 @@ function recommendRaw({ leave, chips, conditions }: RecommendInput): Plan[] {
   const sortChip = [...chips].reverse().find((c) => (SORT_CHIPS as readonly string[]).includes(c));
   const byEfficiency = sortChip === "연차 아끼기";
   if (byEfficiency) cands = cands.filter((c) => c.leaveCount >= 1);
-  cands.sort(byEfficiency ? compareEfficient : compareLongest);
+  const frequent = chips.includes("자주 쉬기");
+  // 자주 쉬기는 연차 1개당 많이 쉬는 짧은 연휴부터 골라 남은 연차를 나눠 쓴다
+  cands.sort(byEfficiency || frequent ? compareEfficient : compareLongest);
 
   const prefer = new Set(conditions.preferMonths.filter((m) => !conditions.excludeMonths.includes(m)));
-  const frequent = chips.includes("자주 쉬기");
   if (prefer.size === 0) {
-    const picks = frequent ? pickWithinBudget(cands, PLAN_COUNT, budget) : pickNonOverlapping(cands, PLAN_COUNT);
-    return picks.map((c) => toPlan(c));
+    if (frequent) {
+      // 남은 연차까지 나눠 쓰고, 보여 줄 때는 달 순서로 놓는다
+      return pickWithinBudget(cands, FREQUENT_MAX_PLANS, budget)
+        .sort((a, b) => a.start.localeCompare(b.start))
+        .map((c) => toPlan(c));
+    }
+    return pickNonOverlapping(cands, PLAN_COUNT).map((c) => toPlan(c));
   }
 
   const preferred = cands.filter((c) => isPreferred(c, prefer));
@@ -210,5 +218,6 @@ export function recommend(input: RecommendInput): Plan[] {
     kept.push(p);
     used += p.leaveDates.length;
   }
-  return kept;
+  // 보여 줄 때는 달 순서로 놓는다
+  return kept.sort((a, b) => a.start.localeCompare(b.start));
 }
