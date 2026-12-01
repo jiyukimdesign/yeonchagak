@@ -43,9 +43,29 @@ export function usePlanActions(show: (message: string) => void) {
     }
   };
 
-  /** 계산에 쓴 연차 수와 AI가 해석한 제외 달을 링크에 담는다 */
+  /**
+   * 초대 링크를 보낸다. 계산에 쓴 연차 수와 AI가 해석한 제외 달을 링크에 담는다.
+   * 폰처럼 손가락으로 쓰는 기기에서는 공유창을 열어 카카오톡 등을 바로 고르게 하고,
+   * 공유창이 없거나 PC면 링크를 복사한다.
+   */
   const copyInvite = async (leave: number, excludeMonths: number[]) => {
     const url = buildInviteUrl(window.location.origin, leave, excludeMonths);
+    const canShare = typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches;
+    if (canShare) {
+      try {
+        await navigator.share({
+          title: "연차각 · 같이 쉬는 날 찾기",
+          text: `나는 연차 ${leave}개 있어요. 같이 쉬는 날 맞춰봐요!`,
+          url,
+        });
+        trackEvent("invite_copy");
+        track("invite_funnel", { stage: "shared" });
+        return;
+      } catch (error) {
+        // 사용자가 공유창을 닫은 경우는 조용히 끝낸다. 그 밖의 실패는 링크 복사로 넘어간다
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(url);
       trackEvent("invite_copy");

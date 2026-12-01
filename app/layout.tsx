@@ -22,9 +22,21 @@ const jua = Jua({
   variable: "--font-jua",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yeoncha-gak.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "연차각",
   description: "남은 연차로 가장 길게 쉬는 2027년 연휴 조합을 짜 드려요",
+  // 카카오톡 등에 링크를 보냈을 때 나오는 미리보기. 이미지는 app/opengraph-image.png를 쓴다
+  openGraph: {
+    title: "연차각 · 같이 쉬는 연차, 맞춰봐요",
+    description: "남은 연차로 가장 길게 쉬는 2027년 연휴 조합을 짜 드려요",
+    siteName: "연차각",
+    locale: "ko_KR",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
