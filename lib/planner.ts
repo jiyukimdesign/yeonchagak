@@ -1,0 +1,178 @@
+import { addDays, isOffDay, monthOf, weekday } from "./calendar";
+import { MAX_LEAVE } from "./invite";
+import { defaultWhy } from "./text";
+import type { Plan } from "./types";
+
+const YEAR = "2027";
+/** 2027년 앞뒤 연휴가 이어질 수 있도록 공휴일 데이터에 맞춰 잡은 계산 구간 */
+const WINDOW_START = "2026-12-20";
+const WINDOW_END = "2028-01-10";
+
+export const MIN_DAYS = 3;
+export const PLAN_COUNT = 3;
+export const OVERSEAS_MIN_DAYS = 7;
+/** 비선호 달 조합이 선호 달 조합보다 이만큼 길면 같이 보여준다 */
+export const PREFER_MARGIN_DAYS = 3;
+
+const SORT_CHIPS = ["최대한 길게", "연차 아끼기"] as const;
+
+export interface Candidate {
+  start: string;
+  end: string;
+  leaveDates: string[];
+  totalDays: number;
+  leaveCount: number;
+}
+
+export interface Conditions {
+  excludeMonths: number[];
+  keepLeave: number;
+  preferMonths: number[];
+  note: string;
+}
+
+export const NO_CONDITIONS: Conditions = {
+  excludeMonths: [],
+  keepLeave: 0,
+  preferMonths: [],
+  note: "",
+};
+
+export interface RecommendInput {
+  leave: number;
+  chips: readonly string[];
+  conditions: Conditions;
+}
+
+const DAYS: string[] = (() => {
+  const days: string[] = [];
+  for (let d = WINDOW_START; d <= WINDOW_END; d = addDays(d, 1)) days.push(d);
+  return days;
+})();
+const OFF: boolean[] = DAYS.map(isOffDay);
+
+const clampInt = (n: number, min: number, max: number) =>
+  Math.min(Math.max(Math.trunc(n) || 0, min), max);
+
+/** 스테퍼 값에서 남겨둘 연차를 뺀 사용 가능 연차 */
+export function usableLeave(leave: number, keepLeave: number): number {
+  return Math.max(0, clampInt(leave, 0, MAX_LEAVE) - clampInt(keepLeave, 0, MAX_LEAVE));
+}
+
+/**
+ * 연차 budget개 이하로 만들 수 있는 연휴 구간을 모두 만든다.
+ * - 구간 앞뒤의 쉬는 날은 항상 포함한다(앞뒤로 공짜로 늘릴 수 있으므로).
+ * - 연차는 2027년 평일에만 쓰고, 제외 달의 평일은 쓰지 않는다.
+ */
+export function buildCandidates(budget: number, excludeMonths: readonly number[] = []): Candidate[] {
+  const blocked = new Set(excludeMonths);
+  const usable = DAYS.map(
+    (d, i) => OFF[i] || (d.startsWith(`${YEAR}-`) && !blocked.has(monthOf(d))),
+  );
+  const out: Candidate[] = [];
+
+  for (let s = 0; s < DAYS.length; s++) {
+    if (s > 0 && OFF[s - 1]) continue;
+    const leaveDates: string[] = [];
+    for (let e = s; e < DAYS.length; e++) {
+      if (!usable[e]) break;
+      if (!OFF[e]) {
+        if (leaveDates.length >= budget) break;
+        leaveDates.push(DAYS[e]);
+      }
+      if (e + 1 < DAYS.length && OFF[e + 1]) continue;
+
+      const start = DAYS[s];
+      const end = DAYS[e];
+      const totalDays = e - s + 1;
+      if (totalDays < MIN_DAYS) continue;
+      if (end < `${YEAR}-01-01` || start > `${YEAR}-12-31`) continue;
+      out.push({ start, end, leaveDates: [...leaveDates], totalDays, leaveCount: leaveDates.length });
+    }
+  }
+  return out;
+}
+
+export function compareLongest(a: Candidate, b: Candidate): number {
+  return b.totalDays - a.totalDays || a.leaveCount - b.leaveCount || a.start.localeCompare(b.start);
+}
+
+function compareEfficient(a: Candidate, b: Candidate): number {
+  return (
+    b.totalDays * a.leaveCount - a.totalDays * b.leaveCount ||
+    b.totalDays - a.totalDays ||
+    a.start.localeCompare(b.start)
+  );
+}
+
+/** 정렬된 후보에서 날짜가 겹치지 않는 조합을 limit개까지 고른다 */
+export function pickNonOverlapping(
+  sorted: readonly Candidate[],
+  limit: number,
+  taken: readonly Candidate[] = [],
+): Candidate[] {
+  const picked: Candidate[] = [];
+  for (const c of sorted) {
+    if (picked.length >= limit) break;
+    const clash = [...taken, ...picked].some((p) => c.start <= p.end && p.start <= c.end);
+    if (!clash) picked.push(c);
+  }
+  return picked;
+}
+
+function isPreferred(c: Candidate, prefer: ReadonlySet<number>): boolean {
+  let inPrefer = 0;
+  let date = c.start;
+  for (let i = 0; i < c.totalDays; i++) {
+    if (prefer.has(monthOf(date))) inPrefer++;
+    date = addDays(date, 1);
+  }
+  return inPrefer * 2 >= c.totalDays;
+}
+
+export function toPlan(c: Candidate, notPreferred = false): Plan {
+  return {
+    id: `${c.start}_${c.end}`,
+    start: c.start,
+    end: c.end,
+    leaveDates: c.leaveDates,
+    why: defaultWhy(c),
+    ...(notPreferred ? { notPreferred: true } : {}),
+  };
+}
+
+/** 칩과 조건으로 연휴 조합 상위 3개를 고른다. 날짜 계산은 전부 여기서 한다 */
+export function recommend({ leave, chips, conditions }: RecommendInput): Plan[] {
+  const budget = usableLeave(leave, conditions.keepLeave);
+  let cands = buildCandidates(budget, conditions.excludeMonths);
+
+  if (chips.includes("해외여행")) cands = cands.filter((c) => c.totalDays >= OVERSEAS_MIN_DAYS);
+  if (chips.includes("주말 붙이기")) {
+    cands = cands.filter((c) => weekday(c.start) === 6 && weekday(c.end) === 0);
+  }
+
+  const sortChip = [...chips].reverse().find((c) => (SORT_CHIPS as readonly string[]).includes(c));
+  const byEfficiency = sortChip === "연차 아끼기";
+  if (byEfficiency) cands = cands.filter((c) => c.leaveCount >= 1);
+  cands.sort(byEfficiency ? compareEfficient : compareLongest);
+
+  const prefer = new Set(conditions.preferMonths.filter((m) => !conditions.excludeMonths.includes(m)));
+  if (prefer.size === 0) return pickNonOverlapping(cands, PLAN_COUNT).map((c) => toPlan(c));
+
+  const preferred = cands.filter((c) => isPreferred(c, prefer));
+  const others = cands.filter((c) => !isPreferred(c, prefer));
+  const preferredPicks = pickNonOverlapping(preferred, PLAN_COUNT);
+
+  if (preferredPicks.length >= PLAN_COUNT) {
+    const head = preferredPicks.slice(0, PLAN_COUNT - 1);
+    const [alt] = pickNonOverlapping(others, 1, head);
+    const longestPreferred = Math.max(...preferredPicks.map((c) => c.totalDays));
+    if (alt && alt.totalDays >= longestPreferred + PREFER_MARGIN_DAYS) {
+      return [...head.map((c) => toPlan(c)), toPlan(alt, true)];
+    }
+    return preferredPicks.map((c) => toPlan(c));
+  }
+
+  const fill = pickNonOverlapping(others, PLAN_COUNT - preferredPicks.length, preferredPicks);
+  return [...preferredPicks.map((c) => toPlan(c)), ...fill.map((c) => toPlan(c, true))];
+}

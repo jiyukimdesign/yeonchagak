@@ -1,0 +1,51 @@
+"use client";
+
+import { useState } from "react";
+import { trackEvent } from "@/lib/analytics";
+import type { PlanRequest, PlanResponse } from "@/lib/api";
+import { NO_CONDITIONS, recommend } from "@/lib/planner";
+
+const CLIENT_TIMEOUT_MS = 45_000;
+
+export interface PlanResult extends PlanResponse {
+  /** 이 결과를 계산할 때 쓴 연차 수 */
+  leave: number;
+}
+
+/** "연차각 재보기": 서버에서 계산하고, 서버가 실패하면 칩만으로 이 기기에서 계산한다 */
+export function usePlanner(onToast: (message: string) => void) {
+  const [result, setResult] = useState<PlanResult | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const run = async (request: PlanRequest): Promise<PlanResult> => {
+    trackEvent("recalc_click");
+    setLoading(true);
+
+    let data: PlanResponse;
+    try {
+      const response = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+        signal: AbortSignal.timeout(CLIENT_TIMEOUT_MS),
+      });
+      if (!response.ok) throw new Error(`status ${response.status}`);
+      data = (await response.json()) as PlanResponse;
+    } catch {
+      data = {
+        plans: recommend({ leave: request.leave, chips: request.chips, conditions: NO_CONDITIONS }),
+        note: null,
+        excludeMonths: [],
+        conditionIgnored: request.condition.trim() !== "",
+      };
+    }
+
+    if (data.conditionIgnored) onToast("추가 조건은 빼고 짰어요");
+    const next = { ...data, leave: request.leave };
+    setResult(next);
+    setLoading(false);
+    return next;
+  };
+
+  return { result, loading, run };
+}

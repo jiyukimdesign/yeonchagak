@@ -1,0 +1,114 @@
+import holidaysData from "./holidays.json";
+import type { Plan } from "./types";
+
+export const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"] as const;
+
+const DAY_MS = 86_400_000;
+
+const holidayByDate = new Map<string, string>(
+  holidaysData.map((h) => [h.date, h.name] as [string, string]),
+);
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export function parseDate(iso: string): Date {
+  return new Date(`${iso}T00:00:00Z`);
+}
+
+export function toISO(d: Date): string {
+  return d.toISOString().slice(0, 10);
+}
+
+export function addDays(iso: string, n: number): string {
+  return toISO(new Date(parseDate(iso).getTime() + n * DAY_MS));
+}
+
+export function diffDays(from: string, to: string): number {
+  return Math.round((parseDate(to).getTime() - parseDate(from).getTime()) / DAY_MS);
+}
+
+export function weekday(iso: string): number {
+  return parseDate(iso).getUTCDay();
+}
+
+export function shortDate(iso: string): string {
+  const d = parseDate(iso);
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+}
+
+export function labelDate(iso: string): string {
+  return `${shortDate(iso)}(${WEEKDAYS[weekday(iso)]})`;
+}
+
+export function holidayName(iso: string): string | undefined {
+  return holidayByDate.get(iso);
+}
+
+/** 주말이거나 공휴일이면 쉬는 날 */
+export function isOffDay(iso: string): boolean {
+  const w = weekday(iso);
+  return w === 0 || w === 6 || holidayByDate.has(iso);
+}
+
+export function monthOf(iso: string): number {
+  return Number(iso.slice(5, 7));
+}
+
+export type DayKind = "leave" | "holiday" | "weekend" | "outside";
+
+export interface StripDay {
+  date: string;
+  kind: DayKind;
+  name?: string;
+}
+
+export function classifyDay(
+  iso: string,
+  leaveDates: ReadonlySet<string>,
+  inRange: boolean,
+): StripDay {
+  if (!inRange) return { date: iso, kind: "outside" };
+  if (leaveDates.has(iso)) return { date: iso, kind: "leave", name: "연차" };
+  const holiday = holidayByDate.get(iso);
+  if (holiday) return { date: iso, kind: "holiday", name: holiday };
+  const w = weekday(iso);
+  if (w === 0 || w === 6) return { date: iso, kind: "weekend", name: "주말" };
+  return { date: iso, kind: "outside" };
+}
+
+export function planStats(plan: Pick<Plan, "start" | "end" | "leaveDates">) {
+  return {
+    totalDays: diffDays(plan.start, plan.end) + 1,
+    leaveCount: plan.leaveDates.length,
+  };
+}
+
+export function monthsBetween(start: string, end: string): { year: number; month: number }[] {
+  const s = parseDate(start);
+  const e = parseDate(end);
+  const endYear = e.getUTCFullYear();
+  const endMonth = e.getUTCMonth() + 1;
+  const months: { year: number; month: number }[] = [];
+  let year = s.getUTCFullYear();
+  let month = s.getUTCMonth() + 1;
+  while (year < endYear || (year === endYear && month <= endMonth)) {
+    months.push({ year, month });
+    month += 1;
+    if (month > 12) {
+      month = 1;
+      year += 1;
+    }
+  }
+  return months;
+}
+
+/** 일요일 시작 달력 격자. 앞쪽 빈 칸은 null */
+export function monthCells(year: number, month: number): (string | null)[] {
+  const first = `${year}-${pad(month)}-01`;
+  const lead = weekday(first);
+  const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return [
+    ...Array<null>(lead).fill(null),
+    ...Array.from({ length: count }, (_, i) => `${year}-${pad(month)}-${pad(i + 1)}`),
+  ];
+}

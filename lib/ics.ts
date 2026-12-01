@@ -1,0 +1,41 @@
+import { addDays, planStats, shortDate } from "./calendar";
+import type { Plan } from "./types";
+
+const escapeText = (s: string) => s.replace(/[\\,;]/g, (m) => `\\${m}`);
+const compact = (iso: string) => iso.replaceAll("-", "");
+
+export function buildIcs(plan: Plan): string {
+  const { totalDays, leaveCount } = planStats(plan);
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const leaveList = plan.leaveDates.map(shortDate).join(", ");
+  const description = `${escapeText(`연차 ${leaveCount}개 사용 (${leaveList})`)}\\n${escapeText(plan.why)}`;
+
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//yeonchagak//KO",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:${plan.id}-${compact(plan.start)}@yeonchagak`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${compact(plan.start)}`,
+    `DTEND;VALUE=DATE:${compact(addDays(plan.end, 1))}`,
+    `SUMMARY:${escapeText(`연차각 · ${totalDays}일 연휴`)}`,
+    `DESCRIPTION:${description}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
+}
+
+export function downloadIcs(plan: Plan): void {
+  const blob = new Blob([buildIcs(plan)], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `yeonchagak-${plan.start}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

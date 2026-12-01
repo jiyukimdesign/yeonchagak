@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+import { weekday } from "../lib/calendar";
+import { commonPlans } from "../lib/common";
+import holidays from "../lib/holidays.json";
+import { NO_CONDITIONS, buildCandidates, recommend } from "../lib/planner";
+
+const longest = ["최대한 길게"];
+const total = (p: { start: string; end: string }) =>
+  (Date.parse(p.end) - Date.parse(p.start)) / 86_400_000 + 1;
+
+describe("M2 완료 조건: 기준 케이스", () => {
+  it("연차 7개 → 16일 (5/1~5/16)", () => {
+    const [top] = recommend({ leave: 7, chips: longest, conditions: NO_CONDITIONS });
+    expect(total(top)).toBe(16);
+    expect(top.start).toBe("2027-05-01");
+    expect(top.end).toBe("2027-05-16");
+    expect(top.leaveDates).toHaveLength(7);
+  });
+
+  it("연차 2개 → 9일 (9/11~9/19, 추석)", () => {
+    const [top] = recommend({ leave: 2, chips: longest, conditions: NO_CONDITIONS });
+    expect(total(top)).toBe(9);
+    expect(top.start).toBe("2027-09-11");
+    expect(top.end).toBe("2027-09-19");
+    expect(top.leaveDates).toEqual(["2027-09-13", "2027-09-17"]);
+  });
+
+  it("연차 4개 → 9일 (12/25~1/2, 연말연시 패딩 케이스)", () => {
+    const found = buildCandidates(4).find(
+      (c) => c.start === "2027-12-25" && c.end === "2028-01-02",
+    );
+    expect(found).toBeDefined();
+    expect(found?.totalDays).toBe(9);
+    expect(found?.leaveDates).toEqual(["2027-12-28", "2027-12-29", "2027-12-30", "2027-12-31"]);
+  });
+});
+
+describe("공휴일 데이터", () => {
+  it("2027년 공휴일은 24일이다", () => {
+    expect(holidays.filter((h) => h.date.startsWith("2027-"))).toHaveLength(24);
+  });
+});
+
+describe("조건 반영", () => {
+  it("keepLeave를 뺀 연차만 쓴다 (7개 중 1개 남기면 6개 이하)", () => {
+    const plans = recommend({
+      leave: 7,
+      chips: longest,
+      conditions: { ...NO_CONDITIONS, keepLeave: 1 },
+    });
+    expect(plans.length).toBeGreaterThan(0);
+    for (const p of plans) expect(p.leaveDates.length).toBeLessThanOrEqual(6);
+  });
+
+  it("excludeMonths: 그 달에 연차를 쓰는 조합은 없다", () => {
+    const plans = recommend({
+      leave: 8,
+      chips: longest,
+      conditions: { ...NO_CONDITIONS, excludeMonths: [5, 9] },
+    });
+    for (const p of plans) {
+      for (const d of p.leaveDates) expect([5, 9]).not.toContain(Number(d.slice(5, 7)));
+    }
+  });
+
+  it("연차 아끼기: 연차 1개당 일수가 높은 순이다", () => {
+    const plans = recommend({ leave: 8, chips: ["연차 아끼기"], conditions: NO_CONDITIONS });
+    const ratios = plans.map((p) => total(p) / p.leaveDates.length);
+    expect(plans.every((p) => p.leaveDates.length >= 1)).toBe(true);
+    expect([...ratios].sort((a, b) => b - a)).toEqual(ratios);
+  });
+
+  it("해외여행: 7일 이상만 나온다", () => {
+    const plans = recommend({ leave: 8, chips: ["해외여행"], conditions: NO_CONDITIONS });
+    expect(plans.length).toBeGreaterThan(0);
+    for (const p of plans) expect(total(p)).toBeGreaterThanOrEqual(7);
+  });
+
+  it("주말 붙이기: 토요일에 시작해 일요일에 끝난다", () => {
+    const plans = recommend({ leave: 8, chips: ["주말 붙이기"], conditions: NO_CONDITIONS });
+    expect(plans.length).toBeGreaterThan(0);
+    for (const p of plans) {
+      expect(weekday(p.start)).toBe(6);
+      expect(weekday(p.end)).toBe(0);
+    }
+  });
+
+  it("조합은 서로 날짜가 겹치지 않고 최대 3개다", () => {
+    const plans = recommend({ leave: 8, chips: longest, conditions: NO_CONDITIONS });
+    expect(plans.length).toBeLessThanOrEqual(3);
+    for (let i = 0; i < plans.length; i++) {
+      for (let j = i + 1; j < plans.length; j++) {
+        expect(plans[i].start <= plans[j].end && plans[j].start <= plans[i].end).toBe(false);
+      }
+    }
+  });
+
+  it("preferMonths: 선호 달 조합이 앞에 오고, 훨씬 긴 다른 달 조합은 마지막에 표시와 함께 낀다", () => {
+    const plans = recommend({
+      leave: 8,
+      chips: longest,
+      conditions: { ...NO_CONDITIONS, preferMonths: [9, 10, 11] },
+    });
+    expect(plans).toHaveLength(3);
+    const flagged = plans.filter((p) => p.notPreferred);
+    expect(flagged.length).toBeLessThanOrEqual(1);
+    if (flagged.length === 1) expect(plans[2].notPreferred).toBe(true);
+    expect(plans[0].notPreferred).toBeUndefined();
+  });
+
+  it("연차 0개: 공휴일과 주말만으로 만든 연휴를 준다", () => {
+    const plans = recommend({ leave: 0, chips: longest, conditions: NO_CONDITIONS });
+    expect(plans.length).toBeGreaterThan(0);
+    for (const p of plans) expect(p.leaveDates).toHaveLength(0);
+  });
+
+  it("해외여행인데 연차 0개면 빈 결과다", () => {
+    expect(recommend({ leave: 0, chips: ["해외여행"], conditions: NO_CONDITIONS })).toEqual([]);
+  });
+});
+
+describe("친구 공통 조합", () => {
+  it("작은 연차 수 이하만 나오고 이유는 코드 문구다", () => {
+    const plans = commonPlans(8, [], 3, []);
+    expect(plans.length).toBeGreaterThan(0);
+    for (const p of plans) {
+      expect(p.leaveDates.length).toBeLessThanOrEqual(3);
+      expect(p.why).toMatch(/^둘 다 연차 \d+개로 \d+일 쉬어요$/);
+    }
+  });
+
+  it("두 사람의 제외 달을 모두 피한다", () => {
+    const plans = commonPlans(8, [5], 8, [9]);
+    for (const p of plans) {
+      for (const d of p.leaveDates) expect([5, 9]).not.toContain(Number(d.slice(5, 7)));
+    }
+  });
+});
