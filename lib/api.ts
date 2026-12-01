@@ -1,11 +1,14 @@
 import { MAX_LEAVE } from "./invite";
 import type { Plan } from "./types";
 
-export const CHIP_OPTIONS = ["최대한 길게", "연차 아끼기", "자주 쉬기", "주말 붙이기"] as const;
+export const CHIP_OPTIONS = ["최대한 길게", "연차 아끼기", "골고루 쉬기", "주말 붙이기"] as const;
 export const MAX_CONDITION = 200;
+export const MAX_HALF = 10;
 
 export interface PlanRequest {
   leave: number;
+  /** 반차 개수(0~MAX_HALF). 연휴 앞뒤에 붙여 0.5일씩 더 쉰다 */
+  half?: number;
   chips: string[];
   condition: string;
   /** 사용자가 직접 고른 피하고 싶은 달(1~12). AI 없이도 적용한다 */
@@ -35,11 +38,12 @@ function toMonths(value: unknown[] | undefined): number[] {
 /** 요청 본문을 검증하고 범위를 보정한다. 형식이 틀리면 null */
 export function parsePlanRequest(body: unknown): PlanRequest | null {
   if (typeof body !== "object" || body === null) return null;
-  const { leave, chips, condition, excludeMonths, keepLeave, preferMonths } = body as Record<string, unknown>;
+  const { leave, half, chips, condition, excludeMonths, keepLeave, preferMonths } = body as Record<string, unknown>;
 
   if (typeof leave !== "number" || !Number.isInteger(leave) || leave < 0 || leave > MAX_LEAVE) {
     return null;
   }
+  if (half !== undefined && (typeof half !== "number" || !Number.isInteger(half))) return null;
   if (!Array.isArray(chips)) return null;
   if (condition !== undefined && typeof condition !== "string") return null;
   if (excludeMonths !== undefined && !Array.isArray(excludeMonths)) return null;
@@ -49,6 +53,7 @@ export function parsePlanRequest(body: unknown): PlanRequest | null {
   const allowed: readonly string[] = CHIP_OPTIONS;
   return {
     leave,
+    half: Math.min(Math.max(half ?? 0, 0), MAX_HALF),
     chips: [...new Set(chips.filter((c): c is string => typeof c === "string" && allowed.includes(c)))],
     condition: (condition ?? "").trim().slice(0, MAX_CONDITION),
     excludeMonths: toMonths(excludeMonths),

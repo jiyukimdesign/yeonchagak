@@ -1,4 +1,4 @@
-import { addDays, holidayName, planStats } from "./calendar";
+import { addDays, fmt, holidayName, planStats } from "./calendar";
 import type { Plan } from "./types";
 
 /** 헤드라인 한 조각. hl이 true면 강조색으로 쓴다 */
@@ -32,21 +32,21 @@ function longestPlan(plans: readonly HeadlinePlan[]): HeadlinePlan {
 /**
  * 결과 화면 헤드라인. 코드가 조건(칩, 연차 수, 연휴 내용)에 따라 문구를 고른다. AI는 쓰지 않는다.
  * 카드마다 쉬는 날 수가 달라서, 조합이 여러 개고 길이가 다르면 "최대 N일"로 쓴다.
- * 우선순위: 연차 0개 > 자주 쉬기(조합 전체를 한 묶음으로) > 연차 아끼기 > 주말 붙이기 > 명절이 낀 연휴 > 기본
+ * 우선순위: 연차 0개 > 골고루 쉬기(조합 전체를 한 묶음으로) > 연차 아끼기 > 주말 붙이기 > 명절이 낀 연휴 > 기본
  */
 export function buildHeadline(plans: readonly HeadlinePlan[], chips: readonly string[]): HeadlinePart[] {
   if (plans.length === 0) return [];
   const best = longestPlan(plans);
   const { leaveCount, totalDays } = planStats(best);
   const varies = plans.some((p) => planStats(p).totalDays !== totalDays);
-  const leave = `${leaveCount}개`;
-  const days = `${totalDays}일`;
+  const leave = `${fmt(leaveCount)}개`;
+  const days = `${fmt(totalDays)}일`;
   const max = varies ? "최대 " : "";
 
   if (leaveCount === 0) {
     return [{ text: `연차 없이도 ${max}` }, { text: days, hl: true }, { text: " 쉬어요" }];
   }
-  if (chips.includes("자주 쉬기")) {
+  if (chips.includes("골고루 쉬기")) {
     // 조합 전체를 한 묶음으로 말한다: 연차 합계, 쉬는 횟수, 총 일수
     const sum = plans.reduce(
       (acc, p) => {
@@ -56,15 +56,15 @@ export function buildHeadline(plans: readonly HeadlinePlan[], chips: readonly st
       { leave: 0, days: 0 },
     );
     if (plans.length === 1) {
-      return [{ text: "연차 " }, { text: `${sum.leave}개`, hl: true }, { text: "로 짧게 " }, { text: `${sum.days}일`, hl: true }, { text: " 쉬어요" }];
+      return [{ text: "연차 " }, { text: `${fmt(sum.leave)}개`, hl: true }, { text: "로 짧게 " }, { text: `${fmt(sum.days)}일`, hl: true }, { text: " 쉬어요" }];
     }
     return [
       { text: "연차 " },
-      { text: `${sum.leave}개`, hl: true },
+      { text: `${fmt(sum.leave)}개`, hl: true },
       { text: "로 " },
-      { text: `${plans.length}번`, hl: true },
+      { text: plans.length >= 12 ? "매달" : `${plans.length}번`, hl: true },
       { text: ", 총 " },
-      { text: `${sum.days}일`, hl: true },
+      { text: `${fmt(sum.days)}일`, hl: true },
       { text: " 쉬어요" },
     ];
   }

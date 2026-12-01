@@ -24,7 +24,7 @@ function cellHeight(outside: boolean, compact?: boolean): string {
 }
 
 interface Props {
-  plan: Pick<Plan, "start" | "end" | "leaveDates">;
+  plan: Pick<Plan, "start" | "end" | "leaveDates" | "halfDates">;
   /** 한 화면에 넣을 때 칸 높이를 줄인다 */
   compact?: boolean;
 }
@@ -34,12 +34,17 @@ export default function MonthCalendar({ plan, compact }: Props) {
   const leave = new Set(plan.leaveDates);
   const inPlan = (date: string) => date >= plan.start && date <= plan.end;
 
-  const first = addDays(plan.start, -weekday(plan.start));
-  const last = addDays(plan.end, 6 - weekday(plan.end));
+  // 연휴 앞뒤에 붙은 반차 날도 달력에 함께 보이게 범위를 넓힌다
+  const halfDates = plan.halfDates ?? [];
+  const halfSet = new Set(halfDates);
+  const rangeStart = halfDates.reduce((m, d) => (d < m ? d : m), plan.start);
+  const rangeEnd = halfDates.reduce((m, d) => (d > m ? d : m), plan.end);
+  const first = addDays(rangeStart, -weekday(rangeStart));
+  const last = addDays(rangeEnd, 6 - weekday(rangeEnd));
   const dates: string[] = [];
   for (let d = first; d <= last; d = addDays(d, 1)) dates.push(d);
 
-  const months = monthsBetween(plan.start, plan.end);
+  const months = monthsBetween(rangeStart, rangeEnd);
   const startYear = months[0].year;
   const title =
     months.length === 1
@@ -58,10 +63,10 @@ export default function MonthCalendar({ plan, compact }: Props) {
           </span>
         ))}
         {dates.map((date) => {
-          const day = classifyDay(date, leave, inPlan(date));
+          const day = classifyDay(date, leave, inPlan(date), halfSet);
           // 블록 아래 글씨: 연차는 "연차", 공휴일은 이어지는 날마다 이름, 주말은 "주말"
           // 연휴 구간 안의 주말에만 "주말"을 쓴다(구간 밖 칸은 kind가 outside라 글씨가 없다)
-          const label = day.kind === "leave" ? "연차" : day.kind === "holiday" ? day.name : day.kind === "weekend" ? "주말" : undefined;
+          const label = day.kind === "leave" ? "연차" : day.kind === "half" ? "반차" : day.kind === "holiday" ? day.name : day.kind === "weekend" ? "주말" : undefined;
           const dayNum = Number(date.slice(8));
           // 달이 바뀌는 1일은 "5/1"로 써서 경계를 알려 준다
           const numText = dayNum === 1 && date !== plan.start ? `${Number(date.slice(5, 7))}/1` : dayNum;
@@ -74,7 +79,7 @@ export default function MonthCalendar({ plan, compact }: Props) {
               </span>
               {/* 연차·공휴일 이름은 블록 밖, 아래에 둔다 */}
               {label && (
-                <span className={`absolute inset-x-0 top-[calc(100%+8px)] text-[10px] leading-[1.1] ${day.kind === "leave" ? "font-bold text-white" : "font-normal text-white/80"}`}>
+                <span className={`absolute inset-x-0 top-[calc(100%+8px)] text-[10px] leading-[1.1] ${day.kind === "leave" || day.kind === "half" ? "font-bold text-white" : "font-normal text-white/80"}`}>
                   {labelLines(label).map((line) => (
                     <span key={line} className="block">
                       {line}

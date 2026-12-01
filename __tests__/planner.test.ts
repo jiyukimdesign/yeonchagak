@@ -70,8 +70,8 @@ describe("조건 반영", () => {
     expect([...ratios].sort((a, b) => b - a)).toEqual(ratios);
   });
 
-  it("자주 쉬기: 연차를 쓰는 5일 이하의 짧은 연휴만 나온다", () => {
-    const plans = recommend({ leave: 8, chips: ["자주 쉬기"], conditions: NO_CONDITIONS });
+  it("골고루 쉬기: 연차를 쓰는 5일 이하의 짧은 연휴만 나온다", () => {
+    const plans = recommend({ leave: 8, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
     expect(plans.length).toBeGreaterThan(0);
     for (const p of plans) {
       expect(total(p)).toBeLessThanOrEqual(5);
@@ -79,9 +79,9 @@ describe("조건 반영", () => {
     }
   });
 
-  it("자주 쉬기: 조합들의 연차 합이 남은 연차를 넘지 않고 날짜가 겹치지 않는다", () => {
+  it("골고루 쉬기: 조합들의 연차 합이 남은 연차를 넘지 않고 날짜가 겹치지 않는다", () => {
     for (const leave of [3, 5, 8]) {
-      const plans = recommend({ leave, chips: ["자주 쉬기"], conditions: NO_CONDITIONS });
+      const plans = recommend({ leave, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
       const sum = plans.reduce((acc, p) => acc + p.leaveDates.length, 0);
       expect(sum).toBeLessThanOrEqual(leave);
       for (let i = 0; i < plans.length; i++) {
@@ -92,15 +92,22 @@ describe("조건 반영", () => {
     }
   });
 
-  it("자주 쉬기: 남은 연차까지 나눠 쓰고 달 순서로 놓는다", () => {
-    const plans = recommend({ leave: 8, chips: ["자주 쉬기"], conditions: NO_CONDITIONS });
+  it("골고루 쉬기: 남은 연차까지 나눠 쓰고 달 순서로 놓는다", () => {
+    const plans = recommend({ leave: 8, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
     expect(plans.reduce((acc, p) => acc + p.leaveDates.length, 0)).toBe(8);
     const starts = plans.map((p) => p.start);
     expect([...starts].sort()).toEqual(starts);
   });
 
-  it("자주 쉬기: 비상용으로 남긴 연차는 합계에 쓰지 않는다", () => {
-    const plans = recommend({ leave: 4, chips: ["자주 쉬기"], conditions: { ...NO_CONDITIONS, keepLeave: 2 } });
+  it("골고루 쉬기: 한 달에 연휴 하나씩만 나온다", () => {
+    const plans = recommend({ leave: 12, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
+    const months = plans.map((p) => p.start.slice(0, 7));
+    expect(new Set(months).size).toBe(months.length);
+    expect(plans).toHaveLength(12);
+  });
+
+  it("골고루 쉬기: 비상용으로 남긴 연차는 합계에 쓰지 않는다", () => {
+    const plans = recommend({ leave: 4, chips: ["골고루 쉬기"], conditions: { ...NO_CONDITIONS, keepLeave: 2 } });
     expect(plans.reduce((acc, p) => acc + p.leaveDates.length, 0)).toBeLessThanOrEqual(2);
   });
 
@@ -142,8 +149,8 @@ describe("조건 반영", () => {
     for (const p of plans) expect(p.leaveDates).toHaveLength(0);
   });
 
-  it("자주 쉬기인데 연차 0개면 빈 결과다", () => {
-    expect(recommend({ leave: 0, chips: ["자주 쉬기"], conditions: NO_CONDITIONS })).toEqual([]);
+  it("골고루 쉬기인데 연차 0개면 빈 결과다", () => {
+    expect(recommend({ leave: 0, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS })).toEqual([]);
   });
 });
 

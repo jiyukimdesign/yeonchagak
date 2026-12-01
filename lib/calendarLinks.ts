@@ -1,4 +1,4 @@
-import { addDays, planStats, shortDate } from "./calendar";
+import { addDays, fmt, planStats, shortDate } from "./calendar";
 import type { Plan } from "./types";
 
 export type CalendarTarget = "apple" | "google" | "outlook" | "naver" | "file";
@@ -11,12 +11,19 @@ export const CALENDAR_OPTIONS: readonly { target: CalendarTarget; label: string;
   { target: "file", label: "파일로 받기 (.ics)", hint: "다른 캘린더 앱용" },
 ];
 
+/** 반차가 있으면 "반차: 4/30(앞), 5/17(뒤)"처럼 날짜를 알려 준다. 일정 시간은 정하지 않는다 */
+export function halfNote(plan: Plan): string {
+  const days = plan.halfDates ?? [];
+  if (days.length === 0) return "";
+  return `\n반차: ${days.map((d) => `${shortDate(d)}(${d < plan.start ? "오후" : "오전"})`).join(", ")}`;
+}
+
 function details(plan: Plan): { title: string; body: string } {
   const { totalDays, leaveCount } = planStats(plan);
   const leaveList = plan.leaveDates.map(shortDate).join(", ");
   return {
-    title: `연차각 · ${totalDays}일 연휴`,
-    body: `연차 ${leaveCount}개 사용 (${leaveList})\n${plan.why}`,
+    title: `연차각 · ${fmt(totalDays)}일 연휴`,
+    body: `연차 ${fmt(leaveCount)}개 사용 (${leaveList})${halfNote(plan)}\n${plan.why}`,
   };
 }
 

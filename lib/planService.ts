@@ -44,7 +44,7 @@ export async function buildPlanResponse(
   }
   if (note === null && hasManual) note = describeConditions(conditions) || null;
 
-  const plans = recommend({ leave: request.leave, chips: request.chips, conditions });
+  const plans = recommend({ leave: request.leave, half: request.half, chips: request.chips, conditions });
 
   if (client && aiAvailable && plans.length > 0) {
     const reasons = await writeReasons(client, plans, note);

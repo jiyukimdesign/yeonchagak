@@ -1,4 +1,5 @@
-import { addDays, planStats, shortDate } from "./calendar";
+import { addDays, fmt, planStats, shortDate } from "./calendar";
+import { halfNote } from "./calendarLinks";
 import type { Plan } from "./types";
 
 const escapeText = (s: string) => s.replace(/[\\,;]/g, (m) => `\\${m}`);
@@ -8,7 +9,7 @@ export function buildIcs(plan: Plan): string {
   const { totalDays, leaveCount } = planStats(plan);
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const leaveList = plan.leaveDates.map(shortDate).join(", ");
-  const description = `${escapeText(`연차 ${leaveCount}개 사용 (${leaveList})`)}\\n${escapeText(plan.why)}`;
+  const description = `${escapeText(`연차 ${fmt(leaveCount)}개 사용 (${leaveList})${halfNote(plan)}`)}\\n${escapeText(plan.why)}`;
 
   return [
     "BEGIN:VCALENDAR",
@@ -20,7 +21,7 @@ export function buildIcs(plan: Plan): string {
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${compact(plan.start)}`,
     `DTEND;VALUE=DATE:${compact(addDays(plan.end, 1))}`,
-    `SUMMARY:${escapeText(`연차각 · ${totalDays}일 연휴`)}`,
+    `SUMMARY:${escapeText(`연차각 · ${fmt(totalDays)}일 연휴`)}`,
     `DESCRIPTION:${description}`,
     "END:VEVENT",
     "END:VCALENDAR",

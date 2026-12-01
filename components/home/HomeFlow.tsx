@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CHIP_OPTIONS } from "@/lib/api";
+import { CHIP_OPTIONS, MAX_HALF } from "@/lib/api";
 import { CONDITION_LABELS, resolveConditions } from "@/lib/conditions";
 import { DEFAULT_LEAVE } from "@/lib/invite";
 import ChipGroup from "@/components/ChipGroup";
@@ -20,7 +20,7 @@ import ResultPager from "./ResultPager";
 const toggle = <T,>(list: T[], item: T) =>
   list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
-const TITLES = ["남은 연차가\n몇 개예요?", "어떻게\n쉬고 싶어요?", "피하고 싶은 달이\n있어요?"];
+const TITLES = ["남은 연차가\n몇 개예요?", "반차도\n있나요?", "어떻게\n쉬고 싶어요?", "피하고 싶은 달이\n있어요?"];
 const LAST_STEP = TITLES.length - 1;
 
 /** 메인: 스크롤 없이 한 화면에 한 가지만 묻는 3단계 입력 → 조합 카드를 한 장씩 넘기는 결과 */
@@ -29,9 +29,9 @@ export default function HomeFlow() {
   const [step, setStep] = useState(0);
   const [sheetPlan, setSheetPlan] = useState<Plan | null>(null);
   const [headline, setHeadline] = useState<HeadlinePart[]>([]);
-  // 자주 쉬기를 골라 계산했을 때만 결과를 세로 스크롤 목록으로 보여 준다
-  const [listView, setListView] = useState(false);
   const [leave, setLeave] = useState(DEFAULT_LEAVE);
+  // 반차는 건너뛸 수 있게 기본 0개
+  const [half, setHalf] = useState(0);
   const [chips, setChips] = useState<string[]>(["최대한 길게"]);
   const [excludeMonths, setExcludeMonths] = useState<number[]>([]);
   const [extras, setExtras] = useState<string[]>([]);
@@ -41,10 +41,9 @@ export default function HomeFlow() {
   const result = planner.result;
 
   const handleRecalc = async () => {
-    const next = await planner.run({ leave, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
+    const next = await planner.run({ leave, half, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
     // 계산할 때 고른 칩과 나온 조합 전체 기준으로 헤드라인 문구를 정한다
     setHeadline(buildHeadline(next.plans, chips));
-    setListView(chips.includes("자주 쉬기"));
     setView("result");
   };
 
@@ -54,7 +53,6 @@ export default function HomeFlow() {
         <ResultPager
           plans={result.plans}
           headline={headline}
-          list={listView}
           note={result.note}
           onAddCalendar={setSheetPlan}
           onInvite={() => copyInvite(result.leave, result.excludeMonths)}
@@ -79,6 +77,12 @@ export default function HomeFlow() {
           <div className="flex-1 space-y-5">
             {step === 0 && <LeaveStepper value={leave} onChange={setLeave} />}
             {step === 1 && (
+              <div className="space-y-3">
+                <p className="text-sm text-gray-600">없으면 그냥 넘어가도 돼요. 반차는 연휴 앞뒤에 붙여서 0.5일씩 더 쉬어요.</p>
+                <LeaveStepper value={half} onChange={setHalf} max={MAX_HALF} label="내 반차 블록" noun="반차" half />
+              </div>
+            )}
+            {step === 2 && (
               <>
                 <div className="space-y-2">
                   <p className="text-sm font-bold">
@@ -92,7 +96,7 @@ export default function HomeFlow() {
                 </div>
               </>
             )}
-            {step === 2 && (
+            {step === 3 && (
               <div className="space-y-3">
                 <p className="text-sm text-gray-600">없으면 그냥 넘어가도 돼요.</p>
                 <MonthToggle selected={excludeMonths} onToggle={(m) => setExcludeMonths((p) => toggle(p, m))} />

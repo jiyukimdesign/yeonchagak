@@ -1,4 +1,4 @@
-import { addDays, holidayName, planStats } from "./calendar";
+import { addDays, fmt, holidayName, planStats } from "./calendar";
 import type { Plan } from "./types";
 
 type Range = Pick<Plan, "start" | "end" | "leaveDates">;
@@ -6,13 +6,13 @@ type Range = Pick<Plan, "start" | "end" | "leaveDates">;
 /** 이유 작성이 실패했을 때 쓰는 기본 문구 */
 export function defaultWhy(plan: Range): string {
   const { leaveCount, totalDays } = planStats(plan);
-  return `연차 ${leaveCount}개로 ${totalDays}일 쉬어요`;
+  return `연차 ${fmt(leaveCount)}개로 ${fmt(totalDays)}일 쉬어요`;
 }
 
 /** 친구 맞추기 카드의 이유 문구. AI 없이 코드가 만든다 */
 export function commonWhy(plan: Range): string {
   const { leaveCount, totalDays } = planStats(plan);
-  return `둘 다 연차 ${leaveCount}개로 ${totalDays}일 쉬어요`;
+  return `둘 다 연차 ${fmt(leaveCount)}개로 ${fmt(totalDays)}일 쉬어요`;
 }
 
 /** 대체공휴일에 달력과 이름 목록에서 쓰는 표시 */
@@ -71,7 +71,7 @@ export function planReason(plan: Range & { why: string }): string {
   const title = planTitle(plan);
   if (leaveCount === 0) return `연차 없이 쉬는 ${title}예요`;
   const perLeave = Math.round((totalDays / leaveCount) * 10) / 10;
-  return `${title}에 연차 ${leaveCount}개를 붙였어요 · 1개당 ${perLeave}일`;
+  return `${title}에 연차 ${fmt(leaveCount)}개를 붙였어요 · 1개당 ${perLeave}일`;
 }
 
 /** 화면에 줄여 쓰는 공휴일 이름의 원래 이름 */

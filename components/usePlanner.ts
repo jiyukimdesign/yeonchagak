@@ -42,6 +42,7 @@ export function usePlanner(onToast: (message: string) => void) {
       data = {
         plans: recommend({
           leave: request.leave,
+          half: request.half,
           chips: request.chips,
           conditions: fallback,
         }),

@@ -60,7 +60,7 @@ export function monthOf(iso: string): number {
   return Number(iso.slice(5, 7));
 }
 
-export type DayKind = "leave" | "holiday" | "weekend" | "outside";
+export type DayKind = "leave" | "half" | "holiday" | "weekend" | "outside";
 
 export interface StripDay {
   date: string;
@@ -72,7 +72,9 @@ export function classifyDay(
   iso: string,
   leaveDates: ReadonlySet<string>,
   inRange: boolean,
+  halfDates: ReadonlySet<string> = new Set(),
 ): StripDay {
+  if (halfDates.has(iso)) return { date: iso, kind: "half", name: "반차" };
   if (!inRange) return { date: iso, kind: "outside" };
   if (leaveDates.has(iso)) return { date: iso, kind: "leave", name: "연차" };
   const holiday = holidayByDate.get(iso);
@@ -82,22 +84,32 @@ export function classifyDay(
   return { date: iso, kind: "outside" };
 }
 
-export function planStats(plan: Pick<Plan, "start" | "end" | "leaveDates">) {
+/** 반차 하나는 연차 0.5개이고, 연휴에 0.5일을 더한다 */
+export const HALF_DAY = 0.5;
+
+/** 0.5 단위 숫자를 화면에 쓸 글자로: 8 → "8", 8.5 → "8.5" */
+export function fmt(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
+
+export function planStats(plan: Pick<Plan, "start" | "end" | "leaveDates" | "halfDates">) {
+  const half = plan.halfDates?.length ?? 0;
   return {
-    totalDays: diffDays(plan.start, plan.end) + 1,
-    leaveCount: plan.leaveDates.length,
+    totalDays: diffDays(plan.start, plan.end) + 1 + half * HALF_DAY,
+    leaveCount: plan.leaveDates.length + half * HALF_DAY,
   };
 }
 
 /** 연휴가 어떻게 만들어졌는지: 연차 + 공휴일 + 주말 = 총 일수 (달력 블록 색과 같은 구분) */
-export function planBreakdown(plan: Pick<Plan, "start" | "end" | "leaveDates">) {
+export function planBreakdown(plan: Pick<Plan, "start" | "end" | "leaveDates" | "halfDates">) {
   const leave = new Set(plan.leaveDates);
   const counts = { leave: 0, holiday: 0, weekend: 0 };
   for (let d = plan.start; d <= plan.end; d = addDays(d, 1)) {
     const { kind } = classifyDay(d, leave, true);
     if (kind === "leave" || kind === "holiday" || kind === "weekend") counts[kind] += 1;
   }
-  return { ...counts, total: diffDays(plan.start, plan.end) + 1 };
+  const half = (plan.halfDates?.length ?? 0) * HALF_DAY;
+  return { ...counts, half, total: diffDays(plan.start, plan.end) + 1 + half };
 }
 
 export function monthsBetween(start: string, end: string): { year: number; month: number }[] {
