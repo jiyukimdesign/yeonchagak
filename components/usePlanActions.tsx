@@ -55,8 +55,8 @@ export function usePlanActions(show: (message: string) => void) {
       try {
         await navigator.share({
           title: "연차각 · 같이 쉬는 날 찾기",
-          text: `상대방은 연차가 ${leave}개 있네요. 같이 쉬는 날을 맞춰봐요!`,
-          url,
+          // url을 따로 주면 문구가 빠지거나 빈 줄이 생길 수 있어 text 하나에 공백으로 이어 붙인다
+          text: `상대방은 연차가 ${leave}개 있네요. 같이 쉬는 날을 맞춰봐요! ${url}`,
         });
         trackEvent("invite_copy");
         track("invite_funnel", { stage: "shared" });
