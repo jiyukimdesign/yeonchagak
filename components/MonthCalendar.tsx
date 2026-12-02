@@ -6,7 +6,7 @@ import {
   weekday,
 } from "@/lib/calendar";
 import type { Plan } from "@/lib/types";
-import { DAY_CLASS } from "./dayStyles";
+import { DAY_CLASS, HALF_FRONT_CLASS } from "./dayStyles";
 
 const MAX_LABEL_CHARS = 4;
 
@@ -73,7 +73,10 @@ export default function MonthCalendar({ plan, compact }: Props) {
           return (
             <span key={date} className="relative">
               <span
-                className={`flex flex-col items-center justify-center font-bold ${DAY_CLASS[day.kind]} ${cellHeight(day.kind === "outside", compact)}`}
+                className={`flex flex-col items-center justify-center font-bold ${
+                  // 연휴 앞 반차는 오후라 오른쪽을 칠한다. 두 배경 클래스가 겹치지 않게 통째로 바꾼다
+                  day.kind === "half" && date < plan.start ? HALF_FRONT_CLASS : DAY_CLASS[day.kind]
+                } ${cellHeight(day.kind === "outside", compact)}`}
               >
                 <span className="num text-[13px]">{numText}</span>
               </span>

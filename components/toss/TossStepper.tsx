@@ -1,0 +1,40 @@
+"use client";
+
+import { Minus, Plus } from "lucide-react";
+
+interface Props {
+  value: number;
+  onChange: (value: number) => void;
+  max: number;
+  unit?: string;
+  /** 초대 화면처럼 연회색 상자 안에 담는다 */
+  boxed?: boolean;
+}
+
+/** 큰 숫자 + −/+ . 숫자는 직접 입력할 수도 있다 */
+export default function TossStepper({ value, onChange, max, unit = "개", boxed }: Props) {
+  const clamp = (n: number) => Math.min(max, Math.max(0, n));
+  const round = "flex size-14 items-center justify-center rounded-full disabled:opacity-40";
+  return (
+    <div className={`flex items-center justify-between ${boxed ? "rounded-3xl bg-[#F9FAFB] px-5 py-4" : ""}`}>
+      <button type="button" aria-label="하나 빼기" disabled={value <= 0} onClick={() => onChange(clamp(value - 1))} className={`${round} text-[#4E5968] ${boxed ? "bg-[#EBEEF1]" : "bg-[#F2F4F6]"}`}>
+        <Minus aria-hidden className="size-6" strokeWidth={2.5} />
+      </button>
+      <label className="relative -top-1 flex items-baseline gap-0.5">
+        <input
+          inputMode="numeric"
+          aria-label="개수"
+          value={value}
+          onFocus={(e) => e.currentTarget.select()}
+          onChange={(e) => onChange(clamp(Number(e.target.value.replace(/\D/g, "").slice(-2))))}
+          style={{ width: `${String(value).length + 0.05}ch` }}
+          className="num bg-transparent text-center text-[64px] font-black leading-none outline-none"
+        />
+        <span className="mr-1.5 text-xl font-bold text-[#4E5968]">{unit}</span>
+      </label>
+      <button type="button" aria-label="하나 더하기" disabled={value >= max} onClick={() => onChange(clamp(value + 1))} className={`${round} bg-[#E8F0FE] text-[#3B6CF6]`}>
+        <Plus aria-hidden className="size-6" strokeWidth={2.5} />
+      </button>
+    </div>
+  );
+}

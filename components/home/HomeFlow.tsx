@@ -33,13 +33,24 @@ export default function HomeFlow() {
   const [leave, setLeave] = useState(DEFAULT_LEAVE);
   // 반차는 건너뛸 수 있게 기본 0개
   const [half, setHalf] = useState(0);
-  const [chips, setChips] = useState<string[]>(["최대한 길게"]);
+  const [chips, setChips] = useState<string[]>([]);
   const [excludeMonths, setExcludeMonths] = useState<number[]>([]);
   const [extras, setExtras] = useState<string[]>([]);
   const { toast, show } = useToast();
   const planner = usePlanner(show);
   const { addCalendar, copyInvite } = usePlanActions(show);
   const result = planner.result;
+  // 3단계에서 아무것도 안 고르고 "다음"을 누른 횟수. 늘 때마다 선택지가 다시 흔들린다
+  const [shake, setShake] = useState(0);
+  const needChip = step === 2 && chips.length === 0;
+  const shaking = shake > 0 && needChip;
+  const goNext = () => {
+    if (needChip) setShake((n) => n + 1);
+    else {
+      setShake(0);
+      setStep(step + 1);
+    }
+  };
 
   // Amplitude: 입력 단계가 열릴 때마다 보낸다. 앞 단계에서 머문 시간으로 이탈 지점을 본다
   const stepOpenedAt = useRef(Date.now());
@@ -94,33 +105,47 @@ export default function HomeFlow() {
               <span key={i} className={`h-2.5 flex-1 rounded-full ${i <= step ? "bg-board" : "bg-gray-300"}`} />
             ))}
           </div>
-          <h1 className="whitespace-pre-line py-4 font-[family-name:var(--font-jua),var(--font-noto)] text-[34px] font-normal leading-[1.25] tracking-tight">
+          <h1 className={`${step <= 2 ? "pl-1.5" : ""} whitespace-pre-line pt-4 ${step === 2 ? "pb-4" : "pb-0"} font-[family-name:var(--font-jua),var(--font-noto)] text-[34px] font-normal leading-[1.25] tracking-tight`}>
             {TITLES[step]}
           </h1>
-          <div className="flex-1 space-y-5">
-            {step === 0 && <LeaveStepper value={leave} onChange={setLeave} />}
+          {/* 설명 한 줄은 큰 제목에 바짝 붙이고 아래 블록과는 띄운다 */}
+          <div className={`flex-1 space-y-5 ${step === 2 ? "" : "-mt-3"}`}>
+            {step === 0 && (
+              <div className="space-y-7">
+                <p className="pl-1.5 text-sm text-gray-600">2027년 공휴일을 기준으로 계산해요.</p>
+                <LeaveStepper value={leave} onChange={setLeave} />
+              </div>
+            )}
             {step === 1 && (
-              <div className="space-y-3">
-                <p className="text-sm text-gray-600">없으면 그냥 넘어가도 돼요. 반차는 연휴 앞뒤에 붙여서 0.5일씩 더 쉬어요.</p>
+              <div className="space-y-7">
+                <p className="pl-1.5 text-sm text-gray-600">없으면 그냥 넘어가도 돼요.<br />반차는 연휴 앞뒤에 붙여서 0.5일씩 더 쉬어요.</p>
                 <LeaveStepper value={half} onChange={setHalf} max={MAX_HALF} label="내 반차 블록" noun="반차" half />
               </div>
             )}
             {step === 2 && (
               <>
-                <div className="space-y-2">
-                  <p className="text-sm font-bold">
-                    플레이 방식 <span className="font-normal text-gray-500">여러 개 골라도 돼요</span>
+                <div
+                  key={shake}
+                  style={shaking ? { animation: "shake 400ms ease-in-out" } : undefined}
+                  className="space-y-2 motion-reduce:!animate-none"
+                >
+                  <style>{"@keyframes shake{0%,100%{transform:none}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}"}</style>
+                  <p className="pl-1.5 text-sm font-bold">
+                    플레이 방식{" "}
+                    <span role="status" className={`font-normal ${shaking ? "!font-bold text-ink" : "text-gray-500"}`}>
+                      {shaking ? "하나 이상 골라 주세요" : "여러 개 골라도 돼요"}
+                    </span>
                   </p>
                   <PlayStyleCards options={CHIP_OPTIONS} selected={chips} onToggle={(c) => setChips((p) => toggle(p, c))} />
                 </div>
                 <div className="space-y-2">
-                  <p className="text-sm font-bold text-gray-500">조건</p>
+                  <p className="pl-1.5 text-sm font-bold text-gray-500">조건</p>
                   <ChipGroup options={CONDITION_LABELS} selected={extras} onToggle={(e) => setExtras((p) => toggle(p, e))} compact />
                 </div>
               </>
             )}
             {step === 3 && (
-              <div className="space-y-3">
+              <div className="space-y-7">
                 <p className="text-sm text-gray-600">없으면 그냥 넘어가도 돼요.</p>
                 <MonthToggle selected={excludeMonths} onToggle={(m) => setExcludeMonths((p) => toggle(p, m))} />
               </div>
@@ -131,7 +156,7 @@ export default function HomeFlow() {
               이전
             </Button>
             {step < LAST_STEP ? (
-              <Button type="button" variant="accent" size="cta" onClick={() => setStep(step + 1)}>
+              <Button type="button" variant="accent" size="cta" className={needChip ? "opacity-50" : undefined} onClick={goNext}>
                 다음
               </Button>
             ) : (

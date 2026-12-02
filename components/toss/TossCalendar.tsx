@@ -1,0 +1,93 @@
+import { WEEKDAYS, addDays, classifyDay, monthsBetween, weekday } from "@/lib/calendar";
+import type { Plan } from "@/lib/types";
+
+// 연차 동그라미가 먼저 뿅뿅 나오고, 이어서 연파랑 띠가 첫날부터 끝날까지 채워진다
+const KEYFRAMES = `
+@keyframes toss-leave-pop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.2);opacity:1}100%{transform:none}}
+@keyframes toss-band{from{transform:scaleX(0)}to{transform:none}}
+`;
+const POP_GAP = 90;
+const BAND_STEP = 90;
+
+type Props = {
+  plan: Pick<Plan, "start" | "end" | "leaveDates" | "halfDates">;
+  /** false면 애니메이션을 시작 전 상태로 멈춰 둔다(아직 안 보이는 카드) */
+  play?: boolean;
+};
+
+/** 연휴 구간은 주 단위 연파랑 띠, 연차는 파란 원 */
+export default function TossCalendar({ plan, play = true }: Props) {
+  const playState = play ? "running" : "paused";
+  const leave = new Set(plan.leaveDates);
+  const halfDates = plan.halfDates ?? [];
+  const halfSet = new Set(halfDates);
+  const rangeStart = halfDates.reduce((m, d) => (d < m ? d : m), plan.start);
+  const rangeEnd = halfDates.reduce((m, d) => (d > m ? d : m), plan.end);
+  const dates: string[] = [];
+  const last = addDays(rangeEnd, 6 - weekday(rangeEnd));
+  for (let d = addDays(rangeStart, -weekday(rangeStart)); d <= last; d = addDays(d, 1)) dates.push(d);
+  const months = monthsBetween(rangeStart, rangeEnd);
+  const title = `${months[0].year}년 ${months.map((m) => `${m.month}월`).join(" · ")}`;
+  const inBand = (d: string) => d >= rangeStart && d <= rangeEnd;
+  const popOrder = dates.filter((d) => halfSet.has(d) || (leave.has(d) && inBand(d)));
+  const bandDates = dates.filter(inBand);
+  const bandStart = popOrder.length * POP_GAP + 250;
+
+  return (
+    <section>
+      <style>{KEYFRAMES}</style>
+      <h3 className="py-6 text-center text-sm font-bold text-[#4E5968]">{title}</h3>
+      <div className="grid grid-cols-7 gap-y-4 text-center">
+        {WEEKDAYS.map((w, i) => (
+          <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-[#F04452]" : "text-[#8B95A1]"}`}>
+            {w}
+          </span>
+        ))}
+        {dates.map((date) => {
+          const col = weekday(date);
+          const band = inBand(date);
+          const day = classifyDay(date, leave, date >= plan.start && date <= plan.end, halfSet);
+          const weekend = col === 0 || col === 6;
+          const dayNum = Number(date.slice(8));
+          const numText = dayNum === 1 && date !== plan.start ? `${Number(date.slice(5, 7))}/1` : dayNum;
+          const numClass =
+            day.kind === "leave"
+              ? "bg-[#3B6CF6] font-bold text-white"
+              : day.kind === "half"
+                ? // 연휴 앞 반차는 오후라 오른쪽, 뒤 반차는 오전이라 왼쪽이 진하다
+                  `${date < plan.start ? "bg-[linear-gradient(90deg,#BFD2FC_50%,#3B6CF6_50%)]" : "bg-[linear-gradient(90deg,#3B6CF6_50%,#BFD2FC_50%)]"} font-bold text-white`
+                : weekend
+                  ? band ? "text-[#F04452]" : "text-[#F04452]/40"
+                  : band ? "text-[#6B7684]" : "text-[#C4C9D0]";
+          const label =
+            day.kind === "leave" ? "연차" : day.kind === "half" ? "반차" : day.kind === "holiday" ? day.name : day.kind === "weekend" ? "주말" : "";
+          const labelClass =
+            day.kind === "leave" || day.kind === "half" ? "font-bold text-[#3B6CF6]" : day.kind === "weekend" ? "text-[#F04452]" : "text-[#6B7684]";
+          return (
+            <span key={date} className="min-w-0">
+              <span className="relative flex h-9 items-center justify-center">
+                {band && (
+                  <span
+                    aria-hidden
+                    style={{ animation: `toss-band ${BAND_STEP}ms ${bandStart + bandDates.indexOf(date) * BAND_STEP}ms linear both`, animationPlayState: playState }}
+                    // 칸 사이에 흰 실금이 보이지 않게 오른쪽으로 1px 겹친다
+                    className={`absolute inset-y-0 left-0 -right-px origin-left bg-[#E8F0FE] motion-reduce:!animate-none ${
+                      col === 0 || !inBand(addDays(date, -1)) ? "rounded-l-full" : ""
+                    } ${col === 6 || !inBand(addDays(date, 1)) ? "!right-0 rounded-r-full" : ""}`}
+                  />
+                )}
+                <span
+                  style={popOrder.includes(date) ? { animation: `toss-leave-pop 320ms ${popOrder.indexOf(date) * POP_GAP}ms ease-out both`, animationPlayState: playState } : undefined}
+                  className={`num relative flex size-10 shrink-0 items-center justify-center rounded-full text-[16px] motion-reduce:!animate-none ${numClass}`}
+                >
+                  {numText}
+                </span>
+              </span>
+              <span className={`mt-1 block h-3.5 truncate text-[10px] leading-[14px] ${labelClass}`}>{label}</span>
+            </span>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

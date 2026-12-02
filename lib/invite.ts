@@ -42,8 +42,8 @@ export function parseInvite(leaveRaw: RawParam, exRaw: RawParam): InviteParams {
   return { leave, excludeMonths: [...months].sort((a, b) => a - b), invalid };
 }
 
-export function buildInviteUrl(origin: string, leave: number, excludeMonths: number[]): string {
+export function buildInviteUrl(origin: string, leave: number, excludeMonths: number[], path = "/invite"): string {
   const params = new URLSearchParams({ leave: String(leave) });
   if (excludeMonths.length > 0) params.set("ex", excludeMonths.join(","));
-  return `${origin}/invite?${params}`;
+  return `${origin}${path}?${params}`;
 }
