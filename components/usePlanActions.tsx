@@ -3,6 +3,7 @@
 import { trackEvent } from "@/lib/analytics";
 import { type CalendarTarget, FILE_NOTICES, googleCalendarUrl, outlookCalendarUrl } from "@/lib/calendarLinks";
 import { icsPath } from "@/lib/icsRequest";
+import { shareToKakao } from "@/lib/kakao";
 import { flushTracking, secondsSinceStart, track } from "@/lib/track";
 import { buildInviteUrl } from "@/lib/invite";
 import type { Plan } from "@/lib/types";
@@ -45,19 +46,21 @@ export function usePlanActions(show: (message: string) => void) {
 
   /**
    * 초대 링크를 보낸다. 계산에 쓴 연차 수와 AI가 해석한 제외 달을 링크에 담는다.
-   * 폰처럼 손가락으로 쓰는 기기에서는 공유창을 열어 카카오톡 등을 바로 고르게 하고,
-   * 공유창이 없거나 PC면 링크를 복사한다.
+   * 폰처럼 손가락으로 쓰는 기기에서는 카카오톡 친구 선택창을 연다. 카카오 SDK를 못 쓰면
+   * 기기 공유창을 열고, 공유창이 없거나 PC면 링크를 복사한다.
    */
   const copyInvite = async (leave: number, excludeMonths: number[]) => {
     const url = buildInviteUrl(window.location.origin, leave, excludeMonths);
-    const canShare = typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches;
-    if (canShare) {
+    const message = `상대방은 연차가 ${leave}개 있네요. 같이 쉬는 날을 맞춰봐요!`;
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    if (isTouch && shareToKakao(message, url)) {
+      trackEvent("invite_copy");
+      track("invite_funnel", { stage: "shared" });
+      return;
+    }
+    if (isTouch && typeof navigator.share === "function") {
       try {
-        await navigator.share({
-          title: "연차각 · 같이 쉬는 날 찾기",
-          // url을 따로 주면 문구가 빠지거나 빈 줄이 생길 수 있어 text 하나에 공백으로 이어 붙인다
-          text: `상대방은 연차가 ${leave}개 있네요. 같이 쉬는 날을 맞춰봐요! ${url}`,
-        });
+        await navigator.share({ title: "연차각 · 같이 쉬는 날 찾기", text: `${message} ${url}` });
         trackEvent("invite_copy");
         track("invite_funnel", { stage: "shared" });
         return;
