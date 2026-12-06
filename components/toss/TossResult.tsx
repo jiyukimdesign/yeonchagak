@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { fmt, longDate, planBreakdown, planStats } from "@/lib/calendar";
 import { efficiencyLine, holidayLine } from "@/lib/text";
 import type { Plan } from "@/lib/types";
 import TossCalendar from "./TossCalendar";
+import TossSwipe from "./TossSwipe";
 import { PRIMARY, SECONDARY, SUB, TITLE } from "./theme";
 
 interface Props {
@@ -55,36 +56,7 @@ function Card({ plan, play }: { plan: Plan; play: boolean }) {
 
 /** 결과: 조합 카드를 좌우로 넘긴다 */
 export default function TossResult({ plans, onCardViewed, onAddCalendar, onInvite, onBack }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  // 한 번 보인 카드. 여기 든 카드는 애니메이션을 다시 시작하지 않는다
-  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set(plans[0] ? [plans[0].id] : []));
-  // Amplitude: 카드가 바뀔 때마다(처음 보이는 카드 포함) 보낸다
-  useEffect(() => {
-    if (plans.length > 0) onCardViewed?.(index);
-    // 카드가 바뀔 때만 보내면 되므로 콜백은 의존성에서 뺀다
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index]);
-  const show = (i: number) => {
-    setIndex(i);
-    const id = plans[i]?.id;
-    if (id) setSeen((s) => (s.has(id) ? s : new Set(s).add(id)));
-  };
-
-  // 손가락·트랙패드는 브라우저가 넘겨 주지만 마우스로 끄는 것은 직접 처리해야 한다
-  const drag = useRef<{ x: number; left: number } | null>(null);
-  const endDrag = (x: number) => {
-    const el = ref.current;
-    const start = drag.current;
-    if (!el || !start) return;
-    drag.current = null;
-    const moved = x - start.x;
-    const from = Math.round(start.left / el.clientWidth);
-    const next = Math.abs(moved) > 50 ? from - Math.sign(moved) : from;
-    el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
-    // 부드럽게 도착한 뒤에 스냅을 되살린다
-    setTimeout(() => (el.style.scrollSnapType = ""), 400);
-  };
 
   return (
     <>
@@ -97,43 +69,15 @@ export default function TossResult({ plans, onCardViewed, onAddCalendar, onInvit
         </div>
       ) : (
         <>
-          <div
-            ref={ref}
-            onPointerDown={(e) => {
-              if (e.pointerType !== "mouse") return;
-              drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft };
-              e.currentTarget.style.scrollSnapType = "none";
-              e.currentTarget.setPointerCapture(e.pointerId);
+          <TossSwipe
+            plans={plans}
+            renderCard={(plan, play) => <Card plan={plan} play={play} />}
+            // Amplitude: 카드가 바뀔 때마다(처음 보이는 카드 포함) 보낸다
+            onIndexChange={(i) => {
+              setIndex(i);
+              onCardViewed?.(i);
             }}
-            onPointerMove={(e) => {
-              if (drag.current) e.currentTarget.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
-            }}
-            onPointerUp={(e) => endDrag(e.clientX)}
-            onPointerCancel={(e) => endDrag(e.clientX)}
-            onScroll={(e) => show(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-            className="-mx-6 flex min-h-0 flex-1 cursor-grab select-none snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
-          >
-            {plans.map((plan, i) => (
-              <article
-                key={plan.id}
-                aria-label={`조합 ${i + 1}`}
-                className="w-full shrink-0 snap-center overflow-y-auto overscroll-y-contain px-6 pb-3 pt-4 [scrollbar-width:none]"
-              >
-                <Card plan={plan} play={seen.has(plan.id)} />
-              </article>
-            ))}
-          </div>
-          <div className="flex justify-center gap-1.5 py-3">
-            {plans.map((p, i) => (
-              <button
-                key={p.id}
-                type="button"
-                aria-label={`조합 ${i + 1}`}
-                onClick={() => ref.current?.scrollTo({ left: i * ref.current.clientWidth, behavior: "smooth" })}
-                className={`h-1.5 rounded-full ${i === index ? "w-5 bg-[#3B6CF6]" : "w-1.5 bg-[#D1D6DB]"}`}
-              />
-            ))}
-          </div>
+          />
           <div className="space-y-2">
             <button type="button" className={PRIMARY} onClick={() => onAddCalendar(plans[index] ?? plans[0])}>
               캘린더에 담기

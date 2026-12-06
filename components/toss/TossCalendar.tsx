@@ -13,10 +13,12 @@ type Props = {
   plan: Pick<Plan, "start" | "end" | "leaveDates" | "halfDates">;
   /** false면 애니메이션을 시작 전 상태로 멈춰 둔다(아직 안 보이는 카드) */
   play?: boolean;
+  /** 초대 화면: 연차 동그라미를 왼쪽 파랑(나) · 오른쪽 주황(친구)으로 반반 나눈다 */
+  withFriend?: boolean;
 };
 
 /** 연휴 구간은 주 단위 연파랑 띠, 연차는 파란 원 */
-export default function TossCalendar({ plan, play = true }: Props) {
+export default function TossCalendar({ plan, play = true, withFriend = false }: Props) {
   const playState = play ? "running" : "paused";
   const leave = new Set(plan.leaveDates);
   const halfDates = plan.halfDates ?? [];
@@ -52,7 +54,7 @@ export default function TossCalendar({ plan, play = true }: Props) {
           const numText = dayNum === 1 && date !== plan.start ? `${Number(date.slice(5, 7))}/1` : dayNum;
           const numClass =
             day.kind === "leave"
-              ? "bg-[#3B6CF6] font-bold text-white"
+              ? `${withFriend ? "bg-[linear-gradient(90deg,#3B6CF6_50%,#E5589B_50%)]" : "bg-[#3B6CF6]"} font-bold text-white`
               : day.kind === "half"
                 ? // 연휴 앞 반차는 오후라 오른쪽, 뒤 반차는 오전이라 왼쪽이 진하다
                   `${date < plan.start ? "bg-[linear-gradient(90deg,#BFD2FC_50%,#3B6CF6_50%)]" : "bg-[linear-gradient(90deg,#3B6CF6_50%,#BFD2FC_50%)]"} font-bold text-white`
