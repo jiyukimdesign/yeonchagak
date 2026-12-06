@@ -38,7 +38,7 @@ export default function HomeFlow() {
   const [extras, setExtras] = useState<string[]>([]);
   const { toast, show } = useToast();
   const planner = usePlanner(show);
-  const { addCalendar, copyInvite } = usePlanActions(show);
+  const { addCalendar, copyInvite } = usePlanActions(show, { invitePath: "/green/invite" });
   const result = planner.result;
   // 3단계에서 아무것도 안 고르고 "다음"을 누른 횟수. 늘 때마다 선택지가 다시 흔들린다
   const [shake, setShake] = useState(0);

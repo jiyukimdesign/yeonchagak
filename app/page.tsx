@@ -1,11 +1,5 @@
-import HomeFlow from "@/components/home/HomeFlow";
-import Splash from "@/components/home/Splash";
+import TossFlow from "@/components/toss/TossFlow";
 
 export default function Home() {
-  return (
-    <>
-      <Splash />
-      <HomeFlow />
-    </>
-  );
+  return <TossFlow />;
 }
