@@ -1,4 +1,4 @@
-import { PLAN_COUNT, buildCandidates, compareLongest, pickNonOverlapping, toPlan } from "./planner";
+import { PLAN_COUNT, buildCandidates, compareLongest, pickNonOverlapping, sortByDate, toPlan } from "./planner";
 import { commonWhy } from "./text";
 import type { Plan } from "./types";
 
@@ -16,8 +16,9 @@ export function commonPlans(
 ): Plan[] {
   const candidates = buildCandidates(Math.min(hostLeave, myLeave), [...hostExclude, ...myExclude]);
   candidates.sort(compareLongest);
-  return pickNonOverlapping(candidates, PLAN_COUNT).map((c) => ({
+  const plans = pickNonOverlapping(candidates, PLAN_COUNT).map((c) => ({
     ...toPlan(c),
     why: commonWhy(c),
   }));
+  return sortByDate(plans);
 }

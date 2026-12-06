@@ -272,7 +272,15 @@ function recommendBase(input: RecommendInput): Plan[] {
   return kept.sort((a, b) => a.start.localeCompare(b.start));
 }
 
-/** 연휴 조합을 고르고, 반차가 있으면 연휴 앞뒤에 붙인다 */
+/** 보여 줄 순서: 날짜가 가까운 연휴부터. 선호하는 달이 아닌 조합은 맨 뒤에 둔다 */
+export function sortByDate<T extends { start: string; notPreferred?: boolean }>(plans: T[]): T[] {
+  return [...plans].sort((a, b) => Number(!!a.notPreferred) - Number(!!b.notPreferred) || a.start.localeCompare(b.start));
+}
+
+/**
+ * 연휴 조합을 고르고, 반차가 있으면 연휴 앞뒤에 붙인다.
+ * 어떤 조합을 뽑을지(길이·효율 순)와 반차를 어디에 붙일지는 순위대로 정하고, 마지막에 날짜순으로 늘어놓는다.
+ */
 export function recommend(input: RecommendInput): Plan[] {
-  return attachHalves(recommendBase(input), input.half ?? 0, input.conditions.excludeMonths);
+  return sortByDate(attachHalves(recommendBase(input), input.half ?? 0, input.conditions.excludeMonths));
 }

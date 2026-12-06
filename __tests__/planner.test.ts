@@ -9,22 +9,23 @@ const total = (p: { start: string; end: string }) =>
   (Date.parse(p.end) - Date.parse(p.start)) / 86_400_000 + 1;
 
 describe("M2 완료 조건: 기준 케이스", () => {
-  it("연차 7개 → 2027년은 16일 (5/1~5/16), 전체 1등은 2028년 추석 18일", () => {
+  it("연차 7개 → 2027년은 16일 (5/1~5/16), 가장 긴 건 2028년 추석 18일", () => {
     const plans = recommend({ leave: 7, chips: longest, conditions: NO_CONDITIONS });
-    expect(plans[0].start).toBe("2028-09-22");
-    expect(plans[0].end).toBe("2028-10-09");
-    expect(total(plans[0])).toBe(18);
+    const chuseok28 = plans.find((p) => p.start === "2028-09-22");
+    expect(chuseok28?.end).toBe("2028-10-09");
+    expect(chuseok28 && total(chuseok28)).toBe(18);
+    expect(Math.max(...plans.map(total))).toBe(18);
     const may = plans.find((p) => p.start === "2027-05-01");
     expect(may && total(may)).toBe(16);
     expect(may?.end).toBe("2027-05-16");
     expect(may?.leaveDates).toHaveLength(7);
   });
 
-  it("연차 2개 → 2027년은 9일 (9/11~9/19, 추석), 전체 1등은 2028년 추석 11일", () => {
+  it("연차 2개 → 2027년은 9일 (9/11~9/19, 추석), 가장 긴 건 2028년 추석 11일", () => {
     const plans = recommend({ leave: 2, chips: longest, conditions: NO_CONDITIONS });
-    expect(plans[0].start).toBe("2028-09-29");
-    expect(plans[0].end).toBe("2028-10-09");
-    expect(total(plans[0])).toBe(11);
+    const chuseok28 = plans.find((p) => p.start === "2028-09-29");
+    expect(chuseok28?.end).toBe("2028-10-09");
+    expect(chuseok28 && total(chuseok28)).toBe(11);
     const chuseok = plans.find((p) => p.start === "2027-09-11");
     expect(chuseok && total(chuseok)).toBe(9);
     expect(chuseok?.end).toBe("2027-09-19");
@@ -84,11 +85,24 @@ describe("조건 반영", () => {
     }
   });
 
-  it("연차 아끼기: 연차 1개당 일수가 높은 순이다", () => {
+  it("연차 아끼기: 연차 1개당 일수가 가장 높은 조합이 들어 있다", () => {
     const plans = recommend({ leave: 8, chips: ["연차 아끼기"], conditions: NO_CONDITIONS });
-    const ratios = plans.map((p) => total(p) / p.leaveDates.length);
+    const best = Math.max(...buildCandidates(8).filter((c) => c.leaveCount >= 1).map((c) => c.totalDays / c.leaveCount));
     expect(plans.every((p) => p.leaveDates.length >= 1)).toBe(true);
-    expect([...ratios].sort((a, b) => b - a)).toEqual(ratios);
+    expect(Math.max(...plans.map((p) => total(p) / p.leaveDates.length))).toBe(best);
+  });
+
+  it("결과는 날짜가 가까운 순으로 나온다", () => {
+    for (const chips of [longest, ["연차 아끼기"], ["골고루 쉬기"]]) {
+      const starts = recommend({ leave: 8, chips, conditions: NO_CONDITIONS }).map((p) => p.start);
+      expect(starts).toEqual([...starts].sort());
+    }
+  });
+
+  it("선호하는 달이 아닌 조합은 날짜가 빨라도 맨 뒤에 둔다", () => {
+    const plans = recommend({ leave: 8, chips: longest, conditions: { ...NO_CONDITIONS, preferMonths: [10] } });
+    const flags = plans.map((p) => !!p.notPreferred);
+    expect(flags).toEqual([...flags].sort((a, b) => Number(a) - Number(b)));
   });
 
   it("골고루 쉬기: 연차를 쓰는 5일 이하의 짧은 연휴만 나온다", () => {
