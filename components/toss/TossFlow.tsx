@@ -111,7 +111,7 @@ export default function TossFlow() {
     `연차 ${leave}개로\n어떻게 쉬고 싶어요?`,
     "피하고 싶은 달이\n있어요?",
   ];
-  const subs = ["2027년 공휴일 기준으로 계산해요", "없으면 그냥 넘어가도 돼요", "여러 개 골라도 돼요", "없으면 그냥 넘어가도 돼요"];
+  const subs = ["2027년 공휴일 기준으로 계산해요", "없으면 그냥 넘어가도 돼요", "하나만 골라 주세요", "없으면 그냥 넘어가도 돼요"];
 
   return (
     <div className={SCREEN}>
@@ -140,7 +140,7 @@ export default function TossFlow() {
           <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
             <h1 className={`${TITLE} mt-6 pl-1.5`}>{titles[step]}</h1>
             <p role="status" className={`${SUB} mt-2 pl-1.5 ${shake > 0 && needChip ? "!text-[#F04452]" : ""}`}>
-              {shake > 0 && needChip ? "하나 이상 골라 주세요" : subs[step]}
+              {shake > 0 && needChip ? "하나를 골라 주세요" : subs[step]}
             </p>
             <div className="mt-8">
               {step === 0 && (
@@ -175,7 +175,7 @@ export default function TossFlow() {
                   {CHIP_OPTIONS.map((c) => {
                     const on = chips.includes(c);
                     return (
-                      <button key={c} type="button" aria-pressed={on} onClick={() => setChips((p) => toggle(p, c))} className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-left ${on ? "border-[#3B6CF6] bg-[#F3F7FF]" : "border-[#E5E8EB]"}`}>
+                      <button key={c} type="button" aria-pressed={on} onClick={() => setChips([c])} className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-left ${on ? "border-[#3B6CF6] bg-[#F3F7FF]" : "border-[#E5E8EB]"}`}>
                         <ChipIcon chip={c} on={on} />
                         <span className="flex-1">
                           <span className="block text-[16px] font-bold">{c}</span>
