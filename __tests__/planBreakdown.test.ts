@@ -21,8 +21,8 @@ describe("연휴 구성", () => {
   });
 
   it("효율은 소수점 대신 문장으로 쓰고, 2일 미만이면 쓰지 않는다", () => {
-    expect(efficiencyLine(may)).toBe("연차 1개로 2일 넘게 쉬어요");
-    expect(efficiencyLine({ start: "2027-09-11", end: "2027-09-19", leaveDates: ["2027-09-13", "2027-09-17"] })).toBe("연차 1개로 4일 넘게 쉬어요");
+    expect(efficiencyLine(may)).toBe("연차 1개당 평균 2일 넘게 쉬어요");
+    expect(efficiencyLine({ start: "2027-09-11", end: "2027-09-19", leaveDates: ["2027-09-13", "2027-09-17"] })).toBe("연차 1개당 평균 4일 넘게 쉬어요");
     expect(efficiencyLine({ start: "2027-09-11", end: "2027-09-12", leaveDates: ["2027-09-11"] })).toBe("연차 1개로 2일 쉬어요");
     expect(efficiencyLine({ start: "2027-04-30", end: "2027-05-01", leaveDates: ["2027-04-30"] })).toBe("연차 1개로 2일 쉬어요");
     expect(efficiencyLine({ start: "2027-05-04", end: "2027-05-04", leaveDates: ["2027-05-04"] })).toBeNull();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fmt, longDate, planBreakdown, planStats } from "@/lib/calendar";
 import { efficiencyLine, holidayLine } from "@/lib/text";
 import type { Plan } from "@/lib/types";
@@ -9,12 +9,13 @@ import { PRIMARY, SECONDARY, SUB, TITLE } from "./theme";
 
 interface Props {
   plans: Plan[];
+  onCardViewed?: (index: number) => void;
   onAddCalendar: (plan: Plan) => void;
   onInvite: () => void;
   onBack: () => void;
 }
 
-function Card({ plan, active }: { plan: Plan; active: boolean }) {
+function Card({ plan, play }: { plan: Plan; play: boolean }) {
   const { totalDays, leaveCount } = planStats(plan);
   const b = planBreakdown(plan);
   const rows = [
@@ -34,8 +35,8 @@ function Card({ plan, active }: { plan: Plan; active: boolean }) {
         {longDate(plan.start)} – {longDate(plan.end)} · {holidayLine(plan)}
       </p>
       <div className="mt-3">
-        {/* 카드가 보일 때마다 새로 만들어 애니메이션을 처음부터 다시 보여 준다 */}
-        <TossCalendar key={active ? "on" : "off"} plan={plan} play={active} />
+        {/* 카드가 처음 보일 때 한 번만 재생한다. 다시 넘겨 와도 끝난 모습 그대로 둔다 */}
+        <TossCalendar plan={plan} play={play} />
       </div>
       <div className="-mx-6 my-4 h-3 bg-[#F2F4F6]" />
       <h2 className="mb-3 text-[17px] font-bold">이렇게 {fmt(b.total)}일이 됐어요</h2>
@@ -53,9 +54,22 @@ function Card({ plan, active }: { plan: Plan; active: boolean }) {
 }
 
 /** 결과: 조합 카드를 좌우로 넘긴다 */
-export default function TossResult({ plans, onAddCalendar, onInvite, onBack }: Props) {
+export default function TossResult({ plans, onCardViewed, onAddCalendar, onInvite, onBack }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  // 한 번 보인 카드. 여기 든 카드는 애니메이션을 다시 시작하지 않는다
+  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set(plans[0] ? [plans[0].id] : []));
+  // Amplitude: 카드가 바뀔 때마다(처음 보이는 카드 포함) 보낸다
+  useEffect(() => {
+    if (plans.length > 0) onCardViewed?.(index);
+    // 카드가 바뀔 때만 보내면 되므로 콜백은 의존성에서 뺀다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
+  const show = (i: number) => {
+    setIndex(i);
+    const id = plans[i]?.id;
+    if (id) setSeen((s) => (s.has(id) ? s : new Set(s).add(id)));
+  };
 
   // 손가락·트랙패드는 브라우저가 넘겨 주지만 마우스로 끄는 것은 직접 처리해야 한다
   const drag = useRef<{ x: number; left: number } | null>(null);
@@ -96,7 +110,7 @@ export default function TossResult({ plans, onAddCalendar, onInvite, onBack }: P
             }}
             onPointerUp={(e) => endDrag(e.clientX)}
             onPointerCancel={(e) => endDrag(e.clientX)}
-            onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+            onScroll={(e) => show(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
             className="-mx-6 flex min-h-0 flex-1 cursor-grab select-none snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
           >
             {plans.map((plan, i) => (
@@ -105,7 +119,7 @@ export default function TossResult({ plans, onAddCalendar, onInvite, onBack }: P
                 aria-label={`조합 ${i + 1}`}
                 className="w-full shrink-0 snap-center overflow-y-auto overscroll-y-contain px-6 pb-3 pt-4 [scrollbar-width:none]"
               >
-                <Card plan={plan} active={i === index} />
+                <Card plan={plan} play={seen.has(plan.id)} />
               </article>
             ))}
           </div>

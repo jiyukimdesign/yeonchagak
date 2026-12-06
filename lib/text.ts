@@ -83,11 +83,12 @@ export function holidayLine(plan: Pick<Plan, "start" | "end">): string {
   return `${names.length > 0 ? names.join(" · ") : "주말"} 연휴`;
 }
 
-/** 효율을 소수점 대신 문장으로: "연차 1개로 2일 넘게 쉬어요". 연차 1개로 2일 이상일 때만 쓴다 */
+/** 효율을 소수점 대신 문장으로: "연차 1개당 평균 2일 넘게 쉬어요". 평균 2일 이상일 때만 쓴다. 연차가 1개면 평균이 아니라 "연차 1개로 N일" */
 export function efficiencyLine(plan: Range): string | null {
   const { leaveCount, totalDays } = planStats(plan);
   if (leaveCount === 0) return null;
   const ratio = totalDays / leaveCount;
   if (ratio < 2) return null;
-  return Number.isInteger(ratio) ? `연차 1개로 ${ratio}일 쉬어요` : `연차 1개로 ${Math.floor(ratio)}일 넘게 쉬어요`;
+  if (leaveCount === 1) return `연차 1개로 ${totalDays}일 쉬어요`;
+  return Number.isInteger(ratio) ? `연차 1개당 평균 ${ratio}일 쉬어요` : `연차 1개당 평균 ${Math.floor(ratio)}일 넘게 쉬어요`;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CHIP_KEYFRAMES, chipMotion } from "@/components/chipMotion";
 import { useToast } from "@/components/Toast";
 import { usePlanActions } from "@/components/usePlanActions";
@@ -9,6 +9,7 @@ import { usePlanner } from "@/components/usePlanner";
 import { CHIP_OPTIONS, MAX_HALF } from "@/lib/api";
 import { CONDITION_LABELS, resolveConditions } from "@/lib/conditions";
 import { DEFAULT_LEAVE, MAX_LEAVE } from "@/lib/invite";
+import { track } from "@/lib/track";
 import type { Plan } from "@/lib/types";
 import TossMonths from "./TossMonths";
 import TossResult from "./TossResult";
@@ -65,7 +66,7 @@ export default function TossFlow() {
   const [extras, setExtras] = useState<string[]>([]);
   const { toast, show } = useToast();
   const planner = usePlanner(show);
-  const { addCalendar, copyInvite } = usePlanActions(show, { silent: true });
+  const { addCalendar, copyInvite } = usePlanActions(show);
   const result = planner.result;
   // 3단계에서 아무것도 안 고르고 "다음"을 누른 횟수. 늘 때마다 선택지가 다시 흔들린다
   const [shake, setShake] = useState(0);
@@ -78,8 +79,29 @@ export default function TossFlow() {
     }
   };
 
+  // Amplitude: 입력 단계가 열릴 때마다 보낸다. 앞 단계에서 머문 시간으로 이탈 지점을 본다
+  const stepOpenedAt = useRef(Date.now());
+  useEffect(() => {
+    const now = Date.now();
+    track("step_viewed", { step: step + 1, seconds_on_previous: Math.round((now - stepOpenedAt.current) / 1000) });
+    stepOpenedAt.current = now;
+  }, [step]);
+
   const find = async () => {
-    await planner.run({ leave, half, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
+    const startedAt = Date.now();
+    const next = await planner.run({ leave, half, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
+    // Amplitude: 어떤 조건으로 결과가 나왔는지(글로 쓴 값은 보내지 않는다)
+    track("plan_generated", {
+      leave,
+      half,
+      chips,
+      extras,
+      exclude_months_count: excludeMonths.length,
+      plans_count: next.plans.length,
+      duration_ms: Date.now() - startedAt,
+      empty: next.plans.length === 0,
+      used_fallback: next.usedFallback,
+    });
     setView("result");
   };
 
@@ -97,6 +119,7 @@ export default function TossFlow() {
       {view === "result" && result ? (
         <TossResult
           plans={result.plans}
+          onCardViewed={(index) => track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips })}
           onAddCalendar={setSheetPlan}
           onInvite={() => copyInvite(result.leave, result.excludeMonths)}
           onBack={() => {

@@ -6,6 +6,7 @@ import { longDate, planStats, shortDate } from "@/lib/calendar";
 import { commonPlans } from "@/lib/common";
 import { DEFAULT_LEAVE, MAX_LEAVE } from "@/lib/invite";
 import { holidayLine } from "@/lib/text";
+import { track } from "@/lib/track";
 import type { Plan } from "@/lib/types";
 import TossCalendar from "./TossCalendar";
 import TossMonths from "./TossMonths";
@@ -23,6 +24,11 @@ export default function TossInvite({ hostLeave, hostExclude, invalid }: Props) {
   const [myExclude, setMyExclude] = useState<number[]>([]);
   const [result, setResult] = useState<Plan[] | null>(null);
   const { toast, show } = useToast();
+
+  // Amplitude: 친구가 초대 링크를 열었다
+  useEffect(() => {
+    track("invite_funnel", { stage: "opened" });
+  }, []);
 
   useEffect(() => {
     if (invalid) show("초대 링크의 값이 이상해서 기본값으로 바꿨어요");
@@ -97,7 +103,12 @@ export default function TossInvite({ hostLeave, hostExclude, invalid }: Props) {
       </div>
       <div className="pt-3">
         {result === null ? (
-          <button type="button" className={PRIMARY} onClick={() => setResult(commonPlans(hostLeave, hostExclude, myLeave, myExclude))}>
+          <button type="button" className={PRIMARY} onClick={() => {
+              const plans = commonPlans(hostLeave, hostExclude, myLeave, myExclude);
+              setResult(plans);
+              // Amplitude: 친구가 같이 쉬는 날을 찾았고, 겹치는 조합이 몇 개 나왔는지
+              track("invite_funnel", { stage: "searched", matches: plans.length });
+            }}>
             같이 쉬는 날 찾기
           </button>
         ) : (
