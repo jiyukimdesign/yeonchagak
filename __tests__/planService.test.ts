@@ -110,7 +110,7 @@ describe("buildPlanResponse", () => {
     const client = fakeClient({ reasons: new Error("down") });
     const res = await buildPlanResponse(request(""), client);
     expect(res.plans.length).toBeGreaterThan(0);
-    expect(res.plans[0].why).toBe("연차 7개로 16일 쉬어요");
+    expect(res.plans[0].why).toBe("연차 7개로 18일 쉬어요");
   });
 });
 

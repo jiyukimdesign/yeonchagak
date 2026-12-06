@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { fmt, longDate, planBreakdown, planStats } from "@/lib/calendar";
+import { fmt, longRange, planBreakdown, planStats } from "@/lib/calendar";
 import type { HeadlinePart } from "@/lib/headline";
 import { defaultWhy, efficiencyLine, holidayLine } from "@/lib/text";
 import type { Plan } from "@/lib/types";
@@ -55,7 +55,7 @@ function PlanHead({ plan }: { plan: Plan }) {
   return (
     <div className="space-y-1">
       <p className="num text-[20px] font-black leading-tight">
-        {longDate(plan.start)} – {longDate(plan.end)}
+        {longRange(plan.start, plan.end)}
       </p>
       <p className="text-xs text-white/60">{holidayLine(plan)}</p>
     </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/Toast";
-import { longDate, planStats, shortDate } from "@/lib/calendar";
+import { longRange, planStats, shortDate } from "@/lib/calendar";
 import { commonPlans } from "@/lib/common";
 import { DEFAULT_LEAVE, MAX_LEAVE } from "@/lib/invite";
 import { holidayLine } from "@/lib/text";
@@ -45,7 +45,7 @@ export default function TossInvite({ hostLeave, hostExclude, invalid }: Props) {
           <span className="text-[#3B6CF6]">{planStats(plan).totalDays}일</span> 같이 쉴 수 있어요
         </h2>
         <p className={`${SUB} mt-2`}>
-          {longDate(plan.start)} – {longDate(plan.end)} · {holidayLine(plan)}
+          {longRange(plan.start, plan.end)} · {holidayLine(plan)}
         </p>
         <div className="mt-3">
           <TossCalendar plan={plan} play={play} withFriend />
@@ -83,7 +83,7 @@ export default function TossInvite({ hostLeave, hostExclude, invalid }: Props) {
                 <span className="text-[#E5589B]">{hostLeave}개</span> 남았어요
               </h1>
               <p className={`${SUB} mt-2`}>
-                2027년에 같이 쉴 날을 찾고 있어요
+                2027~2028년에 같이 쉴 날을 찾고 있어요
                 {hostExclude.length > 0 && ` · ${hostExclude.map((m) => `${m}월`).join(", ")}은 피하고 싶대요`}
               </p>
             </div>

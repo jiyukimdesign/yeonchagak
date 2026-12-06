@@ -9,20 +9,36 @@ const total = (p: { start: string; end: string }) =>
   (Date.parse(p.end) - Date.parse(p.start)) / 86_400_000 + 1;
 
 describe("M2 완료 조건: 기준 케이스", () => {
-  it("연차 7개 → 16일 (5/1~5/16)", () => {
-    const [top] = recommend({ leave: 7, chips: longest, conditions: NO_CONDITIONS });
-    expect(total(top)).toBe(16);
-    expect(top.start).toBe("2027-05-01");
-    expect(top.end).toBe("2027-05-16");
-    expect(top.leaveDates).toHaveLength(7);
+  it("연차 7개 → 2027년은 16일 (5/1~5/16), 전체 1등은 2028년 추석 18일", () => {
+    const plans = recommend({ leave: 7, chips: longest, conditions: NO_CONDITIONS });
+    expect(plans[0].start).toBe("2028-09-22");
+    expect(plans[0].end).toBe("2028-10-09");
+    expect(total(plans[0])).toBe(18);
+    const may = plans.find((p) => p.start === "2027-05-01");
+    expect(may && total(may)).toBe(16);
+    expect(may?.end).toBe("2027-05-16");
+    expect(may?.leaveDates).toHaveLength(7);
   });
 
-  it("연차 2개 → 9일 (9/11~9/19, 추석)", () => {
-    const [top] = recommend({ leave: 2, chips: longest, conditions: NO_CONDITIONS });
-    expect(total(top)).toBe(9);
-    expect(top.start).toBe("2027-09-11");
-    expect(top.end).toBe("2027-09-19");
-    expect(top.leaveDates).toEqual(["2027-09-13", "2027-09-17"]);
+  it("연차 2개 → 2027년은 9일 (9/11~9/19, 추석), 전체 1등은 2028년 추석 11일", () => {
+    const plans = recommend({ leave: 2, chips: longest, conditions: NO_CONDITIONS });
+    expect(plans[0].start).toBe("2028-09-29");
+    expect(plans[0].end).toBe("2028-10-09");
+    expect(total(plans[0])).toBe(11);
+    const chuseok = plans.find((p) => p.start === "2027-09-11");
+    expect(chuseok && total(chuseok)).toBe(9);
+    expect(chuseok?.end).toBe("2027-09-19");
+    expect(chuseok?.leaveDates).toEqual(["2027-09-13", "2027-09-17"]);
+  });
+
+  it("오늘 이후 날짜에만 연차를 쓴다: 2027년 중반이면 그 앞 날짜는 쓰지 않는다", () => {
+    const cands = buildCandidates(8, [], "2027-06-01");
+    for (const c of cands) for (const d of c.leaveDates) expect(d >= "2027-06-01").toBe(true);
+    expect(cands.some((c) => c.leaveDates.some((d) => d.startsWith("2028-")))).toBe(true);
+  });
+
+  it("2028년 12월 31일까지만 연차를 쓴다", () => {
+    for (const c of buildCandidates(8)) for (const d of c.leaveDates) expect(d <= "2028-12-31").toBe(true);
   });
 
   it("연차 4개 → 9일 (12/25~1/2, 연말연시 패딩 케이스)", () => {
@@ -38,6 +54,11 @@ describe("M2 완료 조건: 기준 케이스", () => {
 describe("공휴일 데이터", () => {
   it("2027년 공휴일은 24일이다", () => {
     expect(holidays.filter((h) => h.date.startsWith("2027-"))).toHaveLength(24);
+  });
+
+  it("2028년 공휴일은 17일이다 (추석은 개천절과 겹쳐 대체 하루)", () => {
+    expect(holidays.filter((h) => h.date.startsWith("2028-"))).toHaveLength(17);
+    expect(holidays.find((h) => h.date === "2028-10-05")?.name).toBe("대체");
   });
 });
 

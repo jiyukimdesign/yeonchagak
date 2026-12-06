@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { fmt, longDate, planBreakdown, planStats } from "@/lib/calendar";
+import { fmt, longRange, planBreakdown, planStats } from "@/lib/calendar";
 import { efficiencyLine, holidayLine } from "@/lib/text";
 import type { Plan } from "@/lib/types";
 import TossCalendar from "./TossCalendar";
@@ -33,7 +33,7 @@ function Card({ plan, play }: { plan: Plan; play: boolean }) {
         <span className="text-[#3B6CF6]">{fmt(totalDays)}일</span> 쭉 쉴 수 있어요
       </h1>
       <p className={`${SUB} mt-2`}>
-        {longDate(plan.start)} – {longDate(plan.end)} · {holidayLine(plan)}
+        {longRange(plan.start, plan.end)} · {holidayLine(plan)}
       </p>
       <div className="mt-3">
         {/* 카드가 처음 보일 때 한 번만 재생한다. 다시 넘겨 와도 끝난 모습 그대로 둔다 */}

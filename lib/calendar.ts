@@ -42,6 +42,12 @@ export function longDate(iso: string): string {
   return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${WEEKDAYS[weekday(iso)]})`;
 }
 
+/** "2027년 4월 30일(금) – 5월 16일(일)". 해가 바뀌면 끝 날짜에도 해를 붙인다 */
+export function longRange(start: string, end: string): string {
+  const endYear = end.slice(0, 4) !== start.slice(0, 4) ? `${end.slice(0, 4)}년 ` : "";
+  return `${start.slice(0, 4)}년 ${longDate(start)} – ${endYear}${longDate(end)}`;
+}
+
 export function labelDate(iso: string): string {
   return `${shortDate(iso)}(${WEEKDAYS[weekday(iso)]})`;
 }

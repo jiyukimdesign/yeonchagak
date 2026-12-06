@@ -4,7 +4,7 @@ export interface Plan {
   start: string;
   /** 연휴 마지막날 (YYYY-MM-DD) */
   end: string;
-  /** 연차를 쓰는 날. 2027년 날짜만 허용 */
+  /** 연차를 쓰는 날. 2027~2028년 날짜만 허용 */
   leaveDates: string[];
   /** 반차를 쓰는 날. 연휴 바로 앞뒤 평일 하나씩만 붙고, 하나당 0.5일을 더 쉰다 */
   halfDates?: string[];

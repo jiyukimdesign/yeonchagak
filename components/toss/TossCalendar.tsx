@@ -29,7 +29,8 @@ export default function TossCalendar({ plan, play = true, withFriend = false }: 
   const last = addDays(rangeEnd, 6 - weekday(rangeEnd));
   for (let d = addDays(rangeStart, -weekday(rangeStart)); d <= last; d = addDays(d, 1)) dates.push(d);
   const months = monthsBetween(rangeStart, rangeEnd);
-  const title = `${months[0].year}년 ${months.map((m) => `${m.month}월`).join(" · ")}`;
+  // 해가 바뀌는 구간이면 바뀐 달에 해를 붙인다: "2027년 12월 · 2028년 1월"
+  const title = months.map((m, i) => (i === 0 || m.year !== months[i - 1].year ? `${m.year}년 ${m.month}월` : `${m.month}월`)).join(" · ");
   const inBand = (d: string) => d >= rangeStart && d <= rangeEnd;
   const popOrder = dates.filter((d) => halfSet.has(d) || (leave.has(d) && inBand(d)));
   const bandDates = dates.filter(inBand);

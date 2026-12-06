@@ -72,7 +72,7 @@ export default function Splash() {
           <p className="text-base text-[#E1E4EA]">연차 블록, 끼울 자리 찾는 중</p>
         </div>
       </div>
-      <span className="text-xs text-[#C9CDD6]">2027년 공휴일 기준</span>
+      <span className="text-xs text-[#C9CDD6]">2027~2028년 공휴일 기준</span>
     </div>
   );
 }

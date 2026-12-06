@@ -112,7 +112,7 @@ export default function HomeFlow() {
           <div className={`flex-1 space-y-5 ${step === 2 ? "" : "-mt-3"}`}>
             {step === 0 && (
               <div className="space-y-7">
-                <p className="pl-1.5 text-sm text-gray-600">2027년 공휴일을 기준으로 계산해요.</p>
+                <p className="pl-1.5 text-sm text-gray-600">2027~2028년 공휴일을 기준으로 계산해요.</p>
                 <LeaveStepper value={leave} onChange={setLeave} />
               </div>
             )}

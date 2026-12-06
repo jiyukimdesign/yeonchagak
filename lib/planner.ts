@@ -3,10 +3,22 @@ import { MAX_LEAVE } from "./invite";
 import { defaultWhy } from "./text";
 import type { Plan } from "./types";
 
-const YEAR = "2027";
-/** 2027년 앞뒤 연휴가 이어질 수 있도록 공휴일 데이터에 맞춰 잡은 계산 구간 */
+/** 연차를 쓸 수 있는 날짜의 처음과 끝. 오늘이 이보다 늦으면 오늘부터 쓴다 */
+const FIRST_USABLE = "2027-01-01";
+const LAST_USABLE = "2028-12-31";
+/** 앞뒤 연휴가 이어질 수 있도록 공휴일 데이터에 맞춰 잡은 계산 구간 */
 const WINDOW_START = "2026-12-20";
-const WINDOW_END = "2028-01-10";
+const WINDOW_END = "2029-01-10";
+
+/** 한국 시간 기준 오늘 */
+export function todayKST(): string {
+  return new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/** 연차를 쓸 수 있는 날짜 범위: 2027년 중 오늘 이후 + 2028년 전체 */
+function usableRange(today: string): [string, string] {
+  return [today > FIRST_USABLE ? today : FIRST_USABLE, LAST_USABLE];
+}
 
 export const MIN_DAYS = 3;
 export const PLAN_COUNT = 3;
@@ -67,13 +79,12 @@ export function usableLeave(leave: number, keepLeave: number): number {
 /**
  * 연차 budget개 이하로 만들 수 있는 연휴 구간을 모두 만든다.
  * - 구간 앞뒤의 쉬는 날은 항상 포함한다(앞뒤로 공짜로 늘릴 수 있으므로).
- * - 연차는 2027년 평일에만 쓰고, 제외 달의 평일은 쓰지 않는다.
+ * - 연차는 2027년(오늘 이후)과 2028년 평일에만 쓰고, 제외 달의 평일은 쓰지 않는다.
  */
-export function buildCandidates(budget: number, excludeMonths: readonly number[] = []): Candidate[] {
+export function buildCandidates(budget: number, excludeMonths: readonly number[] = [], today: string = todayKST()): Candidate[] {
   const blocked = new Set(excludeMonths);
-  const usable = DAYS.map(
-    (d, i) => OFF[i] || (d.startsWith(`${YEAR}-`) && !blocked.has(monthOf(d))),
-  );
+  const [from, to] = usableRange(today);
+  const usable = DAYS.map((d, i) => OFF[i] || (d >= from && d <= to && !blocked.has(monthOf(d))));
   const out: Candidate[] = [];
 
   for (let s = 0; s < DAYS.length; s++) {
@@ -91,7 +102,7 @@ export function buildCandidates(budget: number, excludeMonths: readonly number[]
       const end = DAYS[e];
       const totalDays = e - s + 1;
       if (totalDays < MIN_DAYS) continue;
-      if (end < `${YEAR}-01-01` || start > `${YEAR}-12-31`) continue;
+      if (end < from || start > to) continue;
       out.push({ start, end, leaveDates: [...leaveDates], totalDays, leaveCount: leaveDates.length });
     }
   }
@@ -169,15 +180,16 @@ export function toPlan(c: Candidate, notPreferred = false): Plan {
 /** 칩과 조건으로 연휴 조합 상위 3개를 고른다. 날짜 계산은 전부 여기서 한다 */
 /**
  * 반차를 연휴 바로 앞(오후 반차)·뒤(오전 반차) 평일에 붙인다. 하나당 0.5일을 더 쉰다.
- * 앞에서부터 조합을 보며 남은 반차가 다 떨어질 때까지 붙이고, 이미 다른 조합이 쓰는 날·휴일·주말·2027년 밖·제외한 달은 건너뛴다.
+ * 앞에서부터 조합을 보며 남은 반차가 다 떨어질 때까지 붙이고, 이미 다른 조합이 쓰는 날·휴일·주말·쓸 수 있는 기간 밖·제외한 달은 건너뛴다.
  */
-export function attachHalves(plans: Plan[], half: number, excludeMonths: readonly number[]): Plan[] {
+export function attachHalves(plans: Plan[], half: number, excludeMonths: readonly number[], today: string = todayKST()): Plan[] {
   if (half <= 0) return plans;
+  const [from, to] = usableRange(today);
   let left = half;
   const taken = new Set<string>();
   const inAnyPlan = (d: string) => plans.some((p) => d >= p.start && d <= p.end);
   const usable = (d: string) =>
-    d.startsWith(YEAR) && !isOffDay(d) && !inAnyPlan(d) && !taken.has(d) && !excludeMonths.includes(monthOf(d));
+    d >= from && d <= to && !isOffDay(d) && !inAnyPlan(d) && !taken.has(d) && !excludeMonths.includes(monthOf(d));
   return plans.map((plan) => {
     const halfDates: string[] = [];
     for (const d of [addDays(plan.start, -1), addDays(plan.end, 1)]) {
