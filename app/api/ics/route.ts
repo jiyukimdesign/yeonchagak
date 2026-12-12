@@ -1,6 +1,6 @@
 import { type NextRequest } from "next/server";
 import { buildIcs } from "@/lib/ics";
-import { parseIcsQuery } from "@/lib/icsRequest";
+import { parseIcsPlans, parseIcsQuery } from "@/lib/icsRequest";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,14 +11,16 @@ export const dynamic = "force-dynamic";
  * download=1이면 첨부 파일로 내려받는다.
  */
 export function GET(request: NextRequest) {
-  const plan = parseIcsQuery(request.nextUrl.searchParams);
-  if (!plan) return new Response("요청 형식이 올바르지 않아요", { status: 400 });
+  const params = request.nextUrl.searchParams;
+  const plans = params.has("plan") ? parseIcsPlans(params) : [parseIcsQuery(params)];
+  if (!plans || plans.some((p) => p === null)) return new Response("요청 형식이 올바르지 않아요", { status: 400 });
+  const list = plans as NonNullable<(typeof plans)[number]>[];
 
-  const download = request.nextUrl.searchParams.get("download") === "1";
-  return new Response(buildIcs(plan), {
+  const download = params.get("download") === "1";
+  return new Response(buildIcs(list), {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="yeonchagak-${plan.start}.ics"`,
+      "Content-Disposition": `${download ? "attachment" : "inline"}; filename="yeonchagak-${list[0].start}${list.length > 1 ? "-all" : ""}.ics"`,
       "Cache-Control": "no-store",
     },
   });

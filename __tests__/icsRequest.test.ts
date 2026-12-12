@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { icsPath, parseIcsQuery } from "../lib/icsRequest";
+import { buildIcs } from "../lib/ics";
+import { icsPath, icsPlansPath, parseIcsPlans, parseIcsQuery } from "../lib/icsRequest";
 
 const q = (s: string) => parseIcsQuery(new URLSearchParams(s));
 
@@ -23,5 +24,28 @@ describe("일정 파일 요청", () => {
     const url = new URL(icsPath(plan, true), "https://example.com");
     expect(url.searchParams.get("download")).toBe("1");
     expect(parseIcsQuery(url.searchParams)).toMatchObject({ start: plan.start, end: plan.end, leaveDates: plan.leaveDates, why: plan.why });
+  });
+});
+
+describe("연휴 여러 개 한 파일", () => {
+  const a = { id: "a", start: "2027-02-06", end: "2027-02-09", leaveDates: ["2027-02-08"], why: "" };
+  const b = { id: "b", start: "2027-05-01", end: "2027-05-05", leaveDates: [], why: "" };
+
+  it("주소를 만들고 다시 읽으면 같은 연휴들이 된다", () => {
+    const url = new URL(icsPlansPath([a, b], true), "https://example.com");
+    const plans = parseIcsPlans(url.searchParams);
+    expect(plans?.map((p) => [p.start, p.end, p.leaveDates])).toEqual([
+      ["2027-02-06", "2027-02-09", ["2027-02-08"]],
+      ["2027-05-01", "2027-05-05", []],
+    ]);
+  });
+
+  it("하나라도 틀리면 거절한다", () => {
+    expect(parseIcsPlans(new URLSearchParams("plan=start%3Dabc%26end%3Ddef"))).toBeNull();
+    expect(parseIcsPlans(new URLSearchParams(""))).toBeNull();
+  });
+
+  it("일정 파일에 이벤트가 연휴 수만큼 들어간다", () => {
+    expect(buildIcs([a, b]).match(/BEGIN:VEVENT/g)).toHaveLength(2);
   });
 });

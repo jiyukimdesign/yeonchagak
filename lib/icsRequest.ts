@@ -33,6 +33,29 @@ export function parseIcsQuery(params: URLSearchParams): Plan | null {
   return plan;
 }
 
+const MAX_PLANS = 12;
+
+/** 연휴 여러 개를 한 파일에 담는 요청. plan 값마다 연휴 하나(start·end·leave 쿼리)가 들어 있다. 하나라도 틀리면 null */
+export function parseIcsPlans(params: URLSearchParams): Plan[] | null {
+  const raw = params.getAll("plan");
+  if (raw.length === 0 || raw.length > MAX_PLANS) return null;
+  const plans: Plan[] = [];
+  for (const [i, item] of raw.entries()) {
+    const plan = parseIcsQuery(new URLSearchParams(item));
+    if (!plan) return null;
+    plans.push({ ...plan, id: `ics${i}` });
+  }
+  return plans;
+}
+
+/** 연휴 여러 개를 한 파일로 받는 주소 */
+export function icsPlansPath(plans: readonly Plan[], download: boolean): string {
+  const params = new URLSearchParams();
+  for (const p of plans) params.append("plan", icsPath(p, false).split("?")[1]);
+  if (download) params.set("download", "1");
+  return `/api/ics?${params}`;
+}
+
 /** 일정 파일 주소. 서버가 text/calendar로 내려 줘서 아이폰 사파리가 "캘린더에 추가" 창을 띄운다 */
 export function icsPath(plan: Plan, download: boolean): string {
   const params = new URLSearchParams({ start: plan.start, end: plan.end });

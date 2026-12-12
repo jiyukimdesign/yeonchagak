@@ -29,6 +29,7 @@ export function usePlanner(onToast: (message: string) => void) {
       excludeMonths: request.excludeMonths,
       keepLeave: request.keepLeave,
       preferMonths: request.preferMonths,
+      avoidRanges: request.avoidRanges ?? [],
     };
     let data: PlanResponse;
     let usedFallback = false;
@@ -52,6 +53,7 @@ export function usePlanner(onToast: (message: string) => void) {
         }),
         note: describeConditions(fallback) || null,
         excludeMonths: request.excludeMonths,
+        avoidRanges: request.avoidRanges ?? [],
         conditionIgnored: request.condition.trim() !== "",
       };
     }

@@ -1,4 +1,5 @@
-import { addDays, isOffDay, monthOf, weekday } from "./calendar";
+import { addDays, firstHoliday, holidayMonthKey, isOffDay, monthOf, weekday } from "./calendar";
+import { type AvoidRange, isAvoided } from "./avoid";
 import { MAX_LEAVE } from "./invite";
 import { defaultWhy } from "./text";
 import type { Plan } from "./types";
@@ -22,8 +23,8 @@ function usableRange(today: string): [string, string] {
 
 export const MIN_DAYS = 3;
 export const PLAN_COUNT = 3;
-/** 골고루 쉬기: 연차를 써서 쉬는 짧은 연휴만 남긴다. 이 일수 이하가 "짧다" */
-export const EVEN_MAX_DAYS = 5;
+/** 골고루 쉬기: 연차를 써서 쉬는 짧은 연휴만 남긴다. 이 일수 이하가 "짧다"(추석 6일 포함). 공휴일이 하나도 없는 연휴는 뺀다 */
+export const EVEN_MAX_DAYS = 6;
 /** 골고루 쉬기: 한 달에 하나씩이라 최대 12개 */
 export const EVEN_MAX_PLANS = 12;
 /** 비선호 달 조합이 선호 달 조합보다 이만큼 길면 같이 보여준다 */
@@ -41,6 +42,8 @@ export interface Candidate {
 
 export interface Conditions {
   excludeMonths: number[];
+  /** 피하고 싶은 기간. 이 날짜가 하나라도 들어가는 연휴는 후보에서 뺀다 */
+  avoidRanges?: AvoidRange[];
   keepLeave: number;
   preferMonths: number[];
   note: string;
@@ -81,14 +84,22 @@ export function usableLeave(leave: number, keepLeave: number): number {
  * - 구간 앞뒤의 쉬는 날은 항상 포함한다(앞뒤로 공짜로 늘릴 수 있으므로).
  * - 연차는 2027년(오늘 이후)과 2028년 평일에만 쓰고, 제외 달의 평일은 쓰지 않는다.
  */
-export function buildCandidates(budget: number, excludeMonths: readonly number[] = [], today: string = todayKST()): Candidate[] {
+export function buildCandidates(
+  budget: number,
+  excludeMonths: readonly number[] = [],
+  today: string = todayKST(),
+  avoidRanges: readonly AvoidRange[] = [],
+): Candidate[] {
   const blocked = new Set(excludeMonths);
   const [from, to] = usableRange(today);
-  const usable = DAYS.map((d, i) => OFF[i] || (d >= from && d <= to && !blocked.has(monthOf(d))));
+  // 피할 기간의 날짜는 평일·주말·공휴일 가리지 않고 연휴에 넣지 않는다
+  const avoided = DAYS.map((d) => isAvoided(d, avoidRanges));
+  const usable = DAYS.map((d, i) => !avoided[i] && (OFF[i] || (d >= from && d <= to && !blocked.has(monthOf(d)))));
   const out: Candidate[] = [];
 
   for (let s = 0; s < DAYS.length; s++) {
-    if (s > 0 && OFF[s - 1]) continue;
+    // 앞날이 쉬는 날이면 앞에서 시작한 후보가 이미 포함한다. 앞날이 피할 기간이면 여기서 새로 시작한다
+    if (s > 0 && OFF[s - 1] && !avoided[s - 1]) continue;
     const leaveDates: string[] = [];
     for (let e = s; e < DAYS.length; e++) {
       if (!usable[e]) break;
@@ -96,7 +107,7 @@ export function buildCandidates(budget: number, excludeMonths: readonly number[]
         if (leaveDates.length >= budget) break;
         leaveDates.push(DAYS[e]);
       }
-      if (e + 1 < DAYS.length && OFF[e + 1]) continue;
+      if (e + 1 < DAYS.length && OFF[e + 1] && !avoided[e + 1]) continue;
 
       const start = DAYS[s];
       const end = DAYS[e];
@@ -119,6 +130,53 @@ function compareEfficient(a: Candidate, b: Candidate): number {
     b.totalDays - a.totalDays ||
     a.start.localeCompare(b.start)
   );
+}
+
+/** 연차 쓰는 날이 전부 연휴가 표시되는 달(공휴일 기준) 안에 있으면 true */
+function leaveInShownMonth(c: Candidate): boolean {
+  const key = holidayMonthKey(c);
+  return c.leaveDates.every((d) => d.startsWith(key));
+}
+
+/** 골고루 쉬기 순서: 효율 → 긴 쪽 → 연차가 표시되는 달 안에 있는 쪽 → 빠른 날짜 */
+function compareEven(a: Candidate, b: Candidate): number {
+  return (
+    b.totalDays * a.leaveCount - a.totalDays * b.leaveCount ||
+    b.totalDays - a.totalDays ||
+    Number(leaveInShownMonth(b)) - Number(leaveInShownMonth(a)) ||
+    a.start.localeCompare(b.start)
+  );
+}
+
+/**
+ * 골고루 쉬기: 한 달에 하나씩 고르고도 연차가 남으면, 연차 1개를 더 쓸 때 늘어나는 날이 큰 연휴부터 늘린다.
+ * 늘린 연휴는 원래 연휴를 품고 같은 해 안이며 다른 연휴와 겹치지 않는다. 더 늘릴 수 없으면 멈춘다.
+ */
+export function spendLeftover(picked: readonly Candidate[], all: readonly Candidate[], budget: number, year: string): Candidate[] {
+  const plans = [...picked];
+  let left = budget - plans.reduce((n, c) => n + c.leaveCount, 0);
+  while (left > 0) {
+    let best: { i: number; to: Candidate; extra: number; gain: number } | null = null;
+    plans.forEach((p, i) => {
+      for (const u of all) {
+        const extra = u.leaveCount - p.leaveCount;
+        if (extra < 1 || extra > left || u.start > p.start || u.end < p.end) continue;
+        if (!u.start.startsWith(year) || !u.end.startsWith(year)) continue;
+        if (plans.some((o, j) => j !== i && u.start <= o.end && o.start <= u.end)) continue;
+        const gain = u.totalDays - p.totalDays;
+        const better =
+          !best ||
+          gain * best.extra > best.gain * extra ||
+          (gain * best.extra === best.gain * extra && (gain > best.gain || (gain === best.gain && u.start < best.to.start)));
+        if (better) best = { i, to: u, extra, gain };
+      }
+    });
+    if (!best) break;
+    const chosen: { i: number; to: Candidate; extra: number } = best;
+    plans[chosen.i] = chosen.to;
+    left -= chosen.extra;
+  }
+  return plans;
 }
 
 /** 정렬된 후보에서 날짜가 겹치지 않는 조합을 limit개까지 고른다 */
@@ -147,10 +205,10 @@ export function pickOnePerMonth(sorted: readonly Candidate[], limit: number, bud
   for (const c of sorted) {
     if (picked.length >= limit) break;
     if (used + c.leaveCount > budget) continue;
-    if (months.has(c.start.slice(0, 7))) continue;
+    if (months.has(holidayMonthKey(c))) continue;
     if (picked.some((p) => c.start <= p.end && p.start <= c.end)) continue;
     picked.push(c);
-    months.add(c.start.slice(0, 7));
+    months.add(holidayMonthKey(c));
     used += c.leaveCount;
   }
   return picked;
@@ -182,14 +240,20 @@ export function toPlan(c: Candidate, notPreferred = false): Plan {
  * 반차를 연휴 바로 앞(오후 반차)·뒤(오전 반차) 평일에 붙인다. 하나당 0.5일을 더 쉰다.
  * 앞에서부터 조합을 보며 남은 반차가 다 떨어질 때까지 붙이고, 이미 다른 조합이 쓰는 날·휴일·주말·쓸 수 있는 기간 밖·제외한 달은 건너뛴다.
  */
-export function attachHalves(plans: Plan[], half: number, excludeMonths: readonly number[], today: string = todayKST()): Plan[] {
+export function attachHalves(
+  plans: Plan[],
+  half: number,
+  excludeMonths: readonly number[],
+  today: string = todayKST(),
+  avoidRanges: readonly AvoidRange[] = [],
+): Plan[] {
   if (half <= 0) return plans;
   const [from, to] = usableRange(today);
   let left = half;
   const taken = new Set<string>();
   const inAnyPlan = (d: string) => plans.some((p) => d >= p.start && d <= p.end);
   const usable = (d: string) =>
-    d >= from && d <= to && !isOffDay(d) && !inAnyPlan(d) && !taken.has(d) && !excludeMonths.includes(monthOf(d));
+    d >= from && d <= to && !isOffDay(d) && !inAnyPlan(d) && !taken.has(d) && !excludeMonths.includes(monthOf(d)) && !isAvoided(d, avoidRanges);
   return plans.map((plan) => {
     const halfDates: string[] = [];
     for (const d of [addDays(plan.start, -1), addDays(plan.end, 1)]) {
@@ -208,10 +272,13 @@ export function attachHalves(plans: Plan[], half: number, excludeMonths: readonl
 
 function recommendRaw({ leave, chips, conditions }: RecommendInput): Plan[] {
   const budget = usableLeave(leave, conditions.keepLeave);
-  let cands = buildCandidates(budget, conditions.excludeMonths);
+  let cands = buildCandidates(budget, conditions.excludeMonths, todayKST(), conditions.avoidRanges ?? []);
+  const all = cands;
+  // 연차는 해마다 초기화되므로 골고루 쉬기는 한 해 안에서만 쉰다. 해는 쓸 수 있는 첫날의 해(기본 2027)
+  const year = usableRange(todayKST())[0].slice(0, 4);
 
   if (chips.includes("골고루 쉬기")) {
-    cands = cands.filter((c) => c.totalDays <= EVEN_MAX_DAYS && c.leaveCount >= 1);
+    cands = cands.filter((c) => c.totalDays <= EVEN_MAX_DAYS && c.leaveCount >= 1 && firstHoliday(c) !== undefined && c.start.startsWith(year) && c.end.startsWith(year));
   }
   if (chips.includes("주말 붙이기")) {
     cands = cands.filter((c) => weekday(c.start) === 6 && weekday(c.end) === 0);
@@ -222,13 +289,13 @@ function recommendRaw({ leave, chips, conditions }: RecommendInput): Plan[] {
   if (byEfficiency) cands = cands.filter((c) => c.leaveCount >= 1);
   const even = chips.includes("골고루 쉬기");
   // 골고루 쉬기는 연차 1개당 많이 쉬는 짧은 연휴부터 골라 남은 연차를 나눠 쓴다
-  cands.sort(byEfficiency || even ? compareEfficient : compareLongest);
+  cands.sort(even ? compareEven : byEfficiency ? compareEfficient : compareLongest);
 
   const prefer = new Set(conditions.preferMonths.filter((m) => !conditions.excludeMonths.includes(m)));
   if (prefer.size === 0) {
     if (even) {
       // 달마다 하나씩 남은 연차까지 나눠 쓰고, 보여 줄 때는 달 순서로 놓는다
-      return pickOnePerMonth(cands, EVEN_MAX_PLANS, budget)
+      return spendLeftover(pickOnePerMonth(cands, EVEN_MAX_PLANS, budget), all, budget, year)
         .sort((a, b) => a.start.localeCompare(b.start))
         .map((c) => toPlan(c));
     }
@@ -263,9 +330,9 @@ function recommendBase(input: RecommendInput): Plan[] {
   let used = 0;
   for (const p of plans) {
     if (used + p.leaveDates.length > budget) continue;
-    if (months.has(p.start.slice(0, 7))) continue;
+    if (months.has(holidayMonthKey(p))) continue;
     kept.push(p);
-    months.add(p.start.slice(0, 7));
+    months.add(holidayMonthKey(p));
     used += p.leaveDates.length;
   }
   // 보여 줄 때는 달 순서로 놓는다
@@ -282,5 +349,5 @@ export function sortByDate<T extends { start: string; notPreferred?: boolean }>(
  * 어떤 조합을 뽑을지(길이·효율 순)와 반차를 어디에 붙일지는 순위대로 정하고, 마지막에 날짜순으로 늘어놓는다.
  */
 export function recommend(input: RecommendInput): Plan[] {
-  return sortByDate(attachHalves(recommendBase(input), input.half ?? 0, input.conditions.excludeMonths));
+  return sortByDate(attachHalves(recommendBase(input), input.half ?? 0, input.conditions.excludeMonths, todayKST(), input.conditions.avoidRanges ?? []));
 }

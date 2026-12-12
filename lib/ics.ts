@@ -5,17 +5,11 @@ import type { Plan } from "./types";
 const escapeText = (s: string) => s.replace(/[\\,;]/g, (m) => `\\${m}`);
 const compact = (iso: string) => iso.replaceAll("-", "");
 
-export function buildIcs(plan: Plan): string {
+function vevent(plan: Plan, stamp: string): string[] {
   const { totalDays, leaveCount } = planStats(plan);
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const leaveList = plan.leaveDates.map(shortDate).join(", ");
   const description = `${escapeText(`연차 ${fmt(leaveCount)}개 사용 (${leaveList})${halfNote(plan)}`)}\\n${escapeText(plan.why)}`;
-
   return [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//yeonchagak//KO",
-    "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:${plan.id}-${compact(plan.start)}@yeonchagak`,
     `DTSTAMP:${stamp}`,
@@ -24,6 +18,19 @@ export function buildIcs(plan: Plan): string {
     `SUMMARY:${escapeText(`연차각 · ${fmt(totalDays)}일 연휴`)}`,
     `DESCRIPTION:${description}`,
     "END:VEVENT",
+  ];
+}
+
+/** 연휴 하나 또는 여러 개를 일정 파일 하나에 담는다 */
+export function buildIcs(plans: Plan | readonly Plan[]): string {
+  const list = Array.isArray(plans) ? plans : [plans as Plan];
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//yeonchagak//KO",
+    "CALSCALE:GREGORIAN",
+    ...list.flatMap((p) => vevent(p, stamp)),
     "END:VCALENDAR",
     "",
   ].join("\r\n");

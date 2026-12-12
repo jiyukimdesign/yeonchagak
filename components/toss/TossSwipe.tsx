@@ -9,22 +9,26 @@ interface Props {
   renderCard: (plan: Plan, play: boolean, index: number) => ReactNode;
   /** 처음 보이는 카드를 포함해 카드가 바뀔 때마다 부른다 */
   onIndexChange?: (index: number) => void;
+  /** 있으면 맨 앞에 요약 카드를 둔다. 이때 index와 onIndexChange의 번호는 요약 카드가 0이다. go로 카드를 옮긴다 */
+  summary?: (go: (index: number) => void) => ReactNode;
 }
 
 /** 조합 카드를 좌우로 넘기고, 아래에 점 표시를 둔다 */
-export default function TossSwipe({ plans, renderCard, onIndexChange }: Props) {
+export default function TossSwipe({ plans, renderCard, onIndexChange, summary }: Props) {
+  const offset = summary ? 1 : 0;
   const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   // 한 번 보인 카드. 여기 든 카드는 애니메이션을 다시 시작하지 않는다
-  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set(plans[0] ? [plans[0].id] : []));
+  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set(plans[0] && !summary ? [plans[0].id] : []));
   useEffect(() => {
     onIndexChange?.(index);
     // 카드가 바뀔 때만 알리면 되므로 콜백은 의존성에서 뺀다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
+  const go = (i: number) => ref.current?.scrollTo({ left: i * ref.current.clientWidth, behavior: "smooth" });
   const show = (i: number) => {
     setIndex(i);
-    const id = plans[i]?.id;
+    const id = plans[i - offset]?.id;
     if (id) setSeen((s) => (s.has(id) ? s : new Set(s).add(id)));
   };
 
@@ -48,7 +52,8 @@ export default function TossSwipe({ plans, renderCard, onIndexChange }: Props) {
       <div
         ref={ref}
         onPointerDown={(e) => {
-          if (e.pointerType !== "mouse") return;
+          // 카드 안 버튼(요약의 연휴 줄)은 끌기로 잡지 않는다. 잡으면 클릭이 버튼에 닿지 않는다
+          if (e.pointerType !== "mouse" || (e.target as HTMLElement).closest("button")) return;
           drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft };
           e.currentTarget.style.scrollSnapType = "none";
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -61,6 +66,11 @@ export default function TossSwipe({ plans, renderCard, onIndexChange }: Props) {
         onScroll={(e) => show(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
         className="-mx-6 flex min-h-0 flex-1 cursor-grab select-none snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
       >
+        {summary && (
+          <article aria-label="1년 요약" className="w-full shrink-0 snap-center overflow-y-auto overscroll-y-contain px-6 pb-3 pt-4 [scrollbar-width:none]">
+            {summary(go)}
+          </article>
+        )}
         {plans.map((plan, i) => (
           <article
             key={plan.id}
@@ -72,12 +82,12 @@ export default function TossSwipe({ plans, renderCard, onIndexChange }: Props) {
         ))}
       </div>
       <div className="flex justify-center gap-1.5 py-3">
-        {plans.map((p, i) => (
+        {[...(summary ? [{ id: "summary" }] : []), ...plans].map((p, i) => (
           <button
             key={p.id}
             type="button"
-            aria-label={`조합 ${i + 1}`}
-            onClick={() => ref.current?.scrollTo({ left: i * ref.current.clientWidth, behavior: "smooth" })}
+            aria-label={summary && i === 0 ? "1년 요약" : `조합 ${i + 1 - offset}`}
+            onClick={() => go(i)}
             className={`h-1.5 rounded-full ${i === index ? "w-5 bg-[#3B6CF6]" : "w-1.5 bg-[#D1D6DB]"}`}
           />
         ))}

@@ -1,3 +1,4 @@
+import type { AvoidRange } from "./avoid";
 import { PLAN_COUNT, buildCandidates, compareLongest, pickNonOverlapping, sortByDate, toPlan } from "./planner";
 import { commonWhy } from "./text";
 import type { Plan } from "./types";
@@ -13,8 +14,10 @@ export function commonPlans(
   hostExclude: readonly number[],
   myLeave: number,
   myExclude: readonly number[],
+  /** 초대한 사람이 피하는 기간 */
+  avoidRanges: readonly AvoidRange[] = [],
 ): Plan[] {
-  const candidates = buildCandidates(Math.min(hostLeave, myLeave), [...hostExclude, ...myExclude]);
+  const candidates = buildCandidates(Math.min(hostLeave, myLeave), [...hostExclude, ...myExclude], undefined, avoidRanges);
   candidates.sort(compareLongest);
   const plans = pickNonOverlapping(candidates, PLAN_COUNT).map((c) => ({
     ...toPlan(c),

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/Toast";
 import { longRange, planStats, shortDate } from "@/lib/calendar";
+import { type AvoidRange, rangeLabel } from "@/lib/avoid";
 import { commonPlans } from "@/lib/common";
 import { DEFAULT_LEAVE, MAX_LEAVE } from "@/lib/invite";
 import { holidayLine } from "@/lib/text";
@@ -17,10 +18,12 @@ import { PRIMARY, SCREEN, SECONDARY, SUB, TITLE } from "./theme";
 interface Props {
   hostLeave: number;
   hostExclude: number[];
+  /** 초대한 사람이 피하는 기간 */
+  hostAvoid: AvoidRange[];
   invalid: boolean;
 }
 
-export default function TossInvite({ hostLeave, hostExclude, invalid }: Props) {
+export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid }: Props) {
   const [myLeave, setMyLeave] = useState(DEFAULT_LEAVE);
   const [myExclude, setMyExclude] = useState<number[]>([]);
   const [result, setResult] = useState<Plan[] | null>(null);
@@ -34,6 +37,8 @@ export default function TossInvite({ hostLeave, hostExclude, invalid }: Props) {
   useEffect(() => {
     if (invalid) show("초대 링크의 값이 이상해서 기본값으로 바꿨어요");
   }, [invalid, show]);
+
+  const hostAvoidItems = [...hostExclude.map((m) => `${m}월`), ...hostAvoid.map(rangeLabel)];
 
   // 카드 한 장: 같이 쉬는 연휴와 각자 쓰는 연차
   const renderPlan = (plan: Plan, play: boolean) => {
@@ -84,7 +89,7 @@ export default function TossInvite({ hostLeave, hostExclude, invalid }: Props) {
               </h1>
               <p className={`${SUB} mt-2`}>
                 2027~2028년에 같이 쉴 날을 찾고 있어요
-                {hostExclude.length > 0 && ` · ${hostExclude.map((m) => `${m}월`).join(", ")}은 피하고 싶대요`}
+                {hostAvoidItems.length > 0 && ` · ${hostAvoidItems.join(", ")}은 피하고 싶대요`}
               </p>
             </div>
             <div className="space-y-4">
@@ -110,7 +115,7 @@ export default function TossInvite({ hostLeave, hostExclude, invalid }: Props) {
       <div className="pt-3">
         {result === null ? (
           <button type="button" className={PRIMARY} onClick={() => {
-              const plans = commonPlans(hostLeave, hostExclude, myLeave, myExclude);
+              const plans = commonPlans(hostLeave, hostExclude, myLeave, myExclude, hostAvoid);
               setResult(plans);
               // Amplitude: 친구가 같이 쉬는 날을 찾았고, 겹치는 조합이 몇 개 나왔는지
               track("invite_funnel", { stage: "searched", matches: plans.length });

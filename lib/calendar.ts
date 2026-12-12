@@ -56,6 +56,19 @@ export function holidayName(iso: string): string | undefined {
   return holidayByDate.get(iso);
 }
 
+/** 연휴 구간에서 처음 나오는 공휴일(대체공휴일 포함). 없으면 undefined */
+export function firstHoliday(range: { start: string; end: string }): string | undefined {
+  for (let d = range.start; d <= range.end; d = addDays(d, 1)) {
+    if (holidayByDate.has(d)) return d;
+  }
+  return undefined;
+}
+
+/** 연휴가 속한 달(YYYY-MM). 공휴일이 있으면 그 공휴일의 달이라 2/27~3/2는 삼일절이 있는 3월이다. 공휴일이 없으면 시작일의 달 */
+export function holidayMonthKey(range: { start: string; end: string }): string {
+  return (firstHoliday(range) ?? range.start).slice(0, 7);
+}
+
 /** 주말이거나 공휴일이면 쉬는 날 */
 export function isOffDay(iso: string): boolean {
   const w = weekday(iso);

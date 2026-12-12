@@ -1,8 +1,9 @@
 "use client";
 
+import type { AvoidRange } from "@/lib/avoid";
 import { trackEvent } from "@/lib/analytics";
 import { type CalendarTarget, FILE_NOTICES, googleCalendarUrl, outlookCalendarUrl } from "@/lib/calendarLinks";
-import { icsPath } from "@/lib/icsRequest";
+import { icsPath, icsPlansPath } from "@/lib/icsRequest";
 import { shareToKakao } from "@/lib/kakao";
 import { flushTracking, secondsSinceStart, track } from "@/lib/track";
 import { buildInviteUrl } from "@/lib/invite";
@@ -54,13 +55,22 @@ export function usePlanActions(
     }
   };
 
+  /** 1년 요약 카드: 연휴 전체를 일정 파일 하나(이벤트 여러 개)로 담는다. 캘린더 종류는 묻지 않고 파일로 받는다 */
+  const addAllCalendar = (plans: readonly Plan[]) => {
+    count("calendar_add");
+    log("calendar_add", { target: "file", bulk: true, events_count: plans.length, seconds_since_start: secondsSinceStart() });
+    const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    navigateAfterFlush(icsPlansPath(plans, !iPhone));
+    if (!iPhone) show("일정 파일을 받았어요. 파일을 열면 연휴 전체가 캘린더에 추가돼요");
+  };
+
   /**
    * 초대 링크를 보낸다. 계산에 쓴 연차 수와 AI가 해석한 제외 달을 링크에 담는다.
    * 폰처럼 손가락으로 쓰는 기기에서는 카카오톡 친구 선택창을 연다. 카카오 SDK를 못 쓰면
    * 기기 공유창을 열고, 공유창이 없거나 PC면 링크를 복사한다.
    */
-  const copyInvite = async (leave: number, excludeMonths: number[]) => {
-    const url = buildInviteUrl(window.location.origin, leave, excludeMonths, invitePath);
+  const copyInvite = async (leave: number, excludeMonths: number[], avoidRanges: AvoidRange[] = []) => {
+    const url = buildInviteUrl(window.location.origin, leave, excludeMonths, invitePath, avoidRanges);
     const message = `상대방은 연차가 ${leave}개 있네요. 같이 쉬는 날을 맞춰봐요!`;
     const isTouch = window.matchMedia("(pointer: coarse)").matches;
     if (isTouch && shareToKakao(message, url)) {
@@ -89,5 +99,5 @@ export function usePlanActions(
     }
   };
 
-  return { addCalendar, copyInvite };
+  return { addCalendar, addAllCalendar, copyInvite };
 }

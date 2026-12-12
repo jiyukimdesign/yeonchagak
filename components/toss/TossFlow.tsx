@@ -2,61 +2,34 @@
 
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { CHIP_KEYFRAMES, chipMotion } from "@/components/chipMotion";
+import { CHIP_KEYFRAMES } from "@/components/chipMotion";
 import { useToast } from "@/components/Toast";
 import { usePlanActions } from "@/components/usePlanActions";
-import { usePlanner } from "@/components/usePlanner";
+import { type PlanResult, usePlanner } from "@/components/usePlanner";
 import { CHIP_OPTIONS, MAX_HALF } from "@/lib/api";
-import { CONDITION_LABELS, resolveConditions } from "@/lib/conditions";
+import type { AvoidRange } from "@/lib/avoid";
+import { CONDITION_LABELS } from "@/lib/conditions";
 import { DEFAULT_LEAVE, MAX_LEAVE } from "@/lib/invite";
+import { type PlanConditions, changeSummary, changedFields, prevSummary, toRequest } from "@/lib/planConditions";
 import { track } from "@/lib/track";
 import type { Plan } from "@/lib/types";
-import TossMonths from "./TossMonths";
+import { CHIP_DESC, ChipIcon } from "./StyleChips";
+import TossAvoid from "./TossAvoid";
+import TossEdit from "./TossEdit";
 import TossResult from "./TossResult";
+import { hasYearSummary } from "@/lib/yearSummary";
 import TossSheet from "./TossSheet";
 import TossStepper from "./TossStepper";
 import { PRIMARY, SCREEN, SECONDARY, SUB, TITLE } from "./theme";
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
 
-const CHIP_DESC: Record<(typeof CHIP_OPTIONS)[number], string> = {
-  "최대한 길게": "연차를 몰아서 멀리 다녀와요",
-  "연차 아끼기": "적게 쓰고 효율 좋은 연휴만",
-  "골고루 쉬기": "한 달에 짧은 연휴 하나씩",
-  "주말 붙이기": "주말에 이어서 쉬어요",
-};
-
-/** 선택지 앞 그림의 작은 블록 3개: 진함(1), 연함(0), 빈칸(x) */
-const CHIP_BLOCKS: Record<(typeof CHIP_OPTIONS)[number], ("1" | "0" | "x")[]> = {
-  // 5칸이라 양 끝은 아이콘 상자에 잘린다
-  "최대한 길게": ["1", "1", "1", "1", "1"],
-  // 진한 칸이 가운데에서 시작하고 앞은 비운다
-  "연차 아끼기": ["x", "x", "1", "0", "0"],
-  "골고루 쉬기": ["1", "0", "1"],
-  "주말 붙이기": ["1", "0", "0"],
-};
-
 const SHAKE_KEYFRAMES = "@keyframes toss-shake{0%,100%{transform:none}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}";
-
-function ChipIcon({ chip, on }: { chip: (typeof CHIP_OPTIONS)[number]; on: boolean }) {
-  const strong = on ? "bg-[#3B6CF6]" : "bg-[#8B95A1]";
-  const weak = on ? "bg-[#BFD2FC]" : "bg-[#D1D6DB]";
-  return (
-    <span aria-hidden className={`flex size-12 shrink-0 items-center justify-center gap-0.5 overflow-hidden rounded-xl ${on ? "bg-[#E8F0FE]" : "bg-[#F2F4F6]"}`}>
-      {CHIP_BLOCKS[chip].map((b, i) => (
-        <span
-          key={i}
-          style={on ? chipMotion(chip, i) : undefined}
-          className={`h-2.5 shrink-0 motion-reduce:!animate-none rounded-[3px] w-2.5 ${b === "1" ? strong : b === "0" ? weak : ""}`} />
-      ))}
-    </span>
-  );
-}
 
 const STEPS = 4;
 
 export default function TossFlow() {
-  const [view, setView] = useState<"input" | "result">("input");
+  const [view, setView] = useState<"input" | "result" | "edit">("input");
   const [step, setStep] = useState(0);
   const [sheetPlan, setSheetPlan] = useState<Plan | null>(null);
   const [leave, setLeave] = useState(DEFAULT_LEAVE);
@@ -64,10 +37,19 @@ export default function TossFlow() {
   const [chips, setChips] = useState<string[]>([]);
   const [excludeMonths, setExcludeMonths] = useState<number[]>([]);
   const [extras, setExtras] = useState<string[]>([]);
+  const [avoidRanges, setAvoidRanges] = useState<AvoidRange[]>([]);
+  // 결과와 그 결과를 만든 조건. 조건을 바꿔 다시 재면 직전 것을 한 단계만 prev에 둔다
+  const [current, setCurrent] = useState<{ result: PlanResult; conditions: PlanConditions } | null>(null);
+  const [prev, setPrev] = useState<{ result: PlanResult; conditions: PlanConditions } | null>(null);
+  const [changeNote, setChangeNote] = useState<string | null>(null);
+  const [showPrev, setShowPrev] = useState(false);
+  const conditions: PlanConditions = { leave, half, style: chips, extras, avoidMonths: excludeMonths, avoidRanges };
   const { toast, show } = useToast();
   const planner = usePlanner(show);
-  const { addCalendar, copyInvite } = usePlanActions(show);
-  const result = planner.result;
+  const { addCalendar, addAllCalendar, copyInvite } = usePlanActions(show);
+  const shown = showPrev && prev ? prev : current;
+  const result = shown?.result ?? null;
+  const resultChips = shown?.conditions.style ?? chips;
   // 3단계에서 아무것도 안 고르고 "다음"을 누른 횟수. 늘 때마다 선택지가 다시 흔들린다
   const [shake, setShake] = useState(0);
   const needChip = step === 2 && chips.length === 0;
@@ -87,21 +69,51 @@ export default function TossFlow() {
     stepOpenedAt.current = now;
   }, [step]);
 
-  const find = async () => {
+  /** 같은 조건 값으로 계산하고 Amplitude에 보낸다. 온보딩(find)과 조건 바꾸기(regenerate)가 함께 쓴다 */
+  const generate = async (c: PlanConditions, source: "onboarding" | "edit") => {
     const startedAt = Date.now();
-    const next = await planner.run({ leave, half, chips, condition: "", excludeMonths, ...resolveConditions(extras) });
+    const next = await planner.run(toRequest(c));
     // Amplitude: 어떤 조건으로 결과가 나왔는지(글로 쓴 값은 보내지 않는다)
     track("plan_generated", {
-      leave,
-      half,
-      chips,
-      extras,
-      exclude_months_count: excludeMonths.length,
+      leave: c.leave,
+      half: c.half,
+      chips: c.style,
+      extras: c.extras,
+      exclude_months_count: c.avoidMonths.length,
+      avoid_ranges_count: c.avoidRanges.length,
       plans_count: next.plans.length,
       duration_ms: Date.now() - startedAt,
       empty: next.plans.length === 0,
       used_fallback: next.usedFallback,
+      source,
     });
+    return next;
+  };
+
+  const find = async () => {
+    const next = await generate(conditions, "onboarding");
+    setCurrent({ result: next, conditions });
+    setPrev(null);
+    setChangeNote(null);
+    setShowPrev(false);
+    setView("result");
+  };
+
+  const regenerate = async (draft: PlanConditions) => {
+    const before = current?.conditions ?? conditions;
+    const next = await generate(draft, "edit");
+    track("recommend_regenerate", { changed_fields: changedFields(before, draft), source: "edit" });
+    setPrev(current);
+    setCurrent({ result: next, conditions: draft });
+    setChangeNote(changeSummary(before, draft));
+    setShowPrev(false);
+    // 처음부터 다시 입력해도 방금 바꾼 값에서 시작한다
+    setLeave(draft.leave);
+    setHalf(draft.half);
+    setChips(draft.style);
+    setExtras(draft.extras);
+    setExcludeMonths(draft.avoidMonths);
+    setAvoidRanges(draft.avoidRanges);
     setView("result");
   };
 
@@ -109,23 +121,53 @@ export default function TossFlow() {
     "남은 연차가\n몇 개예요?",
     "반차도\n있나요?",
     `연차 ${leave}개로\n어떻게 쉬고 싶어요?`,
-    "피하고 싶은 달이\n있어요?",
+    "피하고 싶은 때가\n있어요?",
   ];
   const subs = ["2027~2028년 공휴일 기준으로 계산해요", "없으면 그냥 넘어가도 돼요", "하나만 골라 주세요", "없으면 그냥 넘어가도 돼요"];
 
   return (
     <div className={SCREEN}>
       <style>{CHIP_KEYFRAMES + SHAKE_KEYFRAMES}</style>
-      {view === "result" && result ? (
-        <TossResult
-          plans={result.plans}
-          onCardViewed={(index) => track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips })}
-          onAddCalendar={setSheetPlan}
-          onInvite={() => copyInvite(result.leave, result.excludeMonths)}
-          onBack={() => {
+      {view === "edit" && current ? (
+        <TossEdit
+          applied={current.conditions}
+          loading={planner.loading}
+          onClose={() => setView("result")}
+          onSubmit={regenerate}
+          onRestart={() => {
             setStep(0);
             setView("input");
           }}
+        />
+      ) : view === "result" && result ? (
+        <TossResult
+          // 결과를 바꿔 보여 줄 때마다 카드 위치를 1번으로 되돌린다
+          key={showPrev ? "prev" : `new-${result.plans.map((p) => p.id).join()}`}
+          plans={result.plans}
+          onCardViewed={(index) => track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips: resultChips })}
+          yearSummary={hasYearSummary(resultChips, result.plans)}
+          leaveTotal={result.leave}
+          onSummaryViewed={() => track("plan_card_viewed", { card_index: 0, is_summary: true, cards_total: result.plans.length, chips: resultChips })}
+          onAddAll={addAllCalendar}
+          onAddCalendar={setSheetPlan}
+          onInvite={() => copyInvite(result.leave, result.excludeMonths, result.avoidRanges)}
+          onEdit={() => {
+            // 조건 바꾸기는 항상 새 결과의 조건에서 시작한다
+            setShowPrev(false);
+            setView("edit");
+          }}
+          banner={
+            changeNote && prev
+              ? {
+                  detail: showPrev ? prevSummary(prev.conditions, current?.conditions ?? prev.conditions) : changeNote,
+                  showingPrev: showPrev,
+                  onToggle: () => {
+                    track("prev_result_toggle");
+                    setShowPrev(!showPrev);
+                  },
+                }
+              : undefined
+          }
         />
       ) : (
         <>
@@ -197,7 +239,7 @@ export default function TossFlow() {
                   </div>
                 </div>
               )}
-              {step === 3 && <TossMonths selected={excludeMonths} onToggle={(m) => setExcludeMonths((p) => toggle(p, m))} />}
+              {step === 3 && <TossAvoid months={excludeMonths} ranges={avoidRanges} onMonthsChange={setExcludeMonths} onRangesChange={setAvoidRanges} source="onboarding" />}
             </div>
           </div>
           <div className="grid grid-cols-[1fr_2fr] gap-2 pt-3">

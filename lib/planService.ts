@@ -20,6 +20,7 @@ export async function buildPlanResponse(
     excludeMonths: manual,
     keepLeave: request.keepLeave,
     preferMonths: request.preferMonths,
+    avoidRanges: request.avoidRanges ?? [],
   };
   let note: string | null = null;
   let conditionIgnored = false;
@@ -31,6 +32,7 @@ export async function buildPlanResponse(
       const excludeMonths = [...new Set([...manual, ...interpreted.excludeMonths])].sort((a, b) => a - b);
       conditions = {
         ...interpreted,
+        avoidRanges: request.avoidRanges ?? [],
         excludeMonths,
         keepLeave: Math.max(interpreted.keepLeave, request.keepLeave),
         preferMonths: [...new Set([...interpreted.preferMonths, ...request.preferMonths])].sort((a, b) => a - b),
@@ -53,5 +55,5 @@ export async function buildPlanResponse(
     }
   }
 
-  return { plans, note, excludeMonths: conditions.excludeMonths, conditionIgnored };
+  return { plans, note, excludeMonths: conditions.excludeMonths, avoidRanges: conditions.avoidRanges ?? [], conditionIgnored };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { weekday } from "../lib/calendar";
+import { firstHoliday, holidayMonthKey, weekday } from "../lib/calendar";
 import { commonPlans } from "../lib/common";
 import holidays from "../lib/holidays.json";
 import { NO_CONDITIONS, buildCandidates, recommend } from "../lib/planner";
@@ -105,11 +105,11 @@ describe("조건 반영", () => {
     expect(flags).toEqual([...flags].sort((a, b) => Number(a) - Number(b)));
   });
 
-  it("골고루 쉬기: 연차를 쓰는 5일 이하의 짧은 연휴만 나온다", () => {
+  it("골고루 쉬기: 연차를 쓰는 6일 이하의 짧은 연휴만 나온다", () => {
     const plans = recommend({ leave: 8, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
     expect(plans.length).toBeGreaterThan(0);
     for (const p of plans) {
-      expect(total(p)).toBeLessThanOrEqual(5);
+      expect(total(p)).toBeLessThanOrEqual(6);
       expect(p.leaveDates.length).toBeGreaterThanOrEqual(1);
     }
   });
@@ -136,9 +136,41 @@ describe("조건 반영", () => {
 
   it("골고루 쉬기: 한 달에 연휴 하나씩만 나온다", () => {
     const plans = recommend({ leave: 12, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
-    const months = plans.map((p) => p.start.slice(0, 7));
+    const months = plans.map((p) => holidayMonthKey(p));
     expect(new Set(months).size).toBe(months.length);
-    expect(plans).toHaveLength(12);
+    // 공휴일이 있는 달만 나온다. 2027년은 4월·11월에 공휴일이 없어 10개
+    expect(plans).toHaveLength(10);
+  });
+
+  it("골고루 쉬기: 공휴일이 하나도 없는 연휴는 빼고, 추석 6일을 넣는다", () => {
+    const plans = recommend({ leave: 8, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
+    for (const p of plans) expect(firstHoliday(p)).toBeDefined();
+    expect(plans.map((p) => [p.start, p.end])).toContainEqual(["2027-09-11", "2027-09-16"]);
+  });
+
+  it("골고루 쉬기: 삼일절은 연차가 3월에 있는 2/27~3/2로 고른다", () => {
+    const plans = recommend({ leave: 8, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
+    expect(plans.map((p) => [p.start, p.end])).toContainEqual(["2027-02-27", "2027-03-02"]);
+  });
+
+  it("골고루 쉬기: 연차가 후보 달보다 많으면 늘어나는 날이 큰 연휴부터 늘린다", () => {
+    const plans = recommend({ leave: 15, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
+    expect(plans.map((p) => [p.start, p.end])).toContainEqual(["2027-09-11", "2027-09-19"]);
+    expect(plans.reduce((n, p) => n + p.leaveDates.length, 0)).toBe(15);
+    expect(plans).toHaveLength(10);
+  });
+
+  it("골고루 쉬기: 더 늘릴 수 없으면 남은 연차는 쓰지 않는다", () => {
+    const plans = recommend({ leave: 30, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
+    expect(plans.reduce((n, p) => n + p.leaveDates.length, 0)).toBeLessThanOrEqual(30);
+    for (const p of plans) expect(p.start.startsWith("2027") && p.end.startsWith("2027")).toBe(true);
+  });
+
+  it("골고루 쉬기: 삼일절 연휴는 시작이 2월이어도 3월로 센다", () => {
+    const plans = recommend({ leave: 8, chips: ["골고루 쉬기"], conditions: NO_CONDITIONS });
+    const march = plans.find((p) => holidayMonthKey(p) === "2027-03");
+    expect(march).toBeDefined();
+    expect(march && total(march)).toBe(4);
   });
 
   it("골고루 쉬기: 비상용으로 남긴 연차는 합계에 쓰지 않는다", () => {

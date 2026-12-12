@@ -2,21 +2,33 @@
 
 import { useState } from "react";
 import { fmt, longRange, planBreakdown, planStats } from "@/lib/calendar";
-import { efficiencyLine, holidayLine } from "@/lib/text";
+import { holidayLine } from "@/lib/text";
 import type { Plan } from "@/lib/types";
 import TossCalendar from "./TossCalendar";
+import YearSummary from "@/components/YearSummary";
+import { summarizeYear } from "@/lib/yearSummary";
 import TossSwipe from "./TossSwipe";
 import { PRIMARY, SECONDARY, SUB, TITLE } from "./theme";
 
 interface Props {
   plans: Plan[];
+  /** index는 조합 카드 번호(0부터). 요약 카드는 onSummaryViewed로 알린다 */
   onCardViewed?: (index: number) => void;
+  onSummaryViewed?: () => void;
+  /** 골고루 쉬기면 첫 장에 1년 요약 카드를 둔다 */
+  yearSummary?: boolean;
+  /** 사용자가 입력한 연차 수. 요약 카드가 남긴 연차를 알려 주는 데 쓴다 */
+  leaveTotal?: number;
+  onAddAll?: (plans: Plan[]) => void;
   onAddCalendar: (plan: Plan) => void;
   onInvite: () => void;
-  onBack: () => void;
+  /** 조건 바꾸기 화면으로 간다 */
+  onEdit: () => void;
+  /** 조건을 바꿔 다시 잰 결과일 때 맨 위에 보이는 배너 */
+  banner?: { detail: string; showingPrev: boolean; onToggle: () => void };
 }
 
-function Card({ plan, play, index, total }: { plan: Plan; play: boolean; index: number; total: number }) {
+function Card({ plan, play, index, total, label }: { plan: Plan; play: boolean; index: number; total: number; label: string }) {
   const { totalDays, leaveCount } = planStats(plan);
   const b = planBreakdown(plan);
   const leaveRows = b.leaveByYear.length > 0 ? b.leaveByYear.map((r) => ({ label: `${r.year}년 연차`, n: r.n, blue: true })) : [{ label: "연차", n: b.leave, blue: true }];
@@ -26,11 +38,10 @@ function Card({ plan, play, index, total }: { plan: Plan; play: boolean; index: 
     { label: "공휴일", n: b.holiday },
     { label: "주말", n: b.weekend },
   ].filter((r) => r.n > 0);
-  const efficiency = efficiencyLine(plan);
   return (
     <>
       <p className="num mb-2 text-sm font-bold text-[#8B95A1]">
-        추천순 · {index + 1}/{total}
+        {label} · {index + 1}/{total}
       </p>
       <h1 className={TITLE}>
         연차 {fmt(leaveCount)}개로{"\n"}
@@ -55,21 +66,33 @@ function Card({ plan, play, index, total }: { plan: Plan; play: boolean; index: 
         ))}
         {" = "}총 {fmt(b.total)}일
       </p>
-      {efficiency && <p className="mt-3 border-t border-[#E5E8EB] pt-3 text-[15px] font-bold">{efficiency}</p>}
     </>
   );
 }
 
 /** 결과: 조합 카드를 좌우로 넘긴다 */
-export default function TossResult({ plans, onCardViewed, onAddCalendar, onInvite, onBack }: Props) {
+export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearSummary = false, leaveTotal, onAddAll, onAddCalendar, onInvite, onEdit, banner }: Props) {
   const [index, setIndex] = useState(0);
+  const offset = yearSummary ? 1 : 0;
+  const onSummary = yearSummary && index === 0;
 
   return (
     <>
+      {banner && (
+        <div className="mb-1 flex items-center gap-3 rounded-2xl bg-[#E8F0FE] px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-bold text-[#3B6CF6]">{banner.showingPrev ? "이전 조건의 결과예요" : "바꾼 조건으로 다시 쟀어요"}</p>
+            <p className="truncate text-[13px] text-[#4E5968]">{banner.detail}</p>
+          </div>
+          <button type="button" onClick={banner.onToggle} className="shrink-0 rounded-lg px-2 py-1.5 text-[13px] font-bold text-[#3B6CF6] active:bg-white/60">
+            {banner.showingPrev ? "새 결과" : "이전 결과"}
+          </button>
+        </div>
+      )}
       {plans.length === 0 ? (
         <div className="flex flex-1 flex-col justify-center gap-4 text-center">
-          <p className="text-lg font-bold">조건에 맞는 연휴가 없어요</p>
-          <button type="button" className={SECONDARY} onClick={onBack}>
+          <p className="text-lg font-bold">조건에 맞는 연휴를 못 찾았어요</p>
+          <button type="button" className={SECONDARY} onClick={onEdit}>
             조건 바꾸기
           </button>
         </div>
@@ -77,22 +100,33 @@ export default function TossResult({ plans, onCardViewed, onAddCalendar, onInvit
         <>
           <TossSwipe
             plans={plans}
-            renderCard={(plan, play, i) => <Card plan={plan} play={play} index={i} total={plans.length} />}
+            renderCard={(plan, play, i) => <Card plan={plan} play={play} index={i} total={plans.length} label={yearSummary ? "1년 계획" : "추천순"} />}
+            summary={yearSummary ? (go) => <YearSummary summary={summarizeYear(plans, leaveTotal)} theme="toss" onSelect={(i) => go(i + 1)} /> : undefined}
             // Amplitude: 카드가 바뀔 때마다(처음 보이는 카드 포함) 보낸다
             onIndexChange={(i) => {
               setIndex(i);
-              onCardViewed?.(i);
+              if (yearSummary && i === 0) onSummaryViewed?.();
+              else onCardViewed?.(i - offset);
             }}
           />
           <div className="space-y-2">
-            <button type="button" className={PRIMARY} onClick={() => onAddCalendar(plans[index] ?? plans[0])}>
-              캘린더에 담기
-            </button>
+            {onSummary ? (
+              <>
+                <button type="button" className={PRIMARY} onClick={() => onAddAll?.(plans)}>
+                  {plans.length}번의 연휴 한 번에 담기
+                </button>
+                <p className="py-1.5 text-center text-sm text-[#8B95A1]">옆으로 넘겨 하나씩 보기</p>
+              </>
+            ) : (
+              <button type="button" className={PRIMARY} onClick={() => onAddCalendar(plans[index - offset] ?? plans[0])}>
+                캘린더에 담기
+              </button>
+            )}
             <div className="grid grid-cols-2 gap-2">
               <button type="button" className={SECONDARY} onClick={onInvite}>
                 친구랑 맞추기
               </button>
-              <button type="button" className={SECONDARY} onClick={onBack}>
+              <button type="button" className={SECONDARY} onClick={onEdit}>
                 조건 바꾸기
               </button>
             </div>

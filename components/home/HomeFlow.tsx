@@ -12,6 +12,7 @@ import { useToast } from "@/components/Toast";
 import { usePlanActions } from "@/components/usePlanActions";
 import { usePlanner } from "@/components/usePlanner";
 import { Button } from "@/components/ui/button";
+import { hasYearSummary } from "@/lib/yearSummary";
 import CalendarSheet from "@/components/CalendarSheet";
 import { buildHeadline, type HeadlinePart } from "@/lib/headline";
 import { track } from "@/lib/track";
@@ -38,7 +39,7 @@ export default function HomeFlow() {
   const [extras, setExtras] = useState<string[]>([]);
   const { toast, show } = useToast();
   const planner = usePlanner(show);
-  const { addCalendar, copyInvite } = usePlanActions(show, { invitePath: "/green/invite" });
+  const { addCalendar, addAllCalendar, copyInvite } = usePlanActions(show, { invitePath: "/green/invite" });
   const result = planner.result;
   // 3단계에서 아무것도 안 고르고 "다음"을 누른 횟수. 늘 때마다 선택지가 다시 흔들린다
   const [shake, setShake] = useState(0);
@@ -88,6 +89,10 @@ export default function HomeFlow() {
           headline={headline}
           note={result.note}
           onAddCalendar={setSheetPlan}
+          yearSummary={hasYearSummary(chips, result.plans)}
+          leaveTotal={result.leave}
+          onSummaryViewed={() => track("plan_card_viewed", { card_index: 0, is_summary: true, cards_total: result.plans.length, chips })}
+          onAddAll={addAllCalendar}
           onCardViewed={(index) => track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips })}
           onInvite={() => copyInvite(result.leave, result.excludeMonths)}
           onBack={() => {
