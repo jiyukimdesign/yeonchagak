@@ -16,11 +16,12 @@ interface Props {
   onBack: () => void;
 }
 
-function Card({ plan, play }: { plan: Plan; play: boolean }) {
+function Card({ plan, play, index, total }: { plan: Plan; play: boolean; index: number; total: number }) {
   const { totalDays, leaveCount } = planStats(plan);
   const b = planBreakdown(plan);
-  const rows = [
-    { label: "내 연차", n: b.leave, blue: true },
+  const leaveRows = b.leaveByYear.length > 0 ? b.leaveByYear.map((r) => ({ label: `${r.year}년 연차`, n: r.n, blue: true })) : [{ label: "연차", n: b.leave, blue: true }];
+  const rows: { label: string; n: number; blue?: boolean }[] = [
+    ...leaveRows,
     { label: "반차", n: b.half, blue: true },
     { label: "공휴일", n: b.holiday },
     { label: "주말", n: b.weekend },
@@ -28,6 +29,9 @@ function Card({ plan, play }: { plan: Plan; play: boolean }) {
   const efficiency = efficiencyLine(plan);
   return (
     <>
+      <p className="num mb-2 text-sm font-bold text-[#8B95A1]">
+        추천순 · {index + 1}/{total}
+      </p>
       <h1 className={TITLE}>
         연차 {fmt(leaveCount)}개로{"\n"}
         <span className="text-[#3B6CF6]">{fmt(totalDays)}일</span> 쭉 쉴 수 있어요
@@ -40,15 +44,17 @@ function Card({ plan, play }: { plan: Plan; play: boolean }) {
         <TossCalendar plan={plan} play={play} />
       </div>
       <div className="-mx-6 my-4 h-3 bg-[#F2F4F6]" />
-      <h2 className="mb-3 text-[17px] font-bold">이렇게 {fmt(b.total)}일이 됐어요</h2>
-      <dl className="space-y-2.5">
-        {rows.map((r) => (
-          <div key={r.label} className="flex justify-between text-[15px]">
-            <dt className="text-[#4E5968]">{r.label}</dt>
-            <dd className={`num font-bold ${r.blue ? "text-[#3B6CF6]" : ""}`}>{fmt(r.n)}일</dd>
-          </div>
+      <p className="num text-[15px] font-bold leading-relaxed">
+        {rows.map((r, i) => (
+          <span key={r.label}>
+            {i > 0 && " + "}
+            <span className={r.blue ? "text-[#3B6CF6]" : ""}>
+              {r.label} {fmt(r.n)}
+            </span>
+          </span>
         ))}
-      </dl>
+        {" = "}총 {fmt(b.total)}일
+      </p>
       {efficiency && <p className="mt-3 border-t border-[#E5E8EB] pt-3 text-[15px] font-bold">{efficiency}</p>}
     </>
   );
@@ -71,7 +77,7 @@ export default function TossResult({ plans, onCardViewed, onAddCalendar, onInvit
         <>
           <TossSwipe
             plans={plans}
-            renderCard={(plan, play) => <Card plan={plan} play={play} />}
+            renderCard={(plan, play, i) => <Card plan={plan} play={play} index={i} total={plans.length} />}
             // Amplitude: 카드가 바뀔 때마다(처음 보이는 카드 포함) 보낸다
             onIndexChange={(i) => {
               setIndex(i);

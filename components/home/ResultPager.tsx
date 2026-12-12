@@ -25,7 +25,7 @@ const CHIP = "num inline-flex items-center rounded-[8px] px-2 py-1 text-xs font-
 function Breakdown({ plan }: { plan: Plan }) {
   const b = planBreakdown(plan);
   const parts = [
-    { label: "연차", n: b.leave, className: "bg-pink-soft" },
+    ...(b.leaveByYear.length > 0 ? b.leaveByYear.map((r) => ({ label: `${r.year}년 연차`, n: r.n })) : [{ label: "연차", n: b.leave }]).map((r) => ({ ...r, className: "bg-pink-soft" })),
     { label: "반차", n: b.half, className: "bg-[linear-gradient(90deg,var(--color-pink-soft)_50%,#ffffff_50%)]" },
     { label: "공휴일", n: b.holiday, className: "bg-white" },
     { label: "주말", n: b.weekend, className: "bg-white" },
@@ -44,16 +44,19 @@ function Breakdown({ plan }: { plan: Plan }) {
           </span>
         ))}
         <span aria-hidden>=</span>
-        <span className="num text-[15px] font-black text-pink">{fmt(b.total)}일 쉼</span>
+        <span className="num text-[15px] font-black text-pink">총 {fmt(b.total)}일</span>
       </p>
       {sentence && <p className="text-xs text-white/70">{sentence}</p>}
     </div>
   );
 }
 
-function PlanHead({ plan }: { plan: Plan }) {
+function PlanHead({ plan, index, total }: { plan: Plan; index: number; total: number }) {
   return (
     <div className="space-y-1">
+      <p className="num text-xs font-bold text-white/60">
+        추천순 · {index + 1}/{total}
+      </p>
       <p className="num text-[20px] font-black leading-tight">
         {longRange(plan.start, plan.end)}
       </p>
@@ -122,7 +125,7 @@ export default function ResultPager({ plans, headline, note, onAddCalendar, onIn
           >
             {/* 화면이 낮아 내용이 길어지면 이 영역만 스크롤하고, 아래 구성 박스는 제자리에 둔다 */}
             <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <PlanHead plan={plan} />
+              <PlanHead plan={plan} index={i} total={plans.length} />
               <MonthCalendar plan={plan} compact />
             </div>
             <div className="shrink-0">

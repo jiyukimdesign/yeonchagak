@@ -6,7 +6,7 @@ import type { Plan } from "@/lib/types";
 interface Props {
   plans: Plan[];
   /** play: 이 카드가 한 번이라도 보였는지. 캘린더 애니메이션을 처음 보일 때만 재생하는 데 쓴다 */
-  renderCard: (plan: Plan, play: boolean) => ReactNode;
+  renderCard: (plan: Plan, play: boolean, index: number) => ReactNode;
   /** 처음 보이는 카드를 포함해 카드가 바뀔 때마다 부른다 */
   onIndexChange?: (index: number) => void;
 }
@@ -67,7 +67,7 @@ export default function TossSwipe({ plans, renderCard, onIndexChange }: Props) {
             aria-label={`조합 ${i + 1}`}
             className="w-full shrink-0 snap-center overflow-y-auto overscroll-y-contain px-6 pb-3 pt-4 [scrollbar-width:none]"
           >
-            {renderCard(plan, seen.has(plan.id))}
+            {renderCard(plan, seen.has(plan.id), i)}
           </article>
         ))}
       </div>

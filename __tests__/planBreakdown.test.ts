@@ -11,7 +11,7 @@ const may = {
 
 describe("연휴 구성", () => {
   it("연차 + 공휴일 + 주말 = 총 일수", () => {
-    expect(planBreakdown(may)).toEqual({ leave: 8, holiday: 4, weekend: 5, half: 0, total: 17 });
+    expect(planBreakdown(may)).toEqual({ leave: 8, holiday: 4, weekend: 5, half: 0, leaveByYear: [], total: 17 });
   });
 
   it("날짜 제목과 공휴일 부제를 만든다", () => {

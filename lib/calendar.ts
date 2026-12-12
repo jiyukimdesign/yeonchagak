@@ -115,7 +115,17 @@ export function planBreakdown(plan: Pick<Plan, "start" | "end" | "leaveDates" | 
     if (kind === "leave" || kind === "holiday" || kind === "weekend") counts[kind] += 1;
   }
   const half = (plan.halfDates?.length ?? 0) * HALF_DAY;
-  return { ...counts, half, total: diffDays(plan.start, plan.end) + 1 + half };
+  // 연휴가 두 해에 걸치면 연차를 해별로 나눈다. 연차는 해마다 초기화되기 때문이다
+  const leaveByYear: { year: number; n: number }[] = [];
+  if (plan.start.slice(0, 4) !== plan.end.slice(0, 4)) {
+    for (const d of [...leave].sort()) {
+      const year = Number(d.slice(0, 4));
+      const row = leaveByYear.find((r) => r.year === year);
+      if (row) row.n += 1;
+      else leaveByYear.push({ year, n: 1 });
+    }
+  }
+  return { ...counts, half, leaveByYear, total: diffDays(plan.start, plan.end) + 1 + half };
 }
 
 export function monthsBetween(start: string, end: string): { year: number; month: number }[] {

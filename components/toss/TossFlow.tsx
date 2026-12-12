@@ -187,7 +187,8 @@ export default function TossFlow() {
                       </button>
                     );
                   })}
-                  <div className="flex flex-wrap gap-2 pt-2">
+                  <p className="pl-1.5 pt-3 text-sm text-[#8B95A1]">여러 개 골라도 돼요</p>
+                  <div className="flex flex-wrap gap-2">
                     {CONDITION_LABELS.map((label) => (
                       <button key={label} type="button" aria-pressed={extras.includes(label)} onClick={() => setExtras((p) => toggle(p, label))} className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${extras.includes(label) ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
                         {label}

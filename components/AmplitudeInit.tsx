@@ -21,6 +21,16 @@ export default function AmplitudeInit() {
         elementInteractions: true,
       },
     });
+    // 자동 수집을 포함한 모든 이벤트에 앱 버전을 붙인다
+    amplitude.add({
+      name: "app-version",
+      type: "enrichment",
+      setup: async () => undefined,
+      execute: async (event) => {
+        event.event_properties = { ...event.event_properties, app_version: "v2" };
+        return event;
+      },
+    });
   }, []);
 
   return null;
