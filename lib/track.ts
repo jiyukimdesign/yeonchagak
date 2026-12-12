@@ -9,7 +9,7 @@ export function secondsSinceStart(): number {
 
 /**
  * Amplitude로 이벤트를 보낸다. 키가 없으면(로컬, 키 미설정) 아무것도 하지 않는다.
- * 속성에는 숫자와 고정된 선택지 이름만 넣고, 사용자가 직접 쓴 글은 넣지 않는다.
+ * 속성에는 숫자와 고정된 선택지 이름만 넣는다. 사용자가 직접 쓴 글은 넣지 않는데, 피드백 시트의 한 줄 의견(300자까지)만 예외다.
  */
 export function track(event: string, properties?: Record<string, string | number | boolean | string[] | number[]>): void {
   if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY) return;

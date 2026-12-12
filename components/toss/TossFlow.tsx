@@ -11,11 +11,13 @@ import type { AvoidRange } from "@/lib/avoid";
 import { CONDITION_LABELS } from "@/lib/conditions";
 import { DEFAULT_LEAVE, MAX_LEAVE } from "@/lib/invite";
 import { type PlanConditions, changeSummary, changedFields, prevSummary, toRequest } from "@/lib/planConditions";
+import { feedbackDone } from "@/lib/feedback";
 import { track } from "@/lib/track";
 import type { Plan } from "@/lib/types";
 import { CHIP_DESC, ChipIcon } from "./StyleChips";
 import TossAvoid from "./TossAvoid";
 import TossEdit from "./TossEdit";
+import TossFeedback from "./TossFeedback";
 import TossResult from "./TossResult";
 import { hasYearSummary } from "@/lib/yearSummary";
 import TossSheet from "./TossSheet";
@@ -47,6 +49,17 @@ export default function TossFlow() {
   const { toast, show } = useToast();
   const planner = usePlanner(show);
   const { addCalendar, addAllCalendar, copyInvite } = usePlanActions(show);
+  // 피드백 시트: 캘린더에 담은 뒤 한 번만. 담기 선택창이 닫힌 다음에 띄운다
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const feedbackPending = useRef(false);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const lastCard = useRef(0);
+  const askFeedback = (delayMs: number) => {
+    if (feedbackDone()) return;
+    clearTimeout(feedbackTimer.current);
+    feedbackTimer.current = setTimeout(() => setFeedbackOpen(true), delayMs);
+  };
+  useEffect(() => () => clearTimeout(feedbackTimer.current), []);
   const shown = showPrev && prev ? prev : current;
   const result = shown?.result ?? null;
   const resultChips = shown?.conditions.style ?? chips;
@@ -144,11 +157,21 @@ export default function TossFlow() {
           // 결과를 바꿔 보여 줄 때마다 카드 위치를 1번으로 되돌린다
           key={showPrev ? "prev" : `new-${result.plans.map((p) => p.id).join()}`}
           plans={result.plans}
-          onCardViewed={(index) => track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips: resultChips })}
+          onCardViewed={(index) => {
+            lastCard.current = index + 1;
+            track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips: resultChips });
+          }}
           yearSummary={hasYearSummary(resultChips, result.plans)}
           leaveTotal={result.leave}
-          onSummaryViewed={() => track("plan_card_viewed", { card_index: 0, is_summary: true, cards_total: result.plans.length, chips: resultChips })}
-          onAddAll={addAllCalendar}
+          onSummaryViewed={() => {
+            lastCard.current = 0;
+            track("plan_card_viewed", { card_index: 0, is_summary: true, cards_total: result.plans.length, chips: resultChips });
+          }}
+          onAddAll={(plans) => {
+            addAllCalendar(plans);
+            // 파일을 받는 동안 잠깐 기다렸다가 띄운다
+            askFeedback(1800);
+          }}
           onAddCalendar={setSheetPlan}
           onInvite={() => copyInvite(result.leave, result.excludeMonths, result.avoidRanges)}
           onEdit={() => {
@@ -261,9 +284,26 @@ export default function TossFlow() {
       )}
       <TossSheet
         open={sheetPlan !== null}
-        onPick={(target) => (sheetPlan ? addCalendar(sheetPlan, target) : undefined)}
-        onClose={() => setSheetPlan(null)}
+        onPick={(target) => {
+          if (!sheetPlan) return undefined;
+          feedbackPending.current = true;
+          return addCalendar(sheetPlan, target);
+        }}
+        onClose={() => {
+          setSheetPlan(null);
+          // 담기를 골랐고 선택창(파일 안내 포함)이 닫혔을 때만 띄운다
+          if (feedbackPending.current) {
+            feedbackPending.current = false;
+            askFeedback(600);
+          }
+        }}
       />
+      {feedbackOpen && (
+        <TossFeedback
+          context={{ style: resultChips.join(","), leave: result?.leave ?? leave, cardIndex: lastCard.current }}
+          onClose={() => setFeedbackOpen(false)}
+        />
+      )}
       {toast}
     </div>
   );

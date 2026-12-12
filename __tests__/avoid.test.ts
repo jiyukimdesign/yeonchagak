@@ -145,3 +145,11 @@ describe("조건 비교", () => {
     expect(req.avoidRanges).toHaveLength(1);
   });
 });
+
+describe("피드백", () => {
+  it("의견은 앞뒤 공백을 지우고 300자까지만 보낸다", async () => {
+    const { clampComment, MAX_COMMENT } = await import("../lib/feedback");
+    expect(clampComment("  좋아요  ")).toBe("좋아요");
+    expect(clampComment("가".repeat(500))).toHaveLength(MAX_COMMENT);
+  });
+});
