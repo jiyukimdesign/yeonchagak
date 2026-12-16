@@ -28,7 +28,12 @@ const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x
 
 const SHAKE_KEYFRAMES = "@keyframes toss-shake{0%,100%{transform:none}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}";
 
-const STEPS = 4;
+const STEPS = 3;
+const STEP_NAMES = ["leave", "style", "avoid"] as const;
+/** "잘 모르겠어요"를 누르면 채우는 연차 수 */
+const UNKNOWN_LEAVE = 8;
+
+type Shown = { result: PlanResult; conditions: PlanConditions; leaveUnknown: boolean };
 
 export default function TossFlow() {
   const [view, setView] = useState<"input" | "result" | "edit">("input");
@@ -36,16 +41,20 @@ export default function TossFlow() {
   const [sheetPlan, setSheetPlan] = useState<Plan | null>(null);
   const [leave, setLeave] = useState(DEFAULT_LEAVE);
   const [half, setHalf] = useState(0);
+  // 반차 스위치. 꺼져 있으면 개수와 상관없이 0개로 계산한다
+  const [halfOn, setHalfOn] = useState(false);
+  // "잘 모르겠어요"로 채운 연차를 아직 안 고쳤는지. plan_generated의 leave_source와 결과 안내에 쓴다
+  const [leaveUnknown, setLeaveUnknown] = useState(false);
   const [chips, setChips] = useState<string[]>([]);
   const [excludeMonths, setExcludeMonths] = useState<number[]>([]);
   const [extras, setExtras] = useState<string[]>([]);
   const [avoidRanges, setAvoidRanges] = useState<AvoidRange[]>([]);
   // 결과와 그 결과를 만든 조건. 조건을 바꿔 다시 재면 직전 것을 한 단계만 prev에 둔다
-  const [current, setCurrent] = useState<{ result: PlanResult; conditions: PlanConditions } | null>(null);
-  const [prev, setPrev] = useState<{ result: PlanResult; conditions: PlanConditions } | null>(null);
+  const [current, setCurrent] = useState<Shown | null>(null);
+  const [prev, setPrev] = useState<Shown | null>(null);
   const [changeNote, setChangeNote] = useState<string | null>(null);
   const [showPrev, setShowPrev] = useState(false);
-  const conditions: PlanConditions = { leave, half, style: chips, extras, avoidMonths: excludeMonths, avoidRanges };
+  const conditions: PlanConditions = { leave, half: halfOn ? half : 0, style: chips, extras, avoidMonths: excludeMonths, avoidRanges };
   const { toast, show } = useToast();
   const planner = usePlanner(show);
   const { addCalendar, addAllCalendar, copyInvite } = usePlanActions(show);
@@ -63,9 +72,23 @@ export default function TossFlow() {
   const shown = showPrev && prev ? prev : current;
   const result = shown?.result ?? null;
   const resultChips = shown?.conditions.style ?? chips;
-  // 3단계에서 아무것도 안 고르고 "다음"을 누른 횟수. 늘 때마다 선택지가 다시 흔들린다
+  // 2단계에서 아무것도 안 고르고 "다음"을 누른 횟수. 늘 때마다 선택지가 다시 흔들린다
   const [shake, setShake] = useState(0);
-  const needChip = step === 2 && chips.length === 0;
+  const needChip = step === 1 && chips.length === 0;
+  const changeLeave = (n: number) => {
+    setLeave(n);
+    setLeaveUnknown(false);
+  };
+  const skipLeave = () => {
+    track("leave_unknown_clicked");
+    setLeave(UNKNOWN_LEAVE);
+    setLeaveUnknown(true);
+    setStep(1);
+  };
+  const toggleHalf = () => {
+    track("half_toggle", { state: halfOn ? "off" : "on" });
+    setHalfOn(!halfOn);
+  };
   const next = () => {
     if (needChip) setShake((n) => n + 1);
     else {
@@ -78,12 +101,12 @@ export default function TossFlow() {
   const stepOpenedAt = useRef(Date.now());
   useEffect(() => {
     const now = Date.now();
-    track("step_viewed", { step: step + 1, seconds_on_previous: Math.round((now - stepOpenedAt.current) / 1000) });
+    track("step_viewed", { step: step + 1, step_name: STEP_NAMES[step], seconds_on_previous: Math.round((now - stepOpenedAt.current) / 1000) });
     stepOpenedAt.current = now;
   }, [step]);
 
   /** 같은 조건 값으로 계산하고 Amplitude에 보낸다. 온보딩(find)과 조건 바꾸기(regenerate)가 함께 쓴다 */
-  const generate = async (c: PlanConditions, source: "onboarding" | "edit") => {
+  const generate = async (c: PlanConditions, source: "onboarding" | "edit", unknown: boolean) => {
     const startedAt = Date.now();
     const next = await planner.run(toRequest(c));
     // Amplitude: 어떤 조건으로 결과가 나왔는지(글로 쓴 값은 보내지 않는다)
@@ -99,13 +122,14 @@ export default function TossFlow() {
       empty: next.plans.length === 0,
       used_fallback: next.usedFallback,
       source,
+      leave_source: unknown ? "unknown" : "input",
     });
     return next;
   };
 
   const find = async () => {
-    const next = await generate(conditions, "onboarding");
-    setCurrent({ result: next, conditions });
+    const next = await generate(conditions, "onboarding", leaveUnknown);
+    setCurrent({ result: next, conditions, leaveUnknown });
     setPrev(null);
     setChangeNote(null);
     setShowPrev(false);
@@ -114,15 +138,18 @@ export default function TossFlow() {
 
   const regenerate = async (draft: PlanConditions) => {
     const before = current?.conditions ?? conditions;
-    const next = await generate(draft, "edit");
+    const unknown = (current?.leaveUnknown ?? leaveUnknown) && draft.leave === before.leave;
+    const next = await generate(draft, "edit", unknown);
     track("recommend_regenerate", { changed_fields: changedFields(before, draft), source: "edit" });
     setPrev(current);
-    setCurrent({ result: next, conditions: draft });
+    setCurrent({ result: next, conditions: draft, leaveUnknown: unknown });
+    setLeaveUnknown(unknown);
     setChangeNote(changeSummary(before, draft));
     setShowPrev(false);
     // 처음부터 다시 입력해도 방금 바꾼 값에서 시작한다
     setLeave(draft.leave);
     setHalf(draft.half);
+    setHalfOn(draft.half > 0);
     setChips(draft.style);
     setExtras(draft.extras);
     setExcludeMonths(draft.avoidMonths);
@@ -132,11 +159,10 @@ export default function TossFlow() {
 
   const titles = [
     "남은 연차가\n몇 개예요?",
-    "반차도\n있나요?",
     `연차 ${leave}개로\n어떻게 쉬고 싶어요?`,
     "피하고 싶은 때가\n있어요?",
   ];
-  const subs = ["2027~2028년 공휴일 기준으로 계산해요", "없으면 그냥 넘어가도 돼요", "하나만 골라 주세요", "없으면 그냥 넘어가도 돼요"];
+  const subs = ["2027~2028년 공휴일 기준으로 계산해요", "하나만 골라 주세요", "없으면 그냥 넘어가도 돼요"];
 
   return (
     <div className={SCREEN}>
@@ -157,6 +183,7 @@ export default function TossFlow() {
           // 결과를 바꿔 보여 줄 때마다 카드 위치를 1번으로 되돌린다
           key={showPrev ? "prev" : `new-${result.plans.map((p) => p.id).join()}`}
           plans={result.plans}
+          note={shown?.leaveUnknown ? `연차 ${UNKNOWN_LEAVE}개 기준이에요. 조건 바꾸기에서 고칠 수 있어요` : undefined}
           onCardViewed={(index) => {
             lastCard.current = index + 1;
             track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips: resultChips });
@@ -209,29 +236,40 @@ export default function TossFlow() {
             </p>
             <div className="mt-8">
               {step === 0 && (
-                <div className="space-y-8">
-                  <TossStepper boxed value={leave} onChange={setLeave} max={MAX_LEAVE} />
-                  <div className="space-y-2">
-                    <p className="pl-1.5 text-sm text-[#8B95A1]">빠르게 고르기</p>
-                    <div className="grid grid-cols-4 gap-2">
-                      {[5, 10, 15, 20].map((n) => (
-                        <button key={n} type="button" onClick={() => setLeave(n)} className={`h-12 rounded-xl text-[15px] font-bold ${leave === n ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
-                          {n}개
-                        </button>
-                      ))}
+                <div className="space-y-2">
+                  <div role="group" aria-label="남은 연차" className="space-y-3">
+                    <TossStepper boxed value={leave} onChange={changeLeave} max={MAX_LEAVE} />
+                    <div className="space-y-2">
+                      <p className="pl-1.5 text-sm text-[#8B95A1]">빠르게 고르기</p>
+                      <div className="grid grid-cols-4 gap-2">
+                        {[5, 10, 15, 20].map((n) => (
+                          <button key={n} type="button" onClick={() => changeLeave(n)} className={`h-12 rounded-xl text-[15px] font-bold ${leave === n ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
+                            {n}개
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
+                  <button type="button" role="switch" aria-checked={halfOn} onClick={toggleHalf} className="flex h-12 w-full items-center justify-between px-1.5 text-[16px] font-bold">
+                    반차도 있어요
+                    <span aria-hidden className={`flex h-7 w-12 rounded-full p-0.5 transition-colors ${halfOn ? "justify-end bg-[#3B6CF6]" : "bg-[#D1D6DB]"}`}>
+                      <span className="size-6 rounded-full bg-white" />
+                    </span>
+                  </button>
+                  {halfOn && (
+                    <div role="group" aria-label="반차 개수" className="space-y-2">
+                      <TossStepper boxed value={half} onChange={setHalf} max={MAX_HALF} />
+                      <p className="text-center text-[13px] text-[#6B7684]">
+                        반차는 연휴 앞뒤에 붙여서 0.5일씩 더 쉬어요.
+                      </p>
+                    </div>
+                  )}
+                  <button type="button" onClick={skipLeave} className="h-11 w-full text-[14px] text-[#6B7684] underline underline-offset-4">
+                    잘 모르겠어요
+                  </button>
                 </div>
               )}
               {step === 1 && (
-                <div className="space-y-6">
-                  <TossStepper boxed value={half} onChange={setHalf} max={MAX_HALF} />
-                  <p className="rounded-2xl bg-[#F9FAFB] p-4 text-sm leading-relaxed text-[#4E5968]">
-                    반차는 연휴 앞뒤에 붙여서 0.5일씩 더 쉬어요.
-                  </p>
-                </div>
-              )}
-              {step === 2 && (
                 <div
                   key={shake}
                   style={shake > 0 && needChip ? { animation: "toss-shake 400ms ease-in-out" } : undefined}
@@ -262,7 +300,7 @@ export default function TossFlow() {
                   </div>
                 </div>
               )}
-              {step === 3 && <TossAvoid months={excludeMonths} ranges={avoidRanges} onMonthsChange={setExcludeMonths} onRangesChange={setAvoidRanges} source="onboarding" />}
+              {step === 2 && <TossAvoid months={excludeMonths} ranges={avoidRanges} onMonthsChange={setExcludeMonths} onRangesChange={setAvoidRanges} source="onboarding" />}
             </div>
           </div>
           <div className="grid grid-cols-[1fr_2fr] gap-2 pt-3">
@@ -270,7 +308,7 @@ export default function TossFlow() {
               이전
             </button>
             {step < STEPS - 1 ? (
-              // 3단계는 쉬는 방식을 하나는 골라야 넘어간다. 안 고르면 선택지가 흔들린다
+              // 2단계는 쉬는 방식을 하나는 골라야 넘어간다. 안 고르면 선택지가 흔들린다
               <button type="button" className={`${PRIMARY} ${needChip ? "opacity-50" : ""}`} onClick={next}>
                 다음
               </button>

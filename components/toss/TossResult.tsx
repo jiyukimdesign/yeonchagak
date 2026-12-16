@@ -26,6 +26,8 @@ interface Props {
   onEdit: () => void;
   /** 조건을 바꿔 다시 잰 결과일 때 맨 위에 보이는 배너 */
   banner?: { detail: string; showingPrev: boolean; onToggle: () => void };
+  /** 결과 위 안내 한 줄 */
+  note?: string;
 }
 
 function Card({ plan, play, index, total, label }: { plan: Plan; play: boolean; index: number; total: number; label: string }) {
@@ -71,7 +73,7 @@ function Card({ plan, play, index, total, label }: { plan: Plan; play: boolean; 
 }
 
 /** 결과: 조합 카드를 좌우로 넘긴다 */
-export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearSummary = false, leaveTotal, onAddAll, onAddCalendar, onInvite, onEdit, banner }: Props) {
+export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearSummary = false, leaveTotal, onAddAll, onAddCalendar, onInvite, onEdit, banner, note }: Props) {
   const [index, setIndex] = useState(0);
   const offset = yearSummary ? 1 : 0;
   const onSummary = yearSummary && index === 0;
@@ -89,6 +91,7 @@ export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearS
           </button>
         </div>
       )}
+      {note && <p className="-mb-3 text-[13px] text-[#6B7684]">{note}</p>}
       {plans.length === 0 ? (
         <div className="flex flex-1 flex-col justify-center gap-4 text-center">
           <p className="text-lg font-bold">조건에 맞는 연휴를 못 찾았어요</p>

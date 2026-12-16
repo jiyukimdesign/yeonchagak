@@ -17,7 +17,7 @@ interface Props {
   monthCols?: 4 | 6;
 }
 
-/** 피하고 싶은 때: 달 통째로 + 날짜로 정하기. 온보딩 4단계와 조건 바꾸기 시트가 함께 쓴다 */
+/** 피하고 싶은 때: 달 통째로 + 날짜로 정하기. 온보딩 3단계와 조건 바꾸기 시트가 함께 쓴다 */
 export default function TossAvoid({ months, ranges, onMonthsChange, onRangesChange, source, monthCols = 4 }: Props) {
   const [picking, setPicking] = useState(false);
   const full = ranges.length >= MAX_AVOID_RANGES;
