@@ -143,7 +143,7 @@ export default function TossEdit({ applied, loading, onClose, onSubmit, onRestar
         <button type="button" aria-label="결과로 돌아가기" onClick={onClose} className="flex size-10 items-center justify-center rounded-full">
           <X aria-hidden className="size-6" />
         </button>
-        <p className="absolute inset-x-0 text-center text-[17px] font-bold" aria-hidden>
+        <p className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-bold" aria-hidden>
           조건 바꾸기
         </p>
       </div>
