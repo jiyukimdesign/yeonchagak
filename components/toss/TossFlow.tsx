@@ -9,7 +9,7 @@ import { type PlanResult, usePlanner } from "@/components/usePlanner";
 import { CHIP_OPTIONS, MAX_HALF } from "@/lib/api";
 import type { AvoidRange } from "@/lib/avoid";
 import { CONDITION_LABELS } from "@/lib/conditions";
-import { DEFAULT_LEAVE, MAX_LEAVE } from "@/lib/invite";
+import { MAX_LEAVE } from "@/lib/invite";
 import { type PlanConditions, changeSummary, changedFields, prevSummary, toRequest } from "@/lib/planConditions";
 import { feedbackDone } from "@/lib/feedback";
 import { track } from "@/lib/track";
@@ -22,7 +22,7 @@ import TossResult from "./TossResult";
 import { hasYearSummary } from "@/lib/yearSummary";
 import TossSheet from "./TossSheet";
 import TossStepper from "./TossStepper";
-import { PRIMARY, SCREEN, SECONDARY, SUB, TITLE } from "./theme";
+import { HINT, PRIMARY, SCREEN, SECONDARY, SUB, TITLE } from "./theme";
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
 
@@ -30,8 +30,8 @@ const SHAKE_KEYFRAMES = "@keyframes toss-shake{0%,100%{transform:none}20%,60%{tr
 
 const STEPS = 3;
 const STEP_NAMES = ["leave", "style", "avoid"] as const;
-/** "잘 모르겠어요"를 누르면 채우는 연차 수 */
-const UNKNOWN_LEAVE = 8;
+/** 1단계의 시작값이자 "몰라요" 칩을 고르면 채우는 연차 수(1년 이상 일하면 받는 기본 연차) */
+const DEFAULT_LEAVE = 15;
 
 type Shown = { result: PlanResult; conditions: PlanConditions; leaveUnknown: boolean };
 
@@ -43,7 +43,7 @@ export default function TossFlow() {
   const [half, setHalf] = useState(0);
   // 반차 스위치. 꺼져 있으면 개수와 상관없이 0개로 계산한다
   const [halfOn, setHalfOn] = useState(false);
-  // "잘 모르겠어요"로 채운 연차를 아직 안 고쳤는지. plan_generated의 leave_source와 결과 안내에 쓴다
+  // "몰라요"로 채운 연차를 아직 안 고쳤는지. plan_generated의 leave_source와 결과 안내에 쓴다
   const [leaveUnknown, setLeaveUnknown] = useState(false);
   const [chips, setChips] = useState<string[]>([]);
   const [excludeMonths, setExcludeMonths] = useState<number[]>([]);
@@ -79,14 +79,15 @@ export default function TossFlow() {
     setLeave(n);
     setLeaveUnknown(false);
   };
-  const skipLeave = () => {
+  const chooseUnknown = () => {
     track("leave_unknown_clicked");
-    setLeave(UNKNOWN_LEAVE);
+    setLeave(DEFAULT_LEAVE);
     setLeaveUnknown(true);
-    setStep(1);
   };
   const toggleHalf = () => {
     track("half_toggle", { state: halfOn ? "off" : "on" });
+    // 반차는 최소 1개라, 켤 때마다 1에서 시작한다
+    if (!halfOn) setHalf(1);
     setHalfOn(!halfOn);
   };
   const next = () => {
@@ -183,7 +184,7 @@ export default function TossFlow() {
           // 결과를 바꿔 보여 줄 때마다 카드 위치를 1번으로 되돌린다
           key={showPrev ? "prev" : `new-${result.plans.map((p) => p.id).join()}`}
           plans={result.plans}
-          note={shown?.leaveUnknown ? `연차 ${UNKNOWN_LEAVE}개 기준이에요. 조건 바꾸기에서 고칠 수 있어요` : undefined}
+          basicLeave={shown?.leaveUnknown}
           onCardViewed={(index) => {
             lastCard.current = index + 1;
             track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips: resultChips });
@@ -236,37 +237,42 @@ export default function TossFlow() {
             </p>
             <div className="mt-8">
               {step === 0 && (
-                <div className="space-y-2">
+                <div>
                   <div role="group" aria-label="남은 연차" className="space-y-3">
                     <TossStepper boxed value={leave} onChange={changeLeave} max={MAX_LEAVE} />
                     <div className="space-y-2">
-                      <p className="pl-1.5 text-sm text-[#8B95A1]">빠르게 고르기</p>
+                      <p className={`${HINT} pl-1.5`}>빠르게 고르기</p>
                       <div className="grid grid-cols-4 gap-2">
-                        {[5, 10, 15, 20].map((n) => (
-                          <button key={n} type="button" onClick={() => changeLeave(n)} className={`h-12 rounded-xl text-[15px] font-bold ${leave === n ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
+                        {[5, 10, 20].map((n) => (
+                          <button key={n} type="button" aria-pressed={!leaveUnknown && leave === n} onClick={() => changeLeave(n)} className={`h-12 rounded-xl text-[15px] font-bold ${!leaveUnknown && leave === n ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
                             {n}개
                           </button>
                         ))}
+                        <button type="button" aria-pressed={leaveUnknown} onClick={chooseUnknown} className={`h-12 rounded-xl text-[15px] font-bold ${leaveUnknown ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
+                          몰라요
+                        </button>
                       </div>
+                      {leaveUnknown && (
+                        <p role="status" className={`${HINT} pl-1.5`}>
+                          1년 이상 일했다면 기본 연차는 {DEFAULT_LEAVE}개예요. 결과를 보고 언제든 고칠 수 있어요
+                        </p>
+                      )}
                     </div>
                   </div>
-                  <button type="button" role="switch" aria-checked={halfOn} onClick={toggleHalf} className="flex h-12 w-full items-center justify-between px-1.5 text-[16px] font-bold">
-                    반차도 있어요
-                    <span aria-hidden className={`flex h-7 w-12 rounded-full p-0.5 transition-colors ${halfOn ? "justify-end bg-[#3B6CF6]" : "bg-[#D1D6DB]"}`}>
-                      <span className="size-6 rounded-full bg-white" />
-                    </span>
-                  </button>
-                  {halfOn && (
-                    <div role="group" aria-label="반차 개수" className="space-y-2">
-                      <TossStepper boxed value={half} onChange={setHalf} max={MAX_HALF} />
-                      <p className="text-center text-[13px] text-[#6B7684]">
-                        반차는 연휴 앞뒤에 붙여서 0.5일씩 더 쉬어요.
-                      </p>
-                    </div>
-                  )}
-                  <button type="button" onClick={skipLeave} className="h-11 w-full text-[14px] text-[#6B7684] underline underline-offset-4">
-                    잘 모르겠어요
-                  </button>
+                  <div className="mt-8">
+                    <button type="button" role="switch" aria-checked={halfOn} onClick={toggleHalf} className="flex h-10 w-full items-center justify-between text-left">
+                      <span className="pl-1.5 text-[15px] font-semibold text-[#4E5968]">반차도 있어요</span>
+                      <span aria-hidden className={`flex h-7 w-12 shrink-0 rounded-full p-0.5 transition-colors ${halfOn ? "justify-end bg-[#3B6CF6]" : "bg-[#D1D6DB]"}`}>
+                        <span className="size-6 rounded-full bg-white" />
+                      </span>
+                    </button>
+                    {halfOn && (
+                      <div role="group" aria-label="반차 개수" className="mt-3">
+                        <TossStepper boxed value={half} onChange={setHalf} min={1} max={MAX_HALF} />
+                        <p className={`${HINT} mt-2 pl-1.5`}>반차는 연휴 앞뒤에 붙여서 0.5일씩 더 쉬어요</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
               {step === 1 && (

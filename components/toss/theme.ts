@@ -6,3 +6,5 @@ export const SCREEN =
   "fixed inset-0 z-10 mx-auto flex w-full max-w-[480px] flex-col overflow-hidden bg-white px-6 pb-5 pt-4 text-[#191F28]";
 export const TITLE = "whitespace-pre-line text-[26px] font-bold leading-[1.35] tracking-tight";
 export const SUB = "text-[15px] text-[#6B7684]";
+/** 회색 보조 글씨(안내·설명·라벨). 이 화면에 보조 글씨를 더하면 이 스타일을 쓴다. 정렬은 쓰는 곳에서 정한다 */
+export const HINT = "text-[13px] font-normal leading-[1.5] text-[#8B95A1]";

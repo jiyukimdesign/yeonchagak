@@ -26,11 +26,11 @@ interface Props {
   onEdit: () => void;
   /** 조건을 바꿔 다시 잰 결과일 때 맨 위에 보이는 배너 */
   banner?: { detail: string; showingPrev: boolean; onToggle: () => void };
-  /** 결과 위 안내 한 줄 */
-  note?: string;
+  /** 연차를 "몰라요"로 채운 결과면 헤드라인을 "기본 연차 N개로"로 쓴다 */
+  basicLeave?: boolean;
 }
 
-function Card({ plan, play, index, total, label }: { plan: Plan; play: boolean; index: number; total: number; label: string }) {
+function Card({ plan, play, index, total, label, basicLeave }: { plan: Plan; play: boolean; index: number; total: number; label: string; basicLeave: boolean }) {
   const { totalDays, leaveCount } = planStats(plan);
   const b = planBreakdown(plan);
   const leaveRows = b.leaveByYear.length > 0 ? b.leaveByYear.map((r) => ({ label: `${r.year}년 연차`, n: r.n, blue: true })) : [{ label: "연차", n: b.leave, blue: true }];
@@ -46,7 +46,7 @@ function Card({ plan, play, index, total, label }: { plan: Plan; play: boolean; 
         {label} · {index + 1}/{total}
       </p>
       <h1 className={TITLE}>
-        연차 {fmt(leaveCount)}개로{"\n"}
+        {basicLeave && "기본 "}연차 {fmt(leaveCount)}개로{"\n"}
         <span className="text-[#3B6CF6]">{fmt(totalDays)}일</span> 쭉 쉴 수 있어요
       </h1>
       <p className={`${SUB} mt-2`}>
@@ -73,7 +73,7 @@ function Card({ plan, play, index, total, label }: { plan: Plan; play: boolean; 
 }
 
 /** 결과: 조합 카드를 좌우로 넘긴다 */
-export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearSummary = false, leaveTotal, onAddAll, onAddCalendar, onInvite, onEdit, banner, note }: Props) {
+export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearSummary = false, leaveTotal, onAddAll, onAddCalendar, onInvite, onEdit, banner, basicLeave = false }: Props) {
   const [index, setIndex] = useState(0);
   const offset = yearSummary ? 1 : 0;
   const onSummary = yearSummary && index === 0;
@@ -91,7 +91,6 @@ export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearS
           </button>
         </div>
       )}
-      {note && <p className="-mb-3 text-[13px] text-[#6B7684]">{note}</p>}
       {plans.length === 0 ? (
         <div className="flex flex-1 flex-col justify-center gap-4 text-center">
           <p className="text-lg font-bold">조건에 맞는 연휴를 못 찾았어요</p>
@@ -103,7 +102,7 @@ export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearS
         <>
           <TossSwipe
             plans={plans}
-            renderCard={(plan, play, i) => <Card plan={plan} play={play} index={i} total={plans.length} label={yearSummary ? "1년 계획" : "추천순"} />}
+            renderCard={(plan, play, i) => <Card plan={plan} play={play} index={i} total={plans.length} label={yearSummary ? "1년 계획" : "추천순"} basicLeave={basicLeave} />}
             summary={yearSummary ? (go) => <YearSummary summary={summarizeYear(plans, leaveTotal)} theme="toss" onSelect={(i) => go(i + 1)} /> : undefined}
             // Amplitude: 카드가 바뀔 때마다(처음 보이는 카드 포함) 보낸다
             onIndexChange={(i) => {

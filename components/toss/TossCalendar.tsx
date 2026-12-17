@@ -1,4 +1,4 @@
-import { WEEKDAYS, addDays, classifyDay, monthsBetween, weekday } from "@/lib/calendar";
+import { WEEKDAYS, addDays, classifyDay, holidayName, monthsBetween, weekday } from "@/lib/calendar";
 import type { Plan } from "@/lib/types";
 
 // 연차 동그라미가 먼저 뿅뿅 나오고, 이어서 연파랑 띠가 첫날부터 끝날까지 채워진다
@@ -50,7 +50,8 @@ export default function TossCalendar({ plan, play = true, withFriend = false }: 
           const col = weekday(date);
           const band = inBand(date);
           const day = classifyDay(date, leave, date >= plan.start && date <= plan.end, halfSet);
-          const weekend = col === 0 || col === 6;
+          // 주말과 법정·대체 공휴일은 같은 빨강. 연휴 밖 날짜도 공휴일이면 빨강(흐리게)이다
+          const red = col === 0 || col === 6 || holidayName(date) !== undefined;
           const dayNum = Number(date.slice(8));
           const numText = dayNum === 1 && date !== plan.start ? `${Number(date.slice(5, 7))}/1` : dayNum;
           const numClass =
@@ -59,13 +60,13 @@ export default function TossCalendar({ plan, play = true, withFriend = false }: 
               : day.kind === "half"
                 ? // 연휴 앞 반차는 오후라 오른쪽, 뒤 반차는 오전이라 왼쪽이 진하다
                   `${date < plan.start ? "bg-[linear-gradient(90deg,#BFD2FC_50%,#3B6CF6_50%)]" : "bg-[linear-gradient(90deg,#3B6CF6_50%,#BFD2FC_50%)]"} font-bold text-white`
-                : weekend
+                : red
                   ? band ? "text-[#F04452]" : "text-[#F04452]/40"
                   : band ? "text-[#6B7684]" : "text-[#C4C9D0]";
           const label =
             day.kind === "leave" ? "연차" : day.kind === "half" ? "반차" : day.kind === "holiday" ? day.name : day.kind === "weekend" ? "주말" : "";
           const labelClass =
-            day.kind === "leave" || day.kind === "half" ? "font-bold text-[#3B6CF6]" : day.kind === "weekend" ? "text-[#F04452]" : "text-[#6B7684]";
+            day.kind === "leave" || day.kind === "half" ? "font-bold text-[#3B6CF6]" : day.kind === "weekend" || day.kind === "holiday" ? "text-[#F04452]" : "text-[#6B7684]";
           return (
             <span key={date} className="min-w-0">
               <span className="relative flex h-9 items-center justify-center">
