@@ -34,11 +34,13 @@ function Card({ plan, play, index, total, label, basicLeave }: { plan: Plan; pla
   const { totalDays, leaveCount } = planStats(plan);
   const b = planBreakdown(plan);
   const leaveRows = b.leaveByYear.length > 0 ? b.leaveByYear.map((r) => ({ label: `${r.year}년 연차`, n: r.n, blue: true })) : [{ label: "연차", n: b.leave, blue: true }];
-  const rows: { label: string; n: number; blue?: boolean }[] = [
-    ...leaveRows,
-    { label: "반차", n: b.half, blue: true },
-    { label: "공휴일", n: b.holiday },
-    { label: "주말", n: b.weekend },
+  // 반차는 환산값이 아니라 "몇 번(며칠)"로 쓴다. 반차 하나가 0.5일이다
+  const halfCount = plan.halfDates?.length ?? 0;
+  const rows: { text: string; n: number; blue?: boolean }[] = [
+    ...leaveRows.map((r) => ({ text: `${r.label} ${fmt(r.n)}`, n: r.n, blue: r.blue })),
+    { text: `반차 ${halfCount}번(${fmt(b.half)}일)`, n: b.half, blue: true },
+    { text: `공휴일 ${fmt(b.holiday)}`, n: b.holiday },
+    { text: `주말 ${fmt(b.weekend)}`, n: b.weekend },
   ].filter((r) => r.n > 0);
   return (
     <>
@@ -59,11 +61,9 @@ function Card({ plan, play, index, total, label, basicLeave }: { plan: Plan; pla
       <div className="-mx-6 my-4 h-3 bg-[#F2F4F6]" />
       <p className="num text-[15px] font-bold leading-relaxed">
         {rows.map((r, i) => (
-          <span key={r.label}>
+          <span key={r.text}>
             {i > 0 && " + "}
-            <span className={r.blue ? "text-[#3B6CF6]" : ""}>
-              {r.label} {fmt(r.n)}
-            </span>
+            <span className={r.blue ? "text-[#3B6CF6]" : ""}>{r.text}</span>
           </span>
         ))}
         {" = "}총 {fmt(b.total)}일
