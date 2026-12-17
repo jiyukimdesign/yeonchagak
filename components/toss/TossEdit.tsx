@@ -133,7 +133,7 @@ export default function TossEdit({ applied, loading, onClose, onSubmit, onRestar
   const rows: { field: ConditionField; value: string; sub?: string }[] = [
     { field: "leave", value: `${draft.leave}개` },
     { field: "half", value: draft.half === 0 ? "없음" : `${draft.half}개` },
-    { field: "style", value: draft.style[0] ?? "고르지 않음", sub: draft.extras.length > 0 ? draft.extras.join(" · ") : undefined },
+    { field: "style", value: draft.style[0] ?? "고르지 않음", sub: draft.extras.length > 0 ? draft.extras.join(", ") : undefined },
     { field: "avoid", value: avoidSummary(draft) },
   ];
 

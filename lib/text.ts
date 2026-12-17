@@ -52,7 +52,7 @@ export function describeConditions(c: {
   keepLeave: number;
   preferMonths: readonly number[];
 }): string {
-  const months = (list: readonly number[]) => `${list.join("·")}월`;
+  const months = (list: readonly number[]) => `${list.join(", ")}월`;
   const parts: string[] = [];
   if (c.excludeMonths.length > 0) parts.push(`${months(c.excludeMonths)} 빼고`);
   if (c.keepLeave > 0) parts.push(`${c.keepLeave}개 남겨서`);
@@ -63,7 +63,7 @@ export function describeConditions(c: {
 /**
  * 결과 카드의 추천 이유. AI가 쓴 이유가 있으면 그대로 쓰고,
  * 기본 문구("연차 N개로 M일 쉬어요")뿐이면 코드가 연휴 내용으로 만든다.
- * 예) "추석 연휴에 연차 2개를 붙였어요 · 1개당 4.5일"
+ * 예) "추석 연휴에 연차 2개를 붙였어요. 1개당 4.5일이에요"
  */
 export function planReason(plan: Range & { why: string }): string {
   if (plan.why && plan.why !== defaultWhy(plan)) return plan.why;
@@ -71,16 +71,16 @@ export function planReason(plan: Range & { why: string }): string {
   const title = planTitle(plan);
   if (leaveCount === 0) return `연차 없이 쉬는 ${title}예요`;
   const perLeave = Math.round((totalDays / leaveCount) * 10) / 10;
-  return `${title}에 연차 ${fmt(leaveCount)}개를 붙였어요 · 1개당 ${perLeave}일`;
+  return `${title}에 연차 ${fmt(leaveCount)}개를 붙였어요. 1개당 ${perLeave}일이에요`;
 }
 
 /** 화면에 줄여 쓰는 공휴일 이름의 원래 이름 */
 const FULL_HOLIDAY_NAME: Record<string, string> = { 부처님: "부처님오신날" };
 
-/** 카드 부제: "노동절 · 어린이날 · 부처님오신날 연휴". 공휴일이 없으면 "주말 연휴" */
-export function holidayLine(plan: Pick<Plan, "start" | "end">): string {
+/** 카드 부제: "노동절 · 어린이날 · 부처님오신날 연휴". 공휴일이 없으면 "주말 연휴". 토스 화면은 sep에 ", "를 넘긴다 */
+export function holidayLine(plan: Pick<Plan, "start" | "end">, sep = " · "): string {
   const names = holidayNames(plan).map((n) => FULL_HOLIDAY_NAME[n] ?? n);
-  return `${names.length > 0 ? names.join(" · ") : "주말"} 연휴`;
+  return `${names.length > 0 ? names.join(sep) : "주말"} 연휴`;
 }
 
 /** 효율을 소수점 대신 문장으로: "연차 1개당 평균 2일 넘게 쉬어요". 평균 2일 이상일 때만 쓴다. 연차가 1개면 평균이 아니라 "연차 1개로 N일" */

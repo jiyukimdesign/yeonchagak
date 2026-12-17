@@ -2,14 +2,18 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { type AvoidRange, AVOID_MAX, AVOID_MIN, rangeDays, rangeLabel } from "@/lib/avoid";
-import { WEEKDAYS, addDays, holidayName, longDate, monthCells, weekday } from "@/lib/calendar";
-import { PRIMARY } from "./theme";
+import { useToast } from "@/components/Toast";
+import { type AvoidRange, AVOID_MAX, AVOID_MIN, rangeDays, rangeSummary } from "@/lib/avoid";
+import { WEEKDAYS, addDays, holidayName, monthCells, weekday } from "@/lib/calendar";
+import { HINT, PRIMARY } from "./theme";
 
 const DARK = "#333D4B";
 const BAND = "#E5E8EB";
 const RED = "#F04452";
-/** 날짜 칸 높이: 숫자 36px + 간격 4px + 이름 14px */
+const INK = "#4E5968";
+/** 달력에 쓰는 짧은 이름. 계산·데이터(`holidays.json`)의 이름은 그대로 둔다 */
+const SHORT_NAME: Record<string, string> = { "국회의원 선거일": "선거일" };
+/** 결과 캘린더(TossCalendar)와 같은 칸: 띠 36px + 간격 4px + 이름 14px */
 const CELL_H = "block h-[54px]";
 
 interface Props {
@@ -30,6 +34,7 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
   const [view, setView] = useState(ym(last ? last.start : AVOID_MIN));
   const [start, setStart] = useState<string | null>(null);
   const [end, setEnd] = useState<string | null>(null);
+  const { toast, show } = useToast(2000, true);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -57,11 +62,7 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
   };
 
   const range = start && end ? { start, end } : null;
-  const summary = range
-    ? `${rangeLabel(range)} · ${rangeDays(range)}일`
-    : start
-      ? `${longDate(start)}부터 · 끝나는 날을 눌러 주세요`
-      : "시작하는 날을 눌러 주세요";
+  const viewBlocked = avoidMonths.includes(view.month);
 
   return (
     <div className="fixed inset-0 z-[60]">
@@ -81,9 +82,8 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
             <ChevronRight aria-hidden className="size-6" />
           </button>
         </div>
-
         {/* 결과 카드의 달력과 같은 모양: 주 단위 띠, 동그란 날짜, 아래 작은 이름 */}
-        <div className="mt-3 grid grid-cols-7 gap-y-3 text-center">
+        <div className="mt-3 grid grid-cols-7 gap-y-4 text-center">
           {WEEKDAYS.map((w, i) => (
             <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-[#F04452]" : "text-[#8B95A1]"}`}>
               {w}
@@ -91,12 +91,14 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
           ))}
           {monthCells(view.year, view.month).map((date, i) => {
             if (!date) return <span key={`b${i}`} className={CELL_H} />;
-            const blocked = avoidMonths.includes(view.month);
             const isEdge = date === start || date === end;
             const col = weekday(date);
             const name = holidayName(date);
+            // 주말·공휴일·대체공휴일은 모두 빨강
             const red = col === 0 || col === 6 || name !== undefined;
-            const inBand = (d: string) => range !== null && d >= range.start && d <= range.end;
+            // 직접 고른 기간과 달 칩으로 뺀 달은 같은 회색 띠로 그린다. 뺀 달에는 끝점 원이 없어서 구분된다
+            const monthKey = `${view.year}-${String(view.month).padStart(2, "0")}`;
+            const inBand = (d: string) => (range !== null && d >= range.start && d <= range.end) || (viewBlocked && d.startsWith(monthKey));
             const prev = addDays(date, -1);
             const next = addDays(date, 1);
             const band = inBand(date);
@@ -106,12 +108,13 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
               <button
                 key={date}
                 type="button"
-                disabled={blocked}
+                aria-disabled={viewBlocked}
                 aria-pressed={isEdge}
                 aria-label={`${view.month}월 ${Number(date.slice(8))}일${name ? ` ${name}` : ""}`}
-                onClick={() => tap(date)}
-                className={`min-w-0 ${blocked ? "opacity-30" : ""}`}
+                onClick={() => (viewBlocked ? show(`${view.month}월은 이미 뺀 달이에요`) : tap(date))}
+                className="min-w-0"
               >
+                {/* 결과 캘린더와 같은 모양: 36px 띠 위에 40px 원, 아래에 10px 이름 */}
                 <span className="relative flex h-9 items-center justify-center">
                   {band && (
                     <span
@@ -123,12 +126,13 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
                   )}
                   <span
                     className="num relative flex size-10 shrink-0 items-center justify-center rounded-full text-[16px]"
-                    style={isEdge ? { background: DARK, color: "#fff", fontWeight: 700 } : red ? { color: RED } : undefined}
+                    style={isEdge ? { background: DARK, color: "#fff", fontWeight: 700 } : { color: red ? RED : INK }}
                   >
                     {Number(date.slice(8))}
                   </span>
                 </span>
-                <span className="mt-1 block h-3.5 truncate text-[10px] leading-[14px] text-[#6B7684]">{name === "대체" ? "대체" : (name ?? "")}</span>
+                {/* 한 줄 유지. 칸보다 길면 flex 가운데 맞춤이라 양옆으로 고르게 넘친다(옆 칸에 이름이 없는 날이라 안 겹친다) */}
+                <span className="mt-1 flex h-3.5 justify-center whitespace-nowrap text-[10px] leading-[14px] text-[#F04452]">{name ? (SHORT_NAME[name] ?? name) : ""}</span>
               </button>
             );
           })}
@@ -138,24 +142,19 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
           ))}
         </div>
 
-        <div className="mt-3 flex items-center gap-4 text-[12px] text-[#6B7684]">
-          <span className="flex items-center gap-1.5">
-            <span aria-hidden className="h-3 w-5 rounded-full" style={{ background: BAND }} />
-            빼는 날
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span aria-hidden className="size-3 rounded-full bg-[#F2F4F6] ring-1 ring-[#D1D6DB]" />
-            이미 뺀 달
-          </span>
-        </div>
-
-        <p role="status" className="num mt-4 text-center text-[15px] font-bold">
-          {summary}
-        </p>
-        <button type="button" disabled={range === null} onClick={() => range && onConfirm(range)} className={`${PRIMARY} mt-3`}>
+        {start && (
+          <div role="status" className="mt-4">
+            <p className={HINT}>{range ? `${rangeDays(range)}일을 빼요` : "빼는 기간"}</p>
+            <p className={`num text-[16px] font-bold ${range ? "text-[#191F28]" : "text-[#8B95A1]"}`}>
+              {range ? rangeSummary(range) : "끝나는 날을 눌러 주세요"}
+            </p>
+          </div>
+        )}
+        <button type="button" disabled={range === null} onClick={() => range && onConfirm(range)} className={`${PRIMARY} mt-4`}>
           이 기간 빼기
         </button>
       </div>
+      {toast}
     </div>
   );
 }

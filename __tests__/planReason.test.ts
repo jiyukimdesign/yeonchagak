@@ -12,7 +12,7 @@ describe("추천 이유", () => {
   });
 
   it("기본 문구뿐이면 연휴 내용으로 코드가 만든다", () => {
-    expect(planReason({ ...chuseok, why: defaultWhy(chuseok) })).toBe("추석 연휴에 연차 2개를 붙였어요 · 1개당 4.5일");
+    expect(planReason({ ...chuseok, why: defaultWhy(chuseok) })).toBe("추석 연휴에 연차 2개를 붙였어요. 1개당 4.5일이에요");
   });
 
   it("연차가 0개면 연차 없이 쉰다고 쓴다", () => {

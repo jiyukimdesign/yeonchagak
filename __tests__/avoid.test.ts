@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parsePlanRequest } from "../lib/api";
-import { decodeRanges, encodeRanges, isAvoided, normalizeRanges, rangeDays, rangeLabel, rangeYear } from "../lib/avoid";
+import { decodeRanges, encodeRanges, isAvoided, normalizeRanges, rangeDays, rangeLabel, rangeSummary, rangeYear } from "../lib/avoid";
 import { commonPlans } from "../lib/common";
 import { buildInviteUrl, parseInvite } from "../lib/invite";
 import { DEFAULT_CONDITIONS, avoidSummary, changeSummary, changedFields, prevSummary, toRequest } from "../lib/planConditions";
@@ -26,7 +26,7 @@ describe("피할 기간", () => {
 
   it("글자와 날짜 수", () => {
     const a = r("2027-03-22", "2027-04-09");
-    expect(rangeLabel(a)).toBe("3월 22일(월) – 4월 9일(금)");
+    expect(rangeLabel(a)).toBe("3월 22일(월) ~ 4월 9일(금)");
     expect(rangeDays(a)).toBe(19);
     expect(rangeYear(a)).toBe("2027년");
     expect(rangeYear(r("2027-12-20", "2028-01-05"))).toBe("2027~2028년");
@@ -122,16 +122,16 @@ describe("조건 비교", () => {
   });
 
   it("바뀐 점을 한 줄로 쓴다", () => {
-    expect(changeSummary(base, { ...base, avoidRanges: [r("2027-04-26", "2027-05-07")] })).toBe("피할 때 추가 · 4월 26일(월) – 5월 7일(금)");
-    expect(changeSummary(base, { ...base, half: 2, style: ["골고루 쉬기"] })).toBe("반차 · 쉬는 방식 바뀜");
-    expect(changeSummary(base, { ...base, leave: 12 })).toBe("남은 연차 · 10개 → 12개");
+    expect(changeSummary(base, { ...base, avoidRanges: [r("2027-04-26", "2027-05-07")] })).toBe("피할 때 추가 4월 26일(월) ~ 5월 7일(금)");
+    expect(changeSummary(base, { ...base, half: 2, style: ["골고루 쉬기"] })).toBe("반차, 쉬는 방식 바뀜");
+    expect(changeSummary(base, { ...base, leave: 12 })).toBe("남은 연차 10개 → 12개");
   });
 
   it("이전 결과 배너는 이전 조건의 값을 보여 준다", () => {
     const next = { ...base, style: ["연차 아끼기"] };
-    expect(changeSummary(base, next)).toBe("쉬는 방식 · 연차 아끼기");
-    expect(prevSummary(base, next)).toBe("쉬는 방식 · 최대한 길게");
-    expect(prevSummary(base, { ...base, leave: 15 })).toBe("남은 연차 · 10개");
+    expect(changeSummary(base, next)).toBe("쉬는 방식 연차 아끼기");
+    expect(prevSummary(base, next)).toBe("쉬는 방식 최대한 길게");
+    expect(prevSummary(base, { ...base, leave: 15 })).toBe("남은 연차 10개");
   });
 
   it("피할 때 줄의 값", () => {
@@ -151,5 +151,13 @@ describe("피드백", () => {
     const { clampComment, MAX_COMMENT } = await import("../lib/feedback");
     expect(clampComment("  좋아요  ")).toBe("좋아요");
     expect(clampComment("가".repeat(500))).toHaveLength(MAX_COMMENT);
+  });
+
+  it("날짜 시트 요약 줄 날짜", () => {
+    expect(rangeSummary({ start: "2027-05-05", end: "2027-05-12" })).toBe("5월 5일(수) ~ 12일(수)");
+    expect(rangeSummary({ start: "2027-05-28", end: "2027-06-03" })).toBe("5월 28일(금) ~ 6월 3일(목)");
+    expect(rangeSummary({ start: "2027-12-30", end: "2028-01-02" })).toBe("2027년 12월 30일(목) ~ 2028년 1월 2일(일)");
+    expect(rangeSummary({ start: "2027-05-05", end: "2027-05-05" })).toBe("5월 5일(수)");
+    expect(rangeDays({ start: "2027-05-05", end: "2027-05-12" })).toBe(8);
   });
 });

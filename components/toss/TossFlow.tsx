@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CHIP_KEYFRAMES } from "@/components/chipMotion";
 import { useToast } from "@/components/Toast";
 import { usePlanActions } from "@/components/usePlanActions";
@@ -11,6 +11,7 @@ import type { AvoidRange } from "@/lib/avoid";
 import { CONDITION_LABELS } from "@/lib/conditions";
 import { MAX_LEAVE } from "@/lib/invite";
 import { type PlanConditions, changeSummary, changedFields, prevSummary, toRequest } from "@/lib/planConditions";
+import { diagnoseEmpty } from "@/lib/emptyReason";
 import { feedbackDone } from "@/lib/feedback";
 import { track } from "@/lib/track";
 import type { Plan } from "@/lib/types";
@@ -72,6 +73,8 @@ export default function TossFlow() {
   const shown = showPrev && prev ? prev : current;
   const result = shown?.result ?? null;
   const resultChips = shown?.conditions.style ?? chips;
+  // 추천이 0개일 때 원인 한 줄과 "{조건} 빼고 다시 재기"를 만든다
+  const emptyDiagnosis = useMemo(() => (shown && shown.result.plans.length === 0 ? diagnoseEmpty(shown.conditions) : null), [shown]);
   // 2단계에서 아무것도 안 고르고 "다음"을 누른 횟수. 늘 때마다 선택지가 다시 흔들린다
   const [shake, setShake] = useState(0);
   const needChip = step === 1 && chips.length === 0;
@@ -125,6 +128,8 @@ export default function TossFlow() {
       source,
       leave_source: unknown ? "unknown" : "input",
     });
+    // 조건 때문에 추천이 0개면 원인을 함께 보낸다(결과 화면의 안내와 같은 진단)
+    if (next.plans.length === 0) track("plan_empty", { reason: diagnoseEmpty(c).reason });
     return next;
   };
 
@@ -185,6 +190,16 @@ export default function TossFlow() {
           key={showPrev ? "prev" : `new-${result.plans.map((p) => p.id).join()}`}
           plans={result.plans}
           basicLeave={shown?.leaveUnknown}
+          empty={
+            emptyDiagnosis
+              ? {
+                  line: emptyDiagnosis.line,
+                  relaxLabel: emptyDiagnosis.relax?.label,
+                  onRelax: emptyDiagnosis.relax ? () => regenerate(emptyDiagnosis.relax!.conditions) : undefined,
+                  loading: planner.loading,
+                }
+              : undefined
+          }
           onCardViewed={(index) => {
             lastCard.current = index + 1;
             track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips: resultChips });

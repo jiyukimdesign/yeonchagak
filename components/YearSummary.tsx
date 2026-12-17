@@ -44,15 +44,22 @@ export default function YearSummary({ summary, theme, onSelect }: Props) {
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <p className={`text-sm font-bold ${t.label}`}>1년 계획 · 요약</p>
+        <p className={`text-sm font-bold ${t.label}`}>{theme === "toss" ? "1년 계획 요약" : "1년 계획 · 요약"}</p>
         <h1 className={`whitespace-pre-line ${t.headline}`}>
           {line1}
           {"\n"}
           {line2}
         </h1>
-        <p className={t.sub}>
-          총 {fmt(summary.totalDays)}일 쉬어요{summary.unused > 0 && ` · 연차 ${summary.unused}개는 남겨뒀어요`}
-        </p>
+        {theme === "toss" ? (
+          <>
+            <p className={t.sub}>총 {fmt(summary.totalDays)}일 쉬어요</p>
+            {summary.unused > 0 && <p className="text-[13px] leading-[1.5] text-[#8B95A1]">연차 {summary.unused}개는 남겨뒀어요</p>}
+          </>
+        ) : (
+          <p className={t.sub}>
+            총 {fmt(summary.totalDays)}일 쉬어요{summary.unused > 0 && ` · 연차 ${summary.unused}개는 남겨뒀어요`}
+          </p>
+        )}
       </div>
 
       <div className="cursor-default space-y-1" role="img" aria-label="월별 연차 사용량">
@@ -83,7 +90,7 @@ export default function YearSummary({ summary, theme, onSelect }: Props) {
               <span className="min-w-0 flex-1">
                 <span className="font-bold">{trip.title}</span>
                 <span className={`num ${t.dim}`}>
-                  {" · "}
+                  {theme === "toss" ? ", " : " · "}
                   {shortDate(trip.plan.start)}~{shortDate(trip.plan.end)}
                 </span>
               </span>

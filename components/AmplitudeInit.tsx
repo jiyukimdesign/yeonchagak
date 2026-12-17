@@ -27,7 +27,7 @@ export default function AmplitudeInit() {
       type: "enrichment",
       setup: async () => undefined,
       execute: async (event) => {
-        event.event_properties = { ...event.event_properties, app_version: "v3" };
+        event.event_properties = { ...event.event_properties, app_version: "v3.1" };
         return event;
       },
     });

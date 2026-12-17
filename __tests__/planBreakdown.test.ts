@@ -17,6 +17,7 @@ describe("연휴 구성", () => {
   it("날짜 제목과 공휴일 부제를 만든다", () => {
     expect(longDate("2027-04-30")).toBe("4월 30일(금)");
     expect(holidayLine(may)).toBe("노동절 · 어린이날 · 부처님오신날 연휴");
+    expect(holidayLine(may, ", ")).toBe("노동절, 어린이날, 부처님오신날 연휴");
     expect(holidayLine({ start: "2027-04-03", end: "2027-04-04" })).toBe("주말 연휴");
   });
 

@@ -1,4 +1,4 @@
-import { WEEKDAYS, addDays, classifyDay, holidayName, monthsBetween, weekday } from "@/lib/calendar";
+import { WEEKDAYS, addDays, classifyDay, holidayName, monthsBetween, monthsTitle, weekday } from "@/lib/calendar";
 import type { Plan } from "@/lib/types";
 
 // 연차 동그라미가 먼저 뿅뿅 나오고, 이어서 연파랑 띠가 첫날부터 끝날까지 채워진다
@@ -29,8 +29,8 @@ export default function TossCalendar({ plan, play = true, withFriend = false }: 
   const last = addDays(rangeEnd, 6 - weekday(rangeEnd));
   for (let d = addDays(rangeStart, -weekday(rangeStart)); d <= last; d = addDays(d, 1)) dates.push(d);
   const months = monthsBetween(rangeStart, rangeEnd);
-  // 해가 바뀌는 구간이면 바뀐 달에 해를 붙인다: "2027년 12월 · 2028년 1월"
-  const title = months.map((m, i) => (i === 0 || m.year !== months[i - 1].year ? `${m.year}년 ${m.month}월` : `${m.month}월`)).join(" · ");
+  // "2027년 2~3월", 해가 바뀌면 "2027년 12월 ~ 2028년 1월"
+  const title = monthsTitle(months);
   const inBand = (d: string) => d >= rangeStart && d <= rangeEnd;
   const popOrder = dates.filter((d) => halfSet.has(d) || (leave.has(d) && inBand(d)));
   const bandDates = dates.filter(inBand);

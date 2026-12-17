@@ -13,7 +13,7 @@ import TossCalendar from "./TossCalendar";
 import TossMonths from "./TossMonths";
 import TossStepper from "./TossStepper";
 import TossSwipe from "./TossSwipe";
-import { PRIMARY, SCREEN, SECONDARY, SUB, TITLE } from "./theme";
+import { HINT, PRIMARY, SCREEN, SECONDARY, SUB, TITLE } from "./theme";
 
 interface Props {
   hostLeave: number;
@@ -49,9 +49,8 @@ export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid 
           둘 다 연차 {used}개씩 쓰면{"\n"}
           <span className="text-[#3B6CF6]">{planStats(plan).totalDays}일</span> 같이 쉴 수 있어요
         </h2>
-        <p className={`${SUB} mt-2`}>
-          {longRange(plan.start, plan.end)} · {holidayLine(plan)}
-        </p>
+        <p className={`${SUB} mt-2`}>{longRange(plan.start, plan.end, " ~ ")}</p>
+        <p className={HINT}>{holidayLine(plan, ", ")}</p>
         <div className="mt-3">
           <TossCalendar plan={plan} play={play} withFriend />
         </div>
@@ -64,7 +63,7 @@ export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid 
             <span className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${p.color}`}>{p.who}</span>
             <span>
               <span className="block text-[15px] font-bold">
-                연차 {used}개{used > 0 && ` · ${plan.leaveDates.map(shortDate).join(", ")}`}
+                연차 {used}개{used > 0 && ` (${plan.leaveDates.map(shortDate).join(", ")})`}
               </span>
               <span className="block text-[13px] text-[#8B95A1]">쓰고 나면 {p.left}개 남아요</span>
             </span>
@@ -89,7 +88,7 @@ export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid 
               </h1>
               <p className={`${SUB} mt-2`}>
                 2027~2028년에 같이 쉴 날을 찾고 있어요
-                {hostAvoidItems.length > 0 && ` · ${hostAvoidItems.join(", ")}은 피하고 싶대요`}
+                {hostAvoidItems.length > 0 && <span className="block">{hostAvoidItems.join(", ")}은 피하고 싶대요</span>}
               </p>
             </div>
             <div className="space-y-4">

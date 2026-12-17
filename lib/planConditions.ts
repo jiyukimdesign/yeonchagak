@@ -73,20 +73,20 @@ export function avoidSummary(c: Pick<PlanConditions, "avoidMonths" | "avoidRange
 /** 다시 잰 결과 위 배너의 "바뀐 점" 한 줄 */
 export function changeSummary(from: PlanConditions, to: PlanConditions): string {
   const fields = changedFields(from, to);
-  if (fields.length !== 1) return `${fields.map((f) => FIELD_LABEL[f]).join(" · ")} 바뀜`;
+  if (fields.length !== 1) return `${fields.map((f) => FIELD_LABEL[f]).join(", ")} 바뀜`;
   switch (fields[0]) {
     case "leave":
-      return `남은 연차 · ${from.leave}개 → ${to.leave}개`;
+      return `남은 연차 ${from.leave}개 → ${to.leave}개`;
     case "half":
-      return `반차 · ${from.half === 0 ? "없음" : `${from.half}개`} → ${to.half === 0 ? "없음" : `${to.half}개`}`;
+      return `반차 ${from.half === 0 ? "없음" : `${from.half}개`} → ${to.half === 0 ? "없음" : `${to.half}개`}`;
     case "style":
-      return `쉬는 방식 · ${to.style.join(", ") || "바뀜"}`;
+      return `쉬는 방식 ${to.style.join(", ") || "바뀜"}`;
     case "avoid": {
       const before = new Set(avoidItems(from));
       const added = avoidItems(to).filter((i) => !before.has(i));
       const removed = avoidItems(from).filter((i) => !new Set(avoidItems(to)).has(i));
-      if (added.length > 0 && removed.length === 0) return `피할 때 추가 · ${added.join(", ")}`;
-      if (removed.length > 0 && added.length === 0) return `피할 때 뺌 · ${removed.join(", ")}`;
+      if (added.length > 0 && removed.length === 0) return `피할 때 추가 ${added.join(", ")}`;
+      if (removed.length > 0 && added.length === 0) return `피할 때 뺌 ${removed.join(", ")}`;
       return "피할 때 바뀜";
     }
   }
@@ -95,15 +95,15 @@ export function changeSummary(from: PlanConditions, to: PlanConditions): string 
 /** "이전 결과"를 보여 줄 때 배너 한 줄: 새 조건과 다른 항목의 이전 값 */
 export function prevSummary(prev: PlanConditions, current: PlanConditions): string {
   const fields = changedFields(current, prev);
-  if (fields.length !== 1) return `${fields.map((f) => FIELD_LABEL[f]).join(" · ")} 이전 값`;
+  if (fields.length !== 1) return `${fields.map((f) => FIELD_LABEL[f]).join(", ")} 이전 값`;
   switch (fields[0]) {
     case "leave":
-      return `남은 연차 · ${prev.leave}개`;
+      return `남은 연차 ${prev.leave}개`;
     case "half":
-      return `반차 · ${prev.half === 0 ? "없음" : `${prev.half}개`}`;
+      return `반차 ${prev.half === 0 ? "없음" : `${prev.half}개`}`;
     case "style":
-      return `쉬는 방식 · ${prev.style.join(", ") || "고르지 않음"}`;
+      return `쉬는 방식 ${prev.style.join(", ") || "고르지 않음"}`;
     case "avoid":
-      return `피할 때 · ${avoidSummary(prev)}`;
+      return `피할 때 ${avoidSummary(prev)}`;
   }
 }

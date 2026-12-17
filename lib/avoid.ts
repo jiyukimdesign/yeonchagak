@@ -39,9 +39,23 @@ export function rangeDays(r: AvoidRange): number {
   return diffDays(r.start, r.end) + 1;
 }
 
-/** "3월 22일(월) – 4월 9일(금)" */
+/** "3월 22일(월) ~ 4월 9일(금)" */
 export function rangeLabel(r: AvoidRange): string {
-  return `${longDate(r.start)} – ${longDate(r.end)}`;
+  return `${longDate(r.start)} ~ ${longDate(r.end)}`;
+}
+
+/**
+ * 날짜 시트 요약 줄의 날짜: 같은 달 "5월 5일(수) ~ 12일(수)", 다른 달 "5월 28일(금) ~ 6월 3일(목)",
+ * 다른 해 "2027년 12월 30일(목) ~ 2028년 1월 2일(일)", 하루면 "5월 5일(수)"
+ */
+export function rangeSummary(r: AvoidRange): string {
+  if (r.start === r.end) return longDate(r.start);
+  const [y1, m1] = [r.start.slice(0, 4), r.start.slice(5, 7)];
+  const [y2, m2] = [r.end.slice(0, 4), r.end.slice(5, 7)];
+  if (y1 !== y2) return `${y1}년 ${longDate(r.start)} ~ ${y2}년 ${longDate(r.end)}`;
+  // 같은 달이면 끝 날짜에서 "N월 "을 뺀다
+  const end = m1 === m2 ? longDate(r.end).replace(/^\d+월 /, "") : longDate(r.end);
+  return `${longDate(r.start)} ~ ${end}`;
 }
 
 /** "2027년" 또는 두 해에 걸치면 "2027~2028년" */

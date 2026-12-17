@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   description: "남은 연차로 가장 길게 쉬는 2027~2028년 연휴 조합을 짜 드려요",
   // 카카오톡 등에 링크를 보냈을 때 나오는 미리보기 제목·설명. 대표 이미지는 쓰지 않는다
   openGraph: {
-    title: "연차각 · 같이 쉬는 연차, 맞춰봐요",
+    title: "연차각 | 같이 쉬는 연차, 맞춰봐요",
     description: "남은 연차로 가장 길게 쉬는 2027~2028년 연휴 조합을 짜 드려요",
     siteName: "연차각",
     locale: "ko_KR",

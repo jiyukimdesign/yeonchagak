@@ -15,7 +15,7 @@ function vevent(plan: Plan, stamp: string): string[] {
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${compact(plan.start)}`,
     `DTEND;VALUE=DATE:${compact(addDays(plan.end, 1))}`,
-    `SUMMARY:${escapeText(`연차각 · ${fmt(totalDays)}일 연휴`)}`,
+    `SUMMARY:${escapeText(`${fmt(totalDays)}일 연휴 (연차각)`)}`,
     `DESCRIPTION:${description}`,
     "END:VEVENT",
   ];

@@ -57,9 +57,15 @@ describe("공휴일 데이터", () => {
     expect(holidays.filter((h) => h.date.startsWith("2027-"))).toHaveLength(24);
   });
 
-  it("2028년 공휴일은 17일이다 (추석은 개천절과 겹쳐 대체 하루)", () => {
-    expect(holidays.filter((h) => h.date.startsWith("2028-"))).toHaveLength(17);
+  it("2028년 공휴일은 18일이다 (국회의원 선거일 포함, 추석은 개천절과 겹쳐 대체 하루)", () => {
+    expect(holidays.filter((h) => h.date.startsWith("2028-"))).toHaveLength(18);
     expect(holidays.find((h) => h.date === "2028-10-05")?.name).toBe("대체");
+    expect(holidays.find((h) => h.date === "2028-04-12")?.name).toBe("국회의원 선거일");
+  });
+
+  it("2028년 설날 연휴는 1/26~28이다", () => {
+    const seollal = holidays.filter((h) => h.date.startsWith("2028-") && h.name === "설날").map((h) => h.date);
+    expect(seollal).toEqual(["2028-01-26", "2028-01-27", "2028-01-28"]);
   });
 });
 

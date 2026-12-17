@@ -42,10 +42,19 @@ export function longDate(iso: string): string {
   return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${WEEKDAYS[weekday(iso)]})`;
 }
 
-/** "2027년 4월 30일(금) – 5월 16일(일)". 해가 바뀌면 끝 날짜에도 해를 붙인다 */
-export function longRange(start: string, end: string): string {
+/** "2027년 4월 30일(금) – 5월 16일(일)". 해가 바뀌면 끝 날짜에도 해를 붙인다. 토스 화면은 sep에 " ~ "를 넘긴다 */
+export function longRange(start: string, end: string, sep = " – "): string {
   const endYear = end.slice(0, 4) !== start.slice(0, 4) ? `${end.slice(0, 4)}년 ` : "";
-  return `${start.slice(0, 4)}년 ${longDate(start)} – ${endYear}${longDate(end)}`;
+  return `${start.slice(0, 4)}년 ${longDate(start)}${sep}${endYear}${longDate(end)}`;
+}
+
+/** 결과 달력의 월 제목: "2027년 2월", "2027년 2~3월", 해가 바뀌면 "2027년 12월 ~ 2028년 1월" */
+export function monthsTitle(months: readonly { year: number; month: number }[]): string {
+  const first = months[0];
+  const last = months[months.length - 1];
+  if (!first || !last || months.length === 1) return first ? `${first.year}년 ${first.month}월` : "";
+  if (first.year === last.year) return `${first.year}년 ${first.month}~${last.month}월`;
+  return `${first.year}년 ${first.month}월 ~ ${last.year}년 ${last.month}월`;
 }
 
 export function labelDate(iso: string): string {

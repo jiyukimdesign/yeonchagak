@@ -90,7 +90,7 @@ describe("buildPlanResponse", () => {
     });
     const res = await buildPlanResponse(request("6월은 빼줘", [5]), client);
     expect(res.excludeMonths).toEqual([5, 6]);
-    expect(res.note).toBe("5·6월 빼고 짰어요");
+    expect(res.note).toBe("5, 6월 빼고 짰어요");
   });
 
   it("조건 해석이 실패해도 직접 고른 달은 남긴다", async () => {
@@ -102,7 +102,7 @@ describe("buildPlanResponse", () => {
 
   it("칩 조건(남길 연차, 선호 달)은 AI 없이 적용한다", async () => {
     const res = await buildPlanResponse(request("", [], 1, [9, 10, 11]), null);
-    expect(res.note).toBe("1개 남겨서, 9·10·11월 위주로 짰어요");
+    expect(res.note).toBe("1개 남겨서, 9, 10, 11월 위주로 짰어요");
     for (const p of res.plans) expect(p.leaveDates.length).toBeLessThanOrEqual(6);
   });
 

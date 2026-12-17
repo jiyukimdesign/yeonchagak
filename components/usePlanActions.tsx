@@ -80,7 +80,7 @@ export function usePlanActions(
     }
     if (isTouch && typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: "연차각 · 같이 쉬는 날 찾기", text: `${message} ${url}` });
+        await navigator.share({ title: "연차각 | 같이 쉬는 날 찾기", text: `${message} ${url}` });
         count("invite_copy");
         log("invite_funnel", { stage: "shared" });
         return;

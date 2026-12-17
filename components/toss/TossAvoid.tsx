@@ -2,7 +2,8 @@
 
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { type AvoidRange, MAX_AVOID_RANGES, rangeDays, rangeLabel, rangeYear } from "@/lib/avoid";
+import { type AvoidRange, MAX_AVOID_RANGES, rangeDays } from "@/lib/avoid";
+import { longRange } from "@/lib/calendar";
 import { track } from "@/lib/track";
 import TossMonths from "./TossMonths";
 import TossRangeSheet from "./TossRangeSheet";
@@ -17,7 +18,7 @@ interface Props {
   monthCols?: 4 | 6;
 }
 
-/** 피하고 싶은 때: 달 통째로 + 날짜로 정하기. 온보딩 3단계와 조건 바꾸기 시트가 함께 쓴다 */
+/** 피하고 싶은 때: 빼고 싶은 달 + 날짜로 정하기. 온보딩 3단계와 조건 바꾸기 시트가 함께 쓴다 */
 export default function TossAvoid({ months, ranges, onMonthsChange, onRangesChange, source, monthCols = 4 }: Props) {
   const [picking, setPicking] = useState(false);
   const full = ranges.length >= MAX_AVOID_RANGES;
@@ -31,7 +32,7 @@ export default function TossAvoid({ months, ranges, onMonthsChange, onRangesChan
   return (
     <div className="space-y-7">
       <section>
-        <h2 className="mb-3 pl-1.5 text-[15px] font-bold">달 통째로</h2>
+        <h2 className="mb-3 pl-1.5 text-[15px] font-bold">빼고 싶은 달</h2>
         <TossMonths tone="dark" cols={monthCols} selected={months} onToggle={toggleMonth} />
       </section>
 
@@ -41,9 +42,9 @@ export default function TossAvoid({ months, ranges, onMonthsChange, onRangesChan
           {ranges.map((r, i) => (
             <li key={`${r.start}_${r.end}`} className="flex items-center gap-3 rounded-2xl bg-[#F9FAFB] px-4 py-3">
               <span className="min-w-0 flex-1">
-                <span className="num block text-[16px] font-bold">{rangeLabel(r)}</span>
+                <span className="num block text-[16px] font-bold">{longRange(r.start, r.end, " ~ ")}</span>
                 <span className="num block text-[13px] text-[#8B95A1]">
-                  {rangeYear(r)} · {rangeDays(r)}일 빼요
+                  {rangeDays(r)}일 빼요
                 </span>
               </span>
               <button type="button" aria-label="이 기간 지우기" onClick={() => onRangesChange(ranges.filter((_, j) => j !== i))} className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#6B7684] active:bg-[#EBEEF1]">

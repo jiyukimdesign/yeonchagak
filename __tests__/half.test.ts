@@ -54,6 +54,6 @@ describe("반차", () => {
   it("일정 파일 설명에 반차 날짜를 적는다", () => {
     const ics = buildIcs({ ...chuseok, halfDates: ["2027-09-10"] });
     expect(ics).toContain("반차: 9/10(오후)");
-    expect(ics).toContain("연차각 · 9.5일 연휴");
+    expect(ics).toContain("9.5일 연휴 (연차각)");
   });
 });

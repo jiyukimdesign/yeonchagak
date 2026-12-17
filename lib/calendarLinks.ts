@@ -22,7 +22,7 @@ function details(plan: Plan): { title: string; body: string } {
   const { totalDays, leaveCount } = planStats(plan);
   const leaveList = plan.leaveDates.map(shortDate).join(", ");
   return {
-    title: `연차각 · ${fmt(totalDays)}일 연휴`,
+    title: `${fmt(totalDays)}일 연휴 (연차각)`,
     body: `연차 ${fmt(leaveCount)}개 사용 (${leaveList})${halfNote(plan)}\n${plan.why}`,
   };
 }
