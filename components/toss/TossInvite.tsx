@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/Toast";
-import { longRange, planStats, shortDate } from "@/lib/calendar";
+import { longRange, planStats } from "@/lib/calendar";
 import { type AvoidRange, rangeLabel } from "@/lib/avoid";
 import { commonPlans } from "@/lib/common";
 import { DEFAULT_LEAVE, MAX_LEAVE } from "@/lib/invite";
 import { holidayLine } from "@/lib/text";
 import { track } from "@/lib/track";
 import type { Plan } from "@/lib/types";
+import TossAvoid from "./TossAvoid";
 import TossCalendar from "./TossCalendar";
 import TossMonths from "./TossMonths";
 import TossStepper from "./TossStepper";
@@ -26,6 +27,8 @@ interface Props {
 export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid }: Props) {
   const [myLeave, setMyLeave] = useState(DEFAULT_LEAVE);
   const [myExclude, setMyExclude] = useState<number[]>([]);
+  // 내가 피하고 싶은 기간(날짜로 정하기). 초대한 친구의 기간과 합쳐서 계산한다
+  const [myAvoid, setMyAvoid] = useState<AvoidRange[]>([]);
   const [result, setResult] = useState<Plan[] | null>(null);
   const { toast, show } = useToast();
 
@@ -54,21 +57,22 @@ export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid 
         <div className="mt-3">
           <TossCalendar plan={plan} play={play} withFriend />
         </div>
-        <h3 className="mb-3 mt-4 text-[17px] font-bold">각자 이렇게 써요</h3>
-        {[
-          { who: "나", left: myLeave - used, color: "bg-[#3B6CF6]" },
-          { who: "친구", left: hostLeave - used, color: "bg-[#E5589B]" },
-        ].map((p) => (
-          <div key={p.who} className="flex items-center gap-3 py-2">
-            <span className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${p.color}`}>{p.who}</span>
-            <span>
-              <span className="block text-[15px] font-bold">
-                연차 {used}개{used > 0 && ` (${plan.leaveDates.map(shortDate).join(", ")})`}
+        <h3 className="mt-4 text-[15px] font-bold">각자 이렇게 써요</h3>
+        <p className="mt-0.5 text-[12px] text-[#8B95A1]">반반 동그라미 날에 둘 다 연차를 써요</p>
+        <ul className="mt-1 divide-y divide-[#F2F4F6]">
+          {[
+            { who: "나", left: myLeave - used, color: "bg-[#3B6CF6]" },
+            { who: "친구", left: hostLeave - used, color: "bg-[#E5589B]" },
+          ].map((p) => (
+            <li key={p.who} className="flex items-center gap-3 py-3">
+              <span className={`flex size-[34px] shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white ${p.color}`}>{p.who}</span>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#191F28]">연차 {used}개 써요</span>
+              <span className="num shrink-0 text-[13px] text-[#8B95A1]">
+                남는 연차 <b className="font-bold text-[#191F28]">{p.left}개</b>
               </span>
-              <span className="block text-[13px] text-[#8B95A1]">쓰고 나면 {p.left}개 남아요</span>
-            </span>
-          </div>
-        ))}
+            </li>
+          ))}
+        </ul>
       </>
     );
   };
@@ -101,6 +105,7 @@ export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid 
                 <p className={SUB}>없으면 그냥 넘어가도 돼요</p>
               </div>
               <TossMonths selected={myExclude} onToggle={(m) => setMyExclude((p) => (p.includes(m) ? p.filter((x) => x !== m) : [...p, m]))} />
+              <TossAvoid months={myExclude} ranges={myAvoid} onMonthsChange={setMyExclude} onRangesChange={setMyAvoid} source="invite" hideMonths />
             </div>
           </div>
         ) : (
@@ -114,7 +119,7 @@ export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid 
       <div className="pt-3">
         {result === null ? (
           <button type="button" className={PRIMARY} onClick={() => {
-              const plans = commonPlans(hostLeave, hostExclude, myLeave, myExclude, hostAvoid);
+              const plans = commonPlans(hostLeave, hostExclude, myLeave, myExclude, [...hostAvoid, ...myAvoid]);
               setResult(plans);
               // Amplitude: 친구가 같이 쉬는 날을 찾았고, 겹치는 조합이 몇 개 나왔는지
               track("invite_funnel", { stage: "searched", matches: plans.length });

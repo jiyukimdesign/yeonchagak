@@ -14,12 +14,14 @@ interface Props {
   onMonthsChange: (months: number[]) => void;
   onRangesChange: (ranges: AvoidRange[]) => void;
   /** 이벤트에 붙일 출처 */
-  source: "onboarding" | "edit";
+  source: "onboarding" | "edit" | "invite";
   monthCols?: 4 | 6;
+  /** true면 "빼고 싶은 달"은 그리지 않고 날짜로 정하기만 보인다(친구 초대 화면은 달을 따로 그린다) */
+  hideMonths?: boolean;
 }
 
 /** 피하고 싶은 때: 빼고 싶은 달 + 날짜로 정하기. 온보딩 3단계와 조건 바꾸기 시트가 함께 쓴다 */
-export default function TossAvoid({ months, ranges, onMonthsChange, onRangesChange, source, monthCols = 4 }: Props) {
+export default function TossAvoid({ months, ranges, onMonthsChange, onRangesChange, source, monthCols = 4, hideMonths = false }: Props) {
   const [picking, setPicking] = useState(false);
   const full = ranges.length >= MAX_AVOID_RANGES;
 
@@ -31,10 +33,12 @@ export default function TossAvoid({ months, ranges, onMonthsChange, onRangesChan
 
   return (
     <div className="space-y-7">
-      <section>
-        <h2 className="mb-3 pl-1.5 text-[15px] font-bold">빼고 싶은 달</h2>
-        <TossMonths tone="dark" cols={monthCols} selected={months} onToggle={toggleMonth} />
-      </section>
+      {!hideMonths && (
+        <section>
+          <h2 className="mb-3 pl-1.5 text-[15px] font-bold">빼고 싶은 달</h2>
+          <TossMonths tone="dark" cols={monthCols} selected={months} onToggle={toggleMonth} />
+        </section>
+      )}
 
       <section>
         <h2 className="mb-3 pl-1.5 text-[15px] font-bold">날짜로 정하기</h2>
