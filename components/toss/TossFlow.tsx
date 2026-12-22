@@ -432,7 +432,7 @@ export default function TossFlow() {
               </button>
             ) : (
               <button type="button" className={PRIMARY} onClick={find} disabled={planner.loading}>
-                {planner.loading ? "재는 중…" : "연휴각 재기"}
+                {planner.loading ? "재는 중…" : "연차각 재기"}
               </button>
             )}
           </div>
