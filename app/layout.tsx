@@ -3,6 +3,7 @@ import { Jua, Noto_Sans_KR } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import AmplitudeInit from "@/components/AmplitudeInit";
+import TestBadge from "@/components/TestBadge";
 import KakaoInit from "@/components/KakaoInit";
 import { cn } from "@/lib/utils";
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Analytics />
         <AmplitudeInit />
         <KakaoInit />
+        <TestBadge />
       </body>
     </html>
   );

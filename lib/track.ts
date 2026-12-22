@@ -1,4 +1,5 @@
 import * as amplitude from "@amplitude/analytics-browser";
+import { isTestMode } from "./testMode";
 
 /** 페이지를 연 시각. "시작 후 경과 시간"을 재는 기준이다 */
 const startedAt = typeof window === "undefined" ? 0 : Date.now();
@@ -12,7 +13,7 @@ export function secondsSinceStart(): number {
  * 속성에는 숫자와 고정된 선택지 이름만 넣는다. 사용자가 직접 쓴 글은 넣지 않는데, 피드백 시트의 한 줄 의견(300자까지)만 예외다.
  */
 export function track(event: string, properties?: Record<string, string | number | boolean | string[] | number[]>): void {
-  if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY) return;
+  if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY || isTestMode()) return;
   amplitude.track(event, properties);
 }
 
@@ -22,6 +23,6 @@ export function track(event: string, properties?: Record<string, string | number
  * 키가 없거나 전송이 늦어도 maxMs 뒤에는 그냥 진행한다.
  */
 export async function flushTracking(maxMs = 400): Promise<void> {
-  if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY) return;
+  if (typeof window === "undefined" || !process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY || isTestMode()) return;
   await Promise.race([amplitude.flush().promise, new Promise<void>((resolve) => setTimeout(resolve, maxMs))]);
 }

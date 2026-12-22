@@ -13,13 +13,17 @@ import { MAX_LEAVE } from "@/lib/invite";
 import { type PlanConditions, changeSummary, changedFields, prevSummary, toRequest } from "@/lib/planConditions";
 import { diagnoseEmpty } from "@/lib/emptyReason";
 import { feedbackDone } from "@/lib/feedback";
+import { type Variant, getVariant } from "@/lib/ab";
 import { track } from "@/lib/track";
 import type { Plan } from "@/lib/types";
 import { CHIP_DESC, ChipIcon } from "./StyleChips";
 import TossAvoid from "./TossAvoid";
 import TossEdit from "./TossEdit";
+import TossExample from "./TossExample";
 import TossFeedback from "./TossFeedback";
+import TossPlans from "./TossPlans";
 import TossResult from "./TossResult";
+import TossYear from "./TossYear";
 import { hasYearSummary } from "@/lib/yearSummary";
 import TossSheet from "./TossSheet";
 import TossStepper from "./TossStepper";
@@ -37,6 +41,15 @@ const DEFAULT_LEAVE = 15;
 type Shown = { result: PlanResult; conditions: PlanConditions; leaveUnknown: boolean };
 
 export default function TossFlow() {
+  // 실험 그룹. 저장소를 읽어야 해서 마운트 뒤에 정한다(그 전엔 빈 화면, A가 잠깐 비치지 않게)
+  const [variant, setVariant] = useState<Variant | null>(null);
+  // B 그룹의 예시 카드 화면. "내 연차로 재 보기"를 누르면 끝난다
+  const [intro, setIntro] = useState(false);
+  useEffect(() => {
+    const v = getVariant();
+    setVariant(v);
+    setIntro(v === "B");
+  }, []);
   const [view, setView] = useState<"input" | "result" | "edit">("input");
   const [step, setStep] = useState(0);
   const [sheetPlan, setSheetPlan] = useState<Plan | null>(null);
@@ -75,6 +88,11 @@ export default function TossFlow() {
   const resultChips = shown?.conditions.style ?? chips;
   // 추천이 0개일 때 원인 한 줄과 "{조건} 빼고 다시 재기"를 만든다
   const emptyDiagnosis = useMemo(() => (shown && shown.result.plans.length === 0 ? diagnoseEmpty(shown.conditions) : null), [shown]);
+  // 0개 결과는 기존 화면, 골고루 쉬기는 연휴 목록(TossYear), 나머지는 순위 목록(TossPlans)으로 "목록 → 상세"를 보여 준다
+  const yearMode = !!result && hasYearSummary(resultChips, result.plans);
+  const listMode = !!result && result.plans.length > 0 && !yearMode;
+  const conditionLine = `${shown?.leaveUnknown ? "기본 " : ""}연차 ${result?.leave ?? leave}개${shown && shown.conditions.half > 0 ? `, 반차 ${shown.conditions.half}개` : ""}, ${resultChips.join(", ")}`;
+  const sortNote = `${resultChips.includes("연차 아끼기") ? "연차 1개당 많이 쉬는 순이에요" : "길이순이에요"}. 눌러서 달력을 확인해요`;
   // 2단계에서 아무것도 안 고르고 "다음"을 누른 횟수. 늘 때마다 선택지가 다시 흔들린다
   const [shake, setShake] = useState(0);
   const needChip = step === 1 && chips.length === 0;
@@ -104,10 +122,12 @@ export default function TossFlow() {
   // Amplitude: 입력 단계가 열릴 때마다 보낸다. 앞 단계에서 머문 시간으로 이탈 지점을 본다
   const stepOpenedAt = useRef(Date.now());
   useEffect(() => {
+    // 예시 카드가 떠 있는 동안은 1단계를 본 것이 아니다
+    if (variant === null || intro) return;
     const now = Date.now();
     track("step_viewed", { step: step + 1, step_name: STEP_NAMES[step], seconds_on_previous: Math.round((now - stepOpenedAt.current) / 1000) });
     stepOpenedAt.current = now;
-  }, [step]);
+  }, [step, variant, intro]);
 
   /** 같은 조건 값으로 계산하고 Amplitude에 보낸다. 온보딩(find)과 조건 바꾸기(regenerate)가 함께 쓴다 */
   const generate = async (c: PlanConditions, source: "onboarding" | "edit", unknown: boolean) => {
@@ -173,7 +193,14 @@ export default function TossFlow() {
   return (
     <div className={SCREEN}>
       <style>{CHIP_KEYFRAMES + SHAKE_KEYFRAMES}</style>
-      {view === "edit" && current ? (
+      {variant === null ? null : intro ? (
+        <TossExample
+          onStart={() => {
+            stepOpenedAt.current = Date.now();
+            setIntro(false);
+          }}
+        />
+      ) : view === "edit" && current ? (
         <TossEdit
           applied={current.conditions}
           loading={planner.loading}
@@ -182,6 +209,76 @@ export default function TossFlow() {
           onRestart={() => {
             setStep(0);
             setView("input");
+          }}
+        />
+      ) : view === "result" && result && yearMode ? (
+        <TossYear
+          key={showPrev ? "prev" : `new-${result.plans.map((p) => p.id).join()}`}
+          plans={result.plans}
+          leaveTotal={result.leave}
+          conditionLine={conditionLine}
+          basicLeave={!!shown?.leaveUnknown}
+          banner={
+            changeNote && prev
+              ? {
+                  detail: showPrev ? prevSummary(prev.conditions, current?.conditions ?? prev.conditions) : changeNote,
+                  showingPrev: showPrev,
+                  onToggle: () => {
+                    track("prev_result_toggle");
+                    setShowPrev(!showPrev);
+                  },
+                }
+              : undefined
+          }
+          onSummaryViewed={() => {
+            lastCard.current = 0;
+            track("plan_card_viewed", { card_index: 0, is_summary: true, cards_total: result.plans.length, chips: resultChips });
+          }}
+          onCardViewed={(index) => {
+            lastCard.current = index + 1;
+            track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips: resultChips });
+          }}
+          onAddAll={(plans) => {
+            addAllCalendar(plans);
+            // 파일을 받는 동안 잠깐 기다렸다가 띄운다
+            askFeedback(1800);
+          }}
+          onAddCalendar={setSheetPlan}
+          onInvite={() => copyInvite(result.leave, result.excludeMonths, result.avoidRanges)}
+          onEdit={() => {
+            setShowPrev(false);
+            setView("edit");
+          }}
+        />
+      ) : view === "result" && result && listMode ? (
+        <TossPlans
+          // 결과를 바꿔 보여 줄 때마다 목록 첫 화면으로 되돌린다
+          key={showPrev ? "prev" : `new-${result.plans.map((p) => p.id).join()}`}
+          plans={result.plans}
+          conditionLine={conditionLine}
+          sortNote={sortNote}
+          basicLeave={!!shown?.leaveUnknown}
+          banner={
+            changeNote && prev
+              ? {
+                  detail: showPrev ? prevSummary(prev.conditions, current?.conditions ?? prev.conditions) : changeNote,
+                  showingPrev: showPrev,
+                  onToggle: () => {
+                    track("prev_result_toggle");
+                    setShowPrev(!showPrev);
+                  },
+                }
+              : undefined
+          }
+          onCardViewed={(index) => {
+            lastCard.current = index + 1;
+            track("plan_card_viewed", { card_index: index + 1, cards_total: result.plans.length, chips: resultChips });
+          }}
+          onAddCalendar={setSheetPlan}
+          onInvite={() => copyInvite(result.leave, result.excludeMonths, result.avoidRanges)}
+          onEdit={() => {
+            setShowPrev(false);
+            setView("edit");
           }}
         />
       ) : view === "result" && result ? (

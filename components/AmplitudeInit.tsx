@@ -2,6 +2,8 @@
 
 import * as amplitude from "@amplitude/analytics-browser";
 import { useEffect } from "react";
+import { getVariant } from "@/lib/ab";
+import { isTestMode } from "@/lib/testMode";
 
 /**
  * Amplitude 초기화. 브라우저에서만 한 번 실행한다.
@@ -11,7 +13,7 @@ import { useEffect } from "react";
 export default function AmplitudeInit() {
   useEffect(() => {
     const apiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
-    if (!apiKey) return;
+    if (!apiKey || isTestMode()) return; // 테스트 기기는 초기화 자체를 하지 않는다
     amplitude.init(apiKey, {
       autocapture: {
         pageViews: true,
@@ -21,13 +23,16 @@ export default function AmplitudeInit() {
         elementInteractions: true,
       },
     });
+    // 실험 그룹을 사용자 속성으로도 남긴다. 실험 밖(none) 방문이 기존 값을 덮어쓰지 않게 건너뛴다
+    const variant = getVariant();
+    if (variant !== "none") amplitude.identify(new amplitude.Identify().set("ab_variant", variant));
     // 자동 수집을 포함한 모든 이벤트에 앱 버전을 붙인다
     amplitude.add({
       name: "app-version",
       type: "enrichment",
       setup: async () => undefined,
       execute: async (event) => {
-        event.event_properties = { ...event.event_properties, app_version: "v3.1" };
+        event.event_properties = { ...event.event_properties, app_version: "v3.2", ab_variant: getVariant() };
         return event;
       },
     });

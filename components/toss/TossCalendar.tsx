@@ -15,10 +15,14 @@ type Props = {
   play?: boolean;
   /** 초대 화면: 연차 동그라미를 왼쪽 파랑(나) · 오른쪽 주황(친구)으로 반반 나눈다 */
   withFriend?: boolean;
+  /** 작은 달력: 날짜 아래 라벨(연차·주말·공휴일 이름)을 빼고 동그라미와 띠만 보인다. B 첫 화면의 예시 카드용 */
+  mini?: boolean;
+  /** true면 애니메이션 없이 끝난 모습으로 바로 보인다 */
+  still?: boolean;
 };
 
 /** 연휴 구간은 주 단위 연파랑 띠, 연차는 파란 원 */
-export default function TossCalendar({ plan, play = true, withFriend = false }: Props) {
+export default function TossCalendar({ plan, play = true, withFriend = false, mini = false, still = false }: Props) {
   const playState = play ? "running" : "paused";
   const leave = new Set(plan.leaveDates);
   const halfDates = plan.halfDates ?? [];
@@ -39,8 +43,8 @@ export default function TossCalendar({ plan, play = true, withFriend = false }: 
   return (
     <section>
       <style>{KEYFRAMES}</style>
-      <h3 className="py-6 text-center text-sm font-bold text-[#4E5968]">{title}</h3>
-      <div className="grid grid-cols-7 gap-y-4 text-center">
+      <h3 className={`py-6 text-center text-sm font-bold text-[#4E5968]`}>{title}</h3>
+      <div className={`grid grid-cols-7 gap-y-4 text-center`}>
         {WEEKDAYS.map((w, i) => (
           <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-[#F04452]" : "text-[#8B95A1]"}`}>
             {w}
@@ -69,11 +73,11 @@ export default function TossCalendar({ plan, play = true, withFriend = false }: 
             day.kind === "leave" || day.kind === "half" ? "font-bold text-[#3B6CF6]" : day.kind === "weekend" || day.kind === "holiday" ? "text-[#F04452]" : "text-[#6B7684]";
           return (
             <span key={date} className="min-w-0">
-              <span className="relative flex h-9 items-center justify-center">
+              <span className={`relative flex h-9 items-center justify-center`}>
                 {band && (
                   <span
                     aria-hidden
-                    style={{ animation: `toss-band ${BAND_STEP}ms ${bandStart + bandDates.indexOf(date) * BAND_STEP}ms linear both`, animationPlayState: playState }}
+                    style={still ? undefined : { animation: `toss-band ${BAND_STEP}ms ${bandStart + bandDates.indexOf(date) * BAND_STEP}ms linear both`, animationPlayState: playState }}
                     // 칸 사이에 흰 실금이 보이지 않게 오른쪽으로 1px 겹친다
                     className={`absolute inset-y-0 left-0 -right-px origin-left bg-[#E8F0FE] motion-reduce:!animate-none ${
                       col === 0 || !inBand(addDays(date, -1)) ? "rounded-l-full" : ""
@@ -81,13 +85,13 @@ export default function TossCalendar({ plan, play = true, withFriend = false }: 
                   />
                 )}
                 <span
-                  style={popOrder.includes(date) ? { animation: `toss-leave-pop 320ms ${popOrder.indexOf(date) * POP_GAP}ms ease-out both`, animationPlayState: playState } : undefined}
-                  className={`num relative flex size-10 shrink-0 items-center justify-center rounded-full text-[16px] motion-reduce:!animate-none ${numClass}`}
+                  style={!still && popOrder.includes(date) ? { animation: `toss-leave-pop 320ms ${popOrder.indexOf(date) * POP_GAP}ms ease-out both`, animationPlayState: playState } : undefined}
+                  className={`num relative flex size-10 text-[16px] shrink-0 items-center justify-center rounded-full motion-reduce:!animate-none ${numClass}`}
                 >
                   {numText}
                 </span>
               </span>
-              <span className={`mt-1 block h-3.5 truncate text-[10px] leading-[14px] ${labelClass}`}>{label}</span>
+              {!mini && <span className={`mt-1 block h-3.5 truncate text-[10px] leading-[14px] ${labelClass}`}>{label}</span>}
             </span>
           );
         })}

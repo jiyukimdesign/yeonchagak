@@ -349,5 +349,6 @@ export function sortByDate<T extends { start: string; notPreferred?: boolean }>(
  * 어떤 조합을 뽑을지(길이·효율 순)와 반차를 어디에 붙일지는 순위대로 정하고, 마지막에 날짜순으로 늘어놓는다.
  */
 export function recommend(input: RecommendInput): Plan[] {
-  return sortByDate(attachHalves(recommendBase(input), input.half ?? 0, input.conditions.excludeMonths, todayKST(), input.conditions.avoidRanges ?? []));
+  const ranked = attachHalves(recommendBase(input), input.half ?? 0, input.conditions.excludeMonths, todayKST(), input.conditions.avoidRanges ?? []).map((p, i) => ({ ...p, rank: i + 1 }));
+  return sortByDate(ranked);
 }
