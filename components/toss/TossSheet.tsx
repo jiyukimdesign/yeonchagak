@@ -1,17 +1,29 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { CALENDAR_OPTIONS, type CalendarTarget } from "@/lib/calendarLinks";
+import { type CalendarTarget, eventTitle } from "@/lib/calendarLinks";
+import type { Plan } from "@/lib/types";
 import { PRIMARY, SECONDARY } from "./theme";
 
 interface Props {
   open: boolean;
+  /** 담을 연휴. 일정 이름 안내에 쓴다 */
+  plan?: Plan | null;
   onPick: (target: CalendarTarget) => string | void;
   onClose: () => void;
 }
 
+/** 줄 목록. 네이버는 준비 중이라 눌러지지 않는다 */
+const ROWS: { target: CalendarTarget; label: string; hint?: string; disabled?: boolean }[] = [
+  { target: "apple", label: "애플 캘린더" },
+  { target: "google", label: "구글 캘린더" },
+  { target: "outlook", label: "아웃룩 캘린더" },
+  { target: "naver", label: "네이버 캘린더", hint: "준비 중이에요", disabled: true },
+];
+
 /** 캘린더 선택창(토스 스타일) */
-export default function TossSheet({ open, onPick, onClose }: Props) {
+export default function TossSheet({ open, plan, onPick, onClose }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -26,10 +38,18 @@ export default function TossSheet({ open, onPick, onClose }: Props) {
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const pick = (target: CalendarTarget) => {
+    const message = onPick(target);
+    if (message) setNotice(message);
+    else onClose();
+  };
+
   return (
     <div className="fixed inset-0 z-40">
       <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-black/40" />
-      <div role="dialog" aria-modal="true" aria-label="캘린더 선택" className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[480px] rounded-t-3xl bg-white px-6 pb-6 pt-6 text-[#191F28]">
+      <div role="dialog" aria-modal="true" aria-label="캘린더 선택" className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[480px] rounded-t-3xl bg-white px-6 pb-6 pt-3 text-[#191F28]">
+        <div aria-hidden className="mx-auto mb-4 h-1 w-9 rounded-full bg-[#D1D6DB]" />
         {notice ? (
           <div className="space-y-4" role="status">
             <p className="text-lg font-bold">일정 파일을 받았어요</p>
@@ -40,24 +60,30 @@ export default function TossSheet({ open, onPick, onClose }: Props) {
           </div>
         ) : (
           <>
-            <p className="pb-2 text-lg font-bold">어느 캘린더에 담을까요?</p>
-            {CALENDAR_OPTIONS.map((o, i) => (
-              <button
-                key={o.target}
-                type="button"
-                autoFocus={i === 0}
-                onClick={() => {
-                  const message = onPick(o.target);
-                  if (message) setNotice(message);
-                  else onClose();
-                }}
-                className="flex w-full items-center justify-between py-3.5 text-left"
-              >
-                <span className="text-[16px] font-bold">{o.label}</span>
-                <span className="text-xs text-[#8B95A1]">{o.hint}</span>
-              </button>
-            ))}
-            <button type="button" onClick={onClose} className={`${SECONDARY} mt-3`}>
+            <p className="text-[20px] font-bold">어느 캘린더에 담을까요?</p>
+            {plan && <p className="mt-1 text-[13px] text-[#8B95A1]">일정 이름은 &lsquo;{eventTitle(plan)}&rsquo;으로 담겨요</p>}
+            <div className="mt-3 divide-y divide-[#F2F4F6]">
+              {ROWS.map((o, i) => (
+                <button
+                  key={o.target}
+                  type="button"
+                  autoFocus={i === 0}
+                  disabled={o.disabled}
+                  onClick={() => pick(o.target)}
+                  className="flex w-full items-center gap-3 py-3 text-left outline-none focus-visible:bg-[#F9FAFB] disabled:opacity-40"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[16px] font-semibold">{o.label}</span>
+                    {o.hint && <span className="block text-[12px] text-[#8B95A1]">{o.hint}</span>}
+                  </span>
+                  {!o.disabled && <ChevronRight aria-hidden className="size-5 shrink-0 text-[#B0B8C1]" />}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => pick("file")} className="mt-2 block w-full py-3 text-center text-[13px] text-[#4E5968] underline underline-offset-2">
+              다른 캘린더 앱은 파일(.ics)로 받기
+            </button>
+            <button type="button" onClick={onClose} className={`${SECONDARY} mt-1`}>
               닫기
             </button>
           </>

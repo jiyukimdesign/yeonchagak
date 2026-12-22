@@ -2,28 +2,29 @@
 
 import { ChevronLeft } from "lucide-react";
 import type { Plan } from "@/lib/types";
+import TossSwipe from "./TossSwipe";
 import { Card } from "./TossResult";
 import { PRIMARY, SECONDARY } from "./theme";
 
 interface Props {
-  plan: Plan;
-  /** 0부터 */
+  plans: Plan[];
+  /** 지금 보는 카드(0부터). 처음엔 목록에서 누른 카드 */
   index: number;
-  total: number;
-  /** 위 오른쪽 글씨: "1위 / 3개", "2번째 / 10번" */
-  position: string;
-  nextLabel: string;
+  /** 스와이프나 점으로 카드가 바뀔 때 */
+  onIndexChange: (index: number) => void;
+  /** 위 오른쪽 글씨를 만든다: "1위 / 3개", "2번째 / 10번" */
+  position: (index: number, total: number) => string;
   addLabel: string;
   basicLeave: boolean;
-  /** 목록으로 돌아간다. 상세가 하나뿐이면 목록이 없어서 안 쓴다 */
+  /** 목록으로 돌아간다. 카드가 하나뿐이면 목록이 없어서 안 쓴다 */
   onBack: () => void;
-  onNext: () => void;
-  onAdd: () => void;
+  onAdd: (plan: Plan) => void;
+  onInvite: () => void;
 }
 
-/** 목록 → 상세의 상세 화면. 최대한 길게 계열 결과와 골고루 쉬기(1년 요약)가 함께 쓴다 */
-export default function PlanDetail({ plan, index, total, position, nextLabel, addLabel, basicLeave, onBack, onNext, onAdd }: Props) {
-  const last = index === total - 1;
+/** 목록 → 상세의 상세 화면. 좌우로 넘기거나 아래 점·버튼으로 다른 카드를 본다. 순위 목록과 골고루 쉬기가 함께 쓴다 */
+export default function PlanDetail({ plans, index, onIndexChange, position, addLabel, basicLeave, onBack, onAdd, onInvite }: Props) {
+  const total = plans.length;
   return (
     <>
       <div className="flex h-10 items-center justify-between">
@@ -35,23 +36,21 @@ export default function PlanDetail({ plan, index, total, position, nextLabel, ad
         ) : (
           <span />
         )}
-        <span className="num text-sm font-bold text-[#8B95A1]">{position}</span>
+        <span className="num text-sm font-bold text-[#8B95A1]">{position(index, total)}</span>
       </div>
-      <div className="-mx-6 min-h-0 flex-1 overflow-y-auto px-6 pt-2 [scrollbar-width:none]">
-        {/* key: 넘길 때마다 달력 애니메이션을 다시 보여 준다 */}
-        <Card key={plan.id} plan={plan} play index={index} total={total} label="" basicLeave={basicLeave} />
-      </div>
-      <div className="pt-3">
-        <div className={total > 1 ? "grid grid-cols-2 gap-2" : ""}>
-          {total > 1 && (
-            <button type="button" className={SECONDARY} onClick={last ? onBack : onNext}>
-              {last ? "목록으로" : nextLabel}
-            </button>
-          )}
-          <button type="button" className={PRIMARY} onClick={onAdd}>
-            {addLabel}
-          </button>
-        </div>
+      <TossSwipe
+        plans={plans}
+        initialIndex={index}
+        onIndexChange={onIndexChange}
+        renderCard={(plan, play, i) => <Card plan={plan} play={play} index={i} total={total} label="" basicLeave={basicLeave} />}
+      />
+      <div className="grid grid-cols-2 gap-2">
+        <button type="button" className={SECONDARY} onClick={onInvite}>
+          친구랑 맞추기
+        </button>
+        <button type="button" className={PRIMARY} onClick={() => onAdd(plans[index])}>
+          {addLabel}
+        </button>
       </div>
     </>
   );

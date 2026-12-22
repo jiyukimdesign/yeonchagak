@@ -54,19 +54,17 @@ export default function TossYear({ plans, leaveTotal, conditionLine, basicLeave,
   }, [detail]);
 
   if (detail !== null) {
-    const plan = plans[detail];
     return (
       <PlanDetail
-        plan={plan}
+        plans={plans}
         index={detail}
-        total={total}
-        position={`${detail + 1}번째 / ${total}번`}
-        nextLabel="다음 연휴 보기"
+        onIndexChange={setDetail}
+        position={(i, n) => `${i + 1}번째 / ${n}번`}
         addLabel="이 연휴만 담기"
         basicLeave={basicLeave}
         onBack={() => setDetail(null)}
-        onNext={() => setDetail(detail + 1)}
-        onAdd={() => onAddCalendar(plan)}
+        onAdd={onAddCalendar}
+        onInvite={onInvite}
       />
     );
   }

@@ -18,6 +18,11 @@ export function halfNote(plan: Plan): string {
   return `\n반차: ${days.map((d) => `${shortDate(d)}(${d < plan.start ? "오후" : "오전"})`).join(", ")}`;
 }
 
+/** 캘린더에 담길 일정 제목: "30일 연휴 (연차각)" */
+export function eventTitle(plan: Plan): string {
+  return details(plan).title;
+}
+
 function details(plan: Plan): { title: string; body: string } {
   const { totalDays, leaveCount } = planStats(plan);
   const leaveList = plan.leaveDates.map(shortDate).join(", ");

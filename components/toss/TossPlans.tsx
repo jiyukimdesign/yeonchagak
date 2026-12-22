@@ -41,19 +41,17 @@ export default function TossPlans({ plans, conditionLine, sortNote, basicLeave, 
   }, [detail]);
 
   if (detail !== null) {
-    const plan = ranked[detail];
     return (
       <PlanDetail
-        plan={plan}
+        plans={ranked}
         index={detail}
-        total={total}
-        position={`${detail + 1}위 / ${total}개`}
-        nextLabel="다음 순위 보기"
+        onIndexChange={setDetail}
+        position={(i, n) => `${i + 1}위 / ${n}개`}
         addLabel="캘린더에 담기"
         basicLeave={basicLeave}
         onBack={() => setDetail(null)}
-        onNext={() => setDetail(detail + 1)}
-        onAdd={() => onAddCalendar(plan)}
+        onAdd={onAddCalendar}
+        onInvite={onInvite}
       />
     );
   }

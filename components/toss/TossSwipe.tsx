@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import type { Plan } from "@/lib/types";
 
 interface Props {
@@ -11,21 +11,31 @@ interface Props {
   onIndexChange?: (index: number) => void;
   /** 있으면 맨 앞에 요약 카드를 둔다. 이때 index와 onIndexChange의 번호는 요약 카드가 0이다. go로 카드를 옮긴다 */
   summary?: (go: (index: number) => void) => ReactNode;
+  /** 처음 보일 카드 번호(요약이 있으면 요약이 0). 목록에서 고른 카드부터 시작할 때 쓴다 */
+  initialIndex?: number;
+  /** 바깥 버튼("다음 순위 보기")이 카드를 넘길 수 있게 go를 담아 준다 */
+  goRef?: MutableRefObject<((index: number) => void) | null>;
 }
 
 /** 조합 카드를 좌우로 넘기고, 아래에 점 표시를 둔다 */
-export default function TossSwipe({ plans, renderCard, onIndexChange, summary }: Props) {
+export default function TossSwipe({ plans, renderCard, onIndexChange, summary, initialIndex = 0, goRef }: Props) {
   const offset = summary ? 1 : 0;
   const ref = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(initialIndex);
   // 한 번 보인 카드. 여기 든 카드는 애니메이션을 다시 시작하지 않는다
-  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set(plans[0] && !summary ? [plans[0].id] : []));
+  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set(plans[initialIndex - offset] ? [plans[initialIndex - offset].id] : []));
   useEffect(() => {
     onIndexChange?.(index);
     // 카드가 바뀔 때만 알리면 되므로 콜백은 의존성에서 뺀다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
   const go = (i: number) => ref.current?.scrollTo({ left: i * ref.current.clientWidth, behavior: "smooth" });
+  if (goRef) goRef.current = go;
+  // 고른 카드가 첫 화면부터 보이게 한다(스냅 때문에 처음엔 0번에서 시작한다)
+  useLayoutEffect(() => {
+    if (ref.current && initialIndex > 0) ref.current.scrollLeft = initialIndex * ref.current.clientWidth;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const show = (i: number) => {
     setIndex(i);
     const id = plans[i - offset]?.id;

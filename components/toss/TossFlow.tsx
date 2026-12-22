@@ -440,6 +440,7 @@ export default function TossFlow() {
       )}
       <TossSheet
         open={sheetPlan !== null}
+        plan={sheetPlan}
         onPick={(target) => {
           if (!sheetPlan) return undefined;
           feedbackPending.current = true;
