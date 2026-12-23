@@ -74,7 +74,8 @@ export default function HomeFlow() {
       plans_count: next.plans.length,
       duration_ms: Date.now() - startedAt,
       empty: next.plans.length === 0,
-      used_fallback: next.usedFallback,
+      // 토스 빌드는 서버를 안 불러서 used_fallback 대신 calc: "local"을 보낸다
+      ...(next.local ? { calc: "local" } : { used_fallback: next.usedFallback }),
     });
     // 계산할 때 고른 칩과 나온 조합 전체 기준으로 헤드라인 문구를 정한다
     setHeadline(buildHeadline(next.plans, chips));

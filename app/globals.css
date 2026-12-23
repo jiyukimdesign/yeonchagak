@@ -266,3 +266,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* 토스 미니앱 전용: 화면은 fixed 레이어 안에서 스크롤한다. 문서가 같이 스크롤되면 아이폰 WebView가
+   손가락을 문서로 가져가 안쪽 스크롤이 됐다 안 됐다 한다. 문서는 고정하고 안쪽 스크롤은 밖으로 넘기지 않는다 */
+html[data-target="toss"],
+html[data-target="toss"] body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html[data-target="toss"] .overflow-y-auto {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}

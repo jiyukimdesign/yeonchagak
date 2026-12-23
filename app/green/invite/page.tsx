@@ -1,15 +1,21 @@
+"use client";
+
+import { Suspense } from "react";
 import { parseInvite } from "@/lib/invite";
+import { useInviteQuery } from "@/lib/useInviteQuery";
 import InviteClient from "./InviteClient";
 
-interface Props {
-  searchParams: Promise<{ leave?: string | string[]; ex?: string | string[]; av?: string | string[] }>;
+function Invite() {
+  const sp = useInviteQuery();
+  if (!sp) return null;
+  const host = parseInvite(sp.get("leave") ?? undefined, sp.get("ex") ?? undefined, sp.get("av") ?? undefined);
+  return <InviteClient hostLeave={host.leave} hostExclude={host.excludeMonths} invalid={host.invalid} />;
 }
 
-export default async function InvitePage({ searchParams }: Props) {
-  const { leave, ex, av } = await searchParams;
-  const host = parseInvite(leave, ex, av);
-
+export default function InvitePage() {
   return (
-    <InviteClient hostLeave={host.leave} hostExclude={host.excludeMonths} invalid={host.invalid} />
+    <Suspense>
+      <Invite />
+    </Suspense>
   );
 }

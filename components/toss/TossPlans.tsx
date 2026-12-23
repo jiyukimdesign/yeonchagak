@@ -7,6 +7,8 @@ import PlanListItem from "./PlanListItem";
 import PlanDetail from "./PlanDetail";
 import { ResultBanner } from "./TossResult";
 import { PRIMARY, SECONDARY, SUB, TITLE } from "./theme";
+import { CAN_INVITE, IS_TOSS } from "@/lib/toss";
+import { resetScroll } from "@/lib/scroll";
 
 interface Props {
   plans: Plan[];
@@ -40,13 +42,16 @@ export default function TossPlans({ plans, conditionLine, sortNote, basicLeave, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detail]);
 
+  // 목록 ↔ 상세를 오갈 때마다 맨 위로
+  useEffect(() => resetScroll(), [detail]);
+
   if (detail !== null) {
     return (
       <PlanDetail
         plans={ranked}
         index={detail}
         onIndexChange={setDetail}
-        position={(i, n) => `${i + 1}위 / ${n}개`}
+        position={(i, n) => (IS_TOSS ? `${i + 1}위` : `${i + 1}위 / ${n}개`)}
         addLabel="캘린더에 담기"
         basicLeave={basicLeave}
         onBack={() => setDetail(null)}
@@ -87,10 +92,12 @@ export default function TossPlans({ plans, conditionLine, sortNote, basicLeave, 
           ))}
         </ul>
       </div>
-      <div className="grid grid-cols-2 gap-2 pt-3">
-        <button type="button" className={SECONDARY} onClick={onInvite}>
-          친구랑 맞추기
-        </button>
+      <div className={`grid gap-2 pt-3 ${CAN_INVITE ? "grid-cols-2" : "grid-cols-1"}`}>
+        {CAN_INVITE && (
+          <button type="button" className={SECONDARY} onClick={onInvite}>
+            친구랑 맞추기
+          </button>
+        )}
         <button type="button" className={SECONDARY} onClick={onEdit}>
           조건 바꾸기
         </button>

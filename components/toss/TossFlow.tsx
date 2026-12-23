@@ -28,6 +28,7 @@ import { hasYearSummary } from "@/lib/yearSummary";
 import TossSheet from "./TossSheet";
 import TossStepper from "./TossStepper";
 import { HINT, PRIMARY, SCREEN, SECONDARY, SUB, TITLE } from "./theme";
+import { resetScroll } from "@/lib/scroll";
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
 
@@ -71,7 +72,7 @@ export default function TossFlow() {
   const conditions: PlanConditions = { leave, half: halfOn ? half : 0, style: chips, extras, avoidMonths: excludeMonths, avoidRanges };
   const { toast, show } = useToast();
   const planner = usePlanner(show);
-  const { addCalendar, addAllCalendar, copyInvite } = usePlanActions(show);
+  const { addCalendar, addAllCalendar, copyInvite, saveIosFile } = usePlanActions(show);
   // 피드백 시트: 캘린더에 담은 뒤 한 번만. 담기 선택창이 닫힌 다음에 띄운다
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const feedbackPending = useRef(false);
@@ -144,7 +145,8 @@ export default function TossFlow() {
       plans_count: next.plans.length,
       duration_ms: Date.now() - startedAt,
       empty: next.plans.length === 0,
-      used_fallback: next.usedFallback,
+      // 토스 빌드는 서버를 안 불러서 used_fallback 대신 calc: "local"을 보낸다
+      ...(next.local ? { calc: "local" } : { used_fallback: next.usedFallback }),
       source,
       leave_source: unknown ? "unknown" : "input",
     });
@@ -189,6 +191,9 @@ export default function TossFlow() {
     "피하고 싶은 때가\n있어요?",
   ];
   const subs = ["2027~2028년 공휴일 기준으로 계산해요", "하나만 골라 주세요", "없으면 그냥 넘어가도 돼요"];
+
+  // 화면(단계, 결과, 조건 바꾸기)이 바뀔 때마다 맨 위로
+  useEffect(() => resetScroll(), [view, step, intro]);
 
   return (
     <div className={SCREEN}>
@@ -441,6 +446,14 @@ export default function TossFlow() {
       <TossSheet
         open={sheetPlan !== null}
         plan={sheetPlan}
+        onGuideViewed={() => track("calendar_guide_viewed")}
+        onSaveIos={async () => {
+          if (!sheetPlan) return false;
+          feedbackPending.current = true;
+          const ok = await saveIosFile(sheetPlan);
+          if (!ok) feedbackPending.current = false;
+          return ok;
+        }}
         onPick={(target) => {
           if (!sheetPlan) return undefined;
           feedbackPending.current = true;

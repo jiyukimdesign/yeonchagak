@@ -10,6 +10,8 @@ import { leaveByMonth, summarizeYear, yearHeadline } from "@/lib/yearSummary";
 import PlanDetail from "./PlanDetail";
 import { ResultBanner } from "./TossResult";
 import { HINT, PRIMARY, SECONDARY, SUB, TITLE } from "./theme";
+import { CAN_INVITE } from "@/lib/toss";
+import { resetScroll } from "@/lib/scroll";
 
 interface Props {
   plans: Plan[];
@@ -52,6 +54,9 @@ export default function TossYear({ plans, leaveTotal, conditionLine, basicLeave,
     // 목록이 열리거나 상세가 바뀔 때만 알린다
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [detail]);
+
+  // 목록 ↔ 상세를 오갈 때마다 맨 위로
+  useEffect(() => resetScroll(), [detail]);
 
   if (detail !== null) {
     return (
@@ -134,10 +139,12 @@ export default function TossYear({ plans, leaveTotal, conditionLine, basicLeave,
         <button type="button" className={PRIMARY} onClick={() => onAddAll(plans)}>
           {total}번의 연휴 한 번에 담기
         </button>
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" className={SECONDARY} onClick={onInvite}>
-            친구랑 맞추기
-          </button>
+        <div className={`grid gap-2 ${CAN_INVITE ? "grid-cols-2" : "grid-cols-1"}`}>
+          {CAN_INVITE && (
+            <button type="button" className={SECONDARY} onClick={onInvite}>
+              친구랑 맞추기
+            </button>
+          )}
           <button type="button" className={SECONDARY} onClick={onEdit}>
             조건 바꾸기
           </button>

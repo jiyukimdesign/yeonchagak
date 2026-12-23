@@ -10,6 +10,7 @@ import YearSummary from "@/components/YearSummary";
 import { summarizeYear } from "@/lib/yearSummary";
 import TossSwipe from "./TossSwipe";
 import { HINT, PRIMARY, SECONDARY, SUB, TITLE } from "./theme";
+import { CAN_INVITE } from "@/lib/toss";
 
 interface Props {
   plans: Plan[];
@@ -133,10 +134,12 @@ export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearS
                 캘린더에 담기
               </button>
             )}
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" className={SECONDARY} onClick={onInvite}>
-                친구랑 맞추기
-              </button>
+            <div className={`grid gap-2 ${CAN_INVITE ? "grid-cols-2" : "grid-cols-1"}`}>
+              {CAN_INVITE && (
+                <button type="button" className={SECONDARY} onClick={onInvite}>
+                  친구랑 맞추기
+                </button>
+              )}
               <button type="button" className={SECONDARY} onClick={onEdit}>
                 조건 바꾸기
               </button>

@@ -11,6 +11,7 @@
   "dependencies": {
     "@amplitude/analytics-browser": "^2.50.1",
     "@anthropic-ai/sdk": "^1.15.0",
+    "@apps-in-toss/web-framework": "^3.13.0",
     "@base-ui/react": "^1.9.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@vercel/analytics": "^1.4.1",

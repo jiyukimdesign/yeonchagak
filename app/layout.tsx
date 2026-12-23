@@ -6,6 +6,9 @@ import AmplitudeInit from "@/components/AmplitudeInit";
 import TestBadge from "@/components/TestBadge";
 import KakaoInit from "@/components/KakaoInit";
 import { cn } from "@/lib/utils";
+import { IS_TOSS, IS_TOSS_TEST } from "@/lib/toss";
+import TossEntry from "@/components/TossEntry";
+import TossTestLink from "@/components/TossTestLink";
 
 const noto = Noto_Sans_KR({
   subsets: ["latin"],
@@ -48,15 +51,17 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={cn("font-sans", noto.variable, jua.variable)}>
+    <html lang="ko" data-target={IS_TOSS ? "toss" : undefined} className={cn("font-sans", noto.variable, jua.variable)}>
       <body className="font-sans">
         <main className="mx-auto min-h-screen w-full max-w-[480px] px-4 pb-24 pt-8 lg:max-w-[1080px] lg:px-10 lg:pt-8">
           {children}
         </main>
-        <Analytics />
+        {!IS_TOSS && <Analytics />}
         <AmplitudeInit />
         <KakaoInit />
         <TestBadge />
+        {IS_TOSS && <TossEntry />}
+        {IS_TOSS_TEST && <TossTestLink />}
       </body>
     </html>
   );

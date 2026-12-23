@@ -4,6 +4,7 @@ import * as amplitude from "@amplitude/analytics-browser";
 import { useEffect } from "react";
 import { getVariant } from "@/lib/ab";
 import { isTestMode } from "@/lib/testMode";
+import { IS_TOSS } from "@/lib/toss";
 
 /**
  * Amplitude 초기화. 브라우저에서만 한 번 실행한다.
@@ -32,7 +33,7 @@ export default function AmplitudeInit() {
       type: "enrichment",
       setup: async () => undefined,
       execute: async (event) => {
-        event.event_properties = { ...event.event_properties, app_version: "v3.2", ab_variant: getVariant() };
+        event.event_properties = { ...event.event_properties, app_version: "v3.2", ab_variant: getVariant(), ...(IS_TOSS && { platform: "toss" }) };
         return event;
       },
     });
