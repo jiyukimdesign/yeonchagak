@@ -57,6 +57,23 @@
   --radius-cell: 8px;
 }
 
+/* 토스 화면(components/toss) 색. shadcn 토큰(primary 등)과 겹치지 않게 yg- 를 붙인다 */
+@theme {
+  --color-yg-primary: #3B6CF6;
+  --color-yg-primary-weak: #E8F0FE;
+  --color-yg-primary-strong: #2B56D6;
+  --color-yg-text-strong: #191F28;
+  --color-yg-text-default: #4E5968;
+  --color-yg-text-weak: #6B7684;
+  --color-yg-text-disabled: #B0B8C1;
+  --color-yg-surface: #F2F4F6;
+  --color-yg-line: #E5E8EB;
+  --color-yg-exclude-edge: #333D4B;
+  --color-yg-holiday: #F04452;
+  --color-yg-half: #BFD2FC;
+  --color-yg-friend: #E5589B;
+}
+
 /* 블록(tile)은 모양을 하나로 통일한다: 모서리 10px, 오른쪽·아래 2px 테두리, 아래 3px 그림자.
    테두리와 그림자는 같은 색(--edge)이고, 색만 tile-* 로 바꾼다. variant(aria-pressed:)와 함께 쓰려고 @utility로 정의한다 */
 @utility tile {

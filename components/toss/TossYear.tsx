@@ -73,13 +73,13 @@ export default function TossYear({ plans, leaveTotal, conditionLine, basicLeave,
     <>
       {banner && <ResultBanner banner={banner} />}
       <div className="min-h-0 flex-1 overflow-y-auto pt-6 [scrollbar-width:none]">
-        <p className="pl-1.5 text-[13px] font-bold text-[#8B95A1]">{conditionLine}</p>
+        <p className="pl-1.5 text-[13px] font-bold text-yg-text-weak">{conditionLine}</p>
         <h1 className={`${TITLE} mt-2 pl-1.5`}>
           {line1}
           {"\n"}
           {line2.split(/(\d+번)/).map((part, i) =>
             /^\d+번$/.test(part) ? (
-              <span key={i} className="text-[#3B6CF6]">
+              <span key={i} className="text-yg-primary">
                 {part}
               </span>
             ) : (
@@ -93,19 +93,19 @@ export default function TossYear({ plans, leaveTotal, conditionLine, basicLeave,
         <div className="mt-6 cursor-default space-y-1.5" role="img" aria-label="월별 연차 사용량">
           <div className="grid grid-cols-12 gap-1">
             {months.map((n, i) => (
-              <span key={i} className={`h-2 rounded-full ${n > 0 ? "bg-[#3B6CF6]" : "bg-[#E5E8EB]"}`} />
+              <span key={i} className={`h-2 rounded-full ${n > 0 ? "bg-yg-primary" : "bg-yg-line"}`} />
             ))}
           </div>
           <div className="grid grid-cols-12 gap-1 text-center text-xs">
             {months.map((n, i) => (
-              <span key={i} className={`num ${n > 0 ? "font-bold text-[#3B6CF6]" : "text-[#B0B8C1]"}`}>
+              <span key={i} className={`num ${n > 0 ? "font-bold text-yg-primary" : "text-yg-text-disabled"}`}>
                 {i + 1}
               </span>
             ))}
           </div>
         </div>
 
-        <ul className="mt-4 divide-y divide-[#F2F4F6] pb-2">
+        <ul className="mt-4 divide-y divide-yg-surface pb-2">
           {summary.trips.map((trip, i) => (
             <li key={trip.plan.id}>
               <button
@@ -117,14 +117,14 @@ export default function TossYear({ plans, leaveTotal, conditionLine, basicLeave,
                 className="flex w-full items-center gap-3 py-3 text-left"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-bold text-[#191F28]">{holidayLine(trip.plan, ", ")}</span>
-                  <span className="num mt-0.5 block text-[12px] text-[#8B95A1]">{rangeLine(trip.plan.start, trip.plan.end)}</span>
+                  <span className="block truncate text-[14px] font-bold text-yg-text-strong">{holidayLine(trip.plan, ", ")}</span>
+                  <span className="num mt-0.5 block text-[12px] text-yg-text-weak">{rangeLine(trip.plan.start, trip.plan.end)}</span>
                 </span>
                 <span className="num shrink-0 text-right">
-                  <span className="block text-[15px] font-bold text-[#191F28]">{fmt(trip.totalDays)}일</span>
-                  <span className="mt-0.5 block text-[11px] font-semibold text-[#3B6CF6]">연차 {fmt(trip.leave)}</span>
+                  <span className="block text-[15px] font-bold text-yg-text-strong">{fmt(trip.totalDays)}일</span>
+                  <span className="mt-0.5 block text-[11px] font-semibold text-yg-primary">연차 {fmt(trip.leave)}</span>
                 </span>
-                <ChevronRight aria-hidden className="size-4 shrink-0 text-[#B0B8C1]" />
+                <ChevronRight aria-hidden className="size-4 shrink-0 text-yg-text-disabled" />
               </button>
             </li>
           ))}

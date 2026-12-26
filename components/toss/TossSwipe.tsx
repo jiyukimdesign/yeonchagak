@@ -98,7 +98,7 @@ export default function TossSwipe({ plans, renderCard, onIndexChange, summary, i
             type="button"
             aria-label={summary && i === 0 ? "1년 요약" : `조합 ${i + 1 - offset}`}
             onClick={() => go(i)}
-            className={`h-1.5 rounded-full ${i === index ? "w-5 bg-[#3B6CF6]" : "w-1.5 bg-[#D1D6DB]"}`}
+            className={`h-1.5 rounded-full ${i === index ? "w-5 bg-yg-primary" : "w-1.5 bg-yg-text-disabled"}`}
           />
         ))}
       </div>

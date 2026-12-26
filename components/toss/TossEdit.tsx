@@ -35,7 +35,7 @@ function FieldSheet({ title, onApply, onClose, children }: { title: string; onAp
   return (
     <div className="fixed inset-0 z-40">
       <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-black/40" />
-      <div role="dialog" aria-modal="true" aria-label={title} className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[90%] w-full max-w-[480px] flex-col rounded-t-3xl bg-white px-6 pb-6 pt-6 text-[#191F28]">
+      <div role="dialog" aria-modal="true" aria-label={title} className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[90%] w-full max-w-[480px] flex-col rounded-t-3xl bg-white px-6 pb-6 pt-6 text-yg-text-strong">
         <p className="pb-4 text-xl font-bold">{title}</p>
         <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">{children}</div>
         <button type="button" onClick={onApply} className={`${PRIMARY} mt-4`}>
@@ -47,7 +47,7 @@ function FieldSheet({ title, onApply, onClose, children }: { title: string; onAp
 }
 
 const QUICK = "h-12 rounded-xl text-[15px] font-bold";
-const quickClass = (on: boolean) => `${QUICK} ${on ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`;
+const quickClass = (on: boolean) => `${QUICK} ${on ? "bg-yg-primary-weak text-yg-primary-strong" : "bg-yg-surface text-yg-text-default"}`;
 
 function CountSheet({ field, value, onApply, onClose }: { field: "leave" | "half"; value: number; onApply: (n: number) => void; onClose: () => void }) {
   const [n, setN] = useState(value);
@@ -58,7 +58,7 @@ function CountSheet({ field, value, onApply, onClose }: { field: "leave" | "half
       <p className={`${SUB} mb-5`}>{leave ? "2027~2028년 공휴일 기준으로 계산해요" : "반차는 연휴 앞뒤에 붙여서 0.5일씩 더 쉬어요"}</p>
       <TossStepper boxed value={n} onChange={setN} max={leave ? MAX_LEAVE : MAX_HALF} />
       <div className="mt-5 space-y-2">
-        <p className="pl-1.5 text-sm text-[#8B95A1]">빠르게 고르기</p>
+        <p className="pl-1.5 text-sm text-yg-text-weak">빠르게 고르기</p>
         <div className="grid grid-cols-4 gap-2">
           {quick.map((q) => (
             <button key={q} type="button" aria-pressed={n === q} onClick={() => setN(q)} className={quickClass(n === q)}>
@@ -83,23 +83,23 @@ function StyleSheet({ style, extras, onApply, onClose }: { style: string[]; extr
         {CHIP_OPTIONS.map((c) => {
           const on = s.includes(c);
           return (
-            <button key={c} type="button" role="radio" aria-checked={on} onClick={() => { setTouched(true); setS([c]); }} className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-left ${on ? "border-[#3B6CF6] bg-[#F3F7FF]" : "border-[#E5E8EB]"}`}>
+            <button key={c} type="button" role="radio" aria-checked={on} onClick={() => { setTouched(true); setS([c]); }} className={`flex w-full items-center gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-left ${on ? "border-yg-primary bg-yg-primary-weak" : "border-yg-line"}`}>
               <ChipIcon chip={c} on={on} animate={touched} />
               <span className="flex-1">
                 <span className="block text-[16px] font-bold">{c}</span>
-                <span className="block text-[13px] text-[#6B7684]">{CHIP_DESC[c]}</span>
+                <span className="block text-[13px] text-yg-text-weak">{CHIP_DESC[c]}</span>
               </span>
-              <span aria-hidden className={`flex size-6 shrink-0 items-center justify-center rounded-full text-white ${on ? "bg-[#3B6CF6]" : "bg-[#E5E8EB]"}`}>
+              <span aria-hidden className={`flex size-6 shrink-0 items-center justify-center rounded-full text-white ${on ? "bg-yg-primary" : "bg-yg-line"}`}>
                 <Check className="size-4" strokeWidth={3} />
               </span>
             </button>
           );
         })}
       </div>
-      <p className="pl-1.5 pt-5 text-sm text-[#8B95A1]">여러 개 골라도 돼요</p>
+      <p className="pl-1.5 pt-5 text-sm text-yg-text-weak">여러 개 골라도 돼요</p>
       <div className="flex flex-wrap gap-2 pt-2">
         {CONDITION_LABELS.map((label) => (
-          <button key={label} type="button" aria-pressed={e.includes(label)} onClick={() => setE((p) => toggle(p, label))} className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${e.includes(label) ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
+          <button key={label} type="button" aria-pressed={e.includes(label)} onClick={() => setE((p) => toggle(p, label))} className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${e.includes(label) ? "bg-yg-primary-weak text-yg-primary-strong" : "bg-yg-surface text-yg-text-default"}`}>
             {label}
           </button>
         ))}
@@ -150,7 +150,7 @@ export default function TossEdit({ applied, loading, onClose, onSubmit, onRestar
       <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
         <h1 className={`${TITLE} mt-6 pl-1.5`}>바꾸고 싶은 것만{"\n"}눌러 주세요</h1>
         <p className={`${SUB} mt-2 pl-1.5`}>나머지는 그대로 두고 바로 다시 재요</p>
-        <ul className="mt-6 divide-y divide-[#F2F4F6]">
+        <ul className="mt-6 divide-y divide-yg-surface">
           {rows.map((row) => (
             <li key={row.field}>
               <button
@@ -163,13 +163,13 @@ export default function TossEdit({ applied, loading, onClose, onSubmit, onRestar
               >
                 <span className="flex-1 text-[16px] font-bold">
                   {FIELD_LABEL[row.field]}
-                  {changed.includes(row.field) && <span className="ml-2 rounded-md bg-[#E8F0FE] px-1.5 py-0.5 align-middle text-[11px] font-bold text-[#3B6CF6]">바뀜</span>}
+                  {changed.includes(row.field) && <span className="ml-2 rounded-md bg-yg-primary-weak px-1.5 py-0.5 align-middle text-[11px] font-bold text-yg-primary-strong">바뀜</span>}
                 </span>
                 <span className="min-w-0 text-right">
-                  <span className="num block text-[16px] text-[#4E5968]">{row.value}</span>
-                  {row.sub && <span className="block truncate text-[12px] text-[#8B95A1]">{row.sub}</span>}
+                  <span className="num block text-[16px] text-yg-text-default">{row.value}</span>
+                  {row.sub && <span className="block truncate text-[12px] text-yg-text-weak">{row.sub}</span>}
                 </span>
-                <ChevronRight aria-hidden className="size-5 shrink-0 text-[#B0B8C1]" />
+                <ChevronRight aria-hidden className="size-5 shrink-0 text-yg-text-disabled" />
               </button>
             </li>
           ))}
@@ -179,7 +179,7 @@ export default function TossEdit({ applied, loading, onClose, onSubmit, onRestar
         <button type="button" className={PRIMARY} disabled={changed.length === 0 || loading} onClick={() => onSubmit(draft)}>
           {loading ? "재는 중…" : changed.length === 0 ? "바꿀 항목을 눌러 주세요" : "바꾼 조건으로 다시 재기"}
         </button>
-        <button type="button" onClick={onRestart} className="h-11 w-full text-[14px] text-[#6B7684] underline underline-offset-4">
+        <button type="button" onClick={onRestart} className="h-11 w-full text-[14px] text-yg-text-weak underline underline-offset-4">
           처음부터 다시 입력하기
         </button>
       </div>

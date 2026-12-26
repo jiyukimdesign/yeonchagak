@@ -61,15 +61,15 @@ export default function TossPlans({ plans, conditionLine, sortNote, basicLeave, 
       {banner && <ResultBanner banner={banner} />}
       <div className="min-h-0 flex-1 overflow-y-auto pt-6 [scrollbar-width:none]">
         <div className="flex items-center justify-between gap-2 pl-1.5">
-          <p className="text-[13px] font-bold text-[#8B95A1]">{conditionLine}</p>
+          <p className="text-[13px] font-bold text-yg-text-weak">{conditionLine}</p>
           {basicLeave && (
-            <button type="button" onClick={onEdit} className="shrink-0 text-[13px] font-bold text-[#3B6CF6]">
+            <button type="button" onClick={onEdit} className="shrink-0 text-[13px] font-bold text-yg-primary">
               내 연차로 고치기
             </button>
           )}
         </div>
         <h1 className={`${TITLE} mt-2 pl-1.5`}>
-          쉴 수 있는 연휴 <span className="text-[#3B6CF6]">{total}개</span>를{"\n"}찾았어요
+          쉴 수 있는 연휴 <span className="text-yg-primary">{total}개</span>를{"\n"}찾았어요
         </h1>
         <p className={`${SUB} mt-2 pl-1.5`}>{sortNote}</p>
         <ul className="mt-6 space-y-2.5 pb-2">

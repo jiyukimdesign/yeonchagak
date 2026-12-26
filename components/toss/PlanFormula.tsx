@@ -14,11 +14,11 @@ export default function PlanFormula({ plan, withTotal = true, muted = false, cla
     { text: `주말 ${fmt(b.weekend)}`, n: b.weekend },
   ].filter((r) => r.n > 0);
   return (
-    <p className={`num ${muted ? "font-normal text-[#8B95A1]" : "font-bold"} ${className}`}>
+    <p className={`num ${muted ? "font-normal text-yg-text-weak" : "font-bold"} ${className}`}>
       {rows.map((r, i) => (
         <span key={r.text}>
           {i > 0 && " + "}
-          <span className={muted ? (r.leave ? "font-semibold text-[#3B6CF6]" : "") : r.blue ? "text-[#3B6CF6]" : ""}>{r.text}</span>
+          <span className={muted ? (r.leave ? "font-semibold text-yg-primary" : "") : r.blue ? "text-yg-primary" : ""}>{r.text}</span>
         </span>
       ))}
       {withTotal && ` = 총 ${fmt(b.total)}일`}
