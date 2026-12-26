@@ -36,7 +36,7 @@ export default function PlanDetail({ plans, index, onIndexChange, position, addL
         ) : (
           <span />
         )}
-        <span className="num text-sm font-bold text-[#8B95A1]">{position(index, total)}</span>
+        <span className="num text-sm font-bold text-[#6B7684]">{position(index, total)}</span>
       </div>
       <TossSwipe
         plans={plans}

@@ -73,7 +73,7 @@ export default function TossYear({ plans, leaveTotal, conditionLine, basicLeave,
     <>
       {banner && <ResultBanner banner={banner} />}
       <div className="min-h-0 flex-1 overflow-y-auto pt-6 [scrollbar-width:none]">
-        <p className="pl-1.5 text-[13px] font-bold text-[#8B95A1]">{conditionLine}</p>
+        <p className="pl-1.5 text-[13px] font-bold text-[#6B7684]">{conditionLine}</p>
         <h1 className={`${TITLE} mt-2 pl-1.5`}>
           {line1}
           {"\n"}
@@ -118,7 +118,7 @@ export default function TossYear({ plans, leaveTotal, conditionLine, basicLeave,
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-bold text-[#191F28]">{holidayLine(trip.plan, ", ")}</span>
-                  <span className="num mt-0.5 block text-[12px] text-[#8B95A1]">{rangeLine(trip.plan.start, trip.plan.end)}</span>
+                  <span className="num mt-0.5 block text-[12px] text-[#6B7684]">{rangeLine(trip.plan.start, trip.plan.end)}</span>
                 </span>
                 <span className="num shrink-0 text-right">
                   <span className="block text-[15px] font-bold text-[#191F28]">{fmt(trip.totalDays)}일</span>

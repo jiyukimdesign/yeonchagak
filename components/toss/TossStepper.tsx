@@ -34,7 +34,7 @@ export default function TossStepper({ value, onChange, max, min = 0, unit = "개
         />
         <span className="mr-1.5 text-xl font-bold text-[#4E5968]">{unit}</span>
       </label>
-      <button type="button" aria-label="하나 더하기" disabled={value >= max} onClick={() => onChange(clamp(value + 1))} className={`${round} bg-[#E8F0FE] text-[#3B6CF6]`}>
+      <button type="button" aria-label="하나 더하기" disabled={value >= max} onClick={() => onChange(clamp(value + 1))} className={`${round} bg-[#E8F0FE] text-[#2B56D6]`}>
         <Plus aria-hidden className="size-6" strokeWidth={2.5} />
       </button>
     </div>

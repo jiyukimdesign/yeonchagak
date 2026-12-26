@@ -46,7 +46,7 @@ export default function TossCalendar({ plan, play = true, withFriend = false, mi
       <h3 className={`py-6 text-center text-sm font-bold text-[#4E5968]`}>{title}</h3>
       <div className={`grid grid-cols-7 gap-y-4 text-center`}>
         {WEEKDAYS.map((w, i) => (
-          <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-[#F04452]" : "text-[#8B95A1]"}`}>
+          <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-[#F04452]" : "text-[#6B7684]"}`}>
             {w}
           </span>
         ))}
@@ -66,7 +66,7 @@ export default function TossCalendar({ plan, play = true, withFriend = false, mi
                   `${date < plan.start ? "bg-[linear-gradient(90deg,#BFD2FC_50%,#3B6CF6_50%)]" : "bg-[linear-gradient(90deg,#3B6CF6_50%,#BFD2FC_50%)]"} font-bold text-white`
                 : red
                   ? band ? "text-[#F04452]" : "text-[#F04452]/40"
-                  : band ? "text-[#6B7684]" : "text-[#C4C9D0]";
+                  : band ? "text-[#4E5968]" : "text-[#C4C9D0]";
           const label =
             day.kind === "leave" ? "연차" : day.kind === "half" ? "반차" : day.kind === "holiday" ? day.name : day.kind === "weekend" ? "주말" : "";
           const labelClass =

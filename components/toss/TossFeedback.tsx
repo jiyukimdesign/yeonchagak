@@ -109,7 +109,7 @@ export default function TossFeedback({ context, onClose }: Props) {
                   onChange={(e) => setComment(e.target.value)}
                   aria-label="한 줄 의견"
                   placeholder="헷갈렸던 점이나 바라는 점 한 줄 (선택)"
-                  className="mt-4 h-12 w-full rounded-xl bg-[#F2F4F6] px-4 text-[15px] outline-none placeholder:text-[#8B95A1] focus:ring-2 focus:ring-[#3B6CF6]"
+                  className="mt-4 h-12 w-full rounded-xl bg-[#F2F4F6] px-4 text-[15px] outline-none placeholder:text-[#4E5968] focus:ring-2 focus:ring-[#3B6CF6]"
                 />
                 <div className="mt-4 space-y-2">
                   <button

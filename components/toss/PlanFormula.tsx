@@ -14,7 +14,7 @@ export default function PlanFormula({ plan, withTotal = true, muted = false, cla
     { text: `주말 ${fmt(b.weekend)}`, n: b.weekend },
   ].filter((r) => r.n > 0);
   return (
-    <p className={`num ${muted ? "font-normal text-[#8B95A1]" : "font-bold"} ${className}`}>
+    <p className={`num ${muted ? "font-normal text-[#6B7684]" : "font-bold"} ${className}`}>
       {rows.map((r, i) => (
         <span key={r.text}>
           {i > 0 && " + "}

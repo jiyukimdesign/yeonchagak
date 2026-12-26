@@ -47,7 +47,7 @@ function FieldSheet({ title, onApply, onClose, children }: { title: string; onAp
 }
 
 const QUICK = "h-12 rounded-xl text-[15px] font-bold";
-const quickClass = (on: boolean) => `${QUICK} ${on ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`;
+const quickClass = (on: boolean) => `${QUICK} ${on ? "bg-[#E8F0FE] text-[#2B56D6]" : "bg-[#F2F4F6] text-[#4E5968]"}`;
 
 function CountSheet({ field, value, onApply, onClose }: { field: "leave" | "half"; value: number; onApply: (n: number) => void; onClose: () => void }) {
   const [n, setN] = useState(value);
@@ -58,7 +58,7 @@ function CountSheet({ field, value, onApply, onClose }: { field: "leave" | "half
       <p className={`${SUB} mb-5`}>{leave ? "2027~2028년 공휴일 기준으로 계산해요" : "반차는 연휴 앞뒤에 붙여서 0.5일씩 더 쉬어요"}</p>
       <TossStepper boxed value={n} onChange={setN} max={leave ? MAX_LEAVE : MAX_HALF} />
       <div className="mt-5 space-y-2">
-        <p className="pl-1.5 text-sm text-[#8B95A1]">빠르게 고르기</p>
+        <p className="pl-1.5 text-sm text-[#6B7684]">빠르게 고르기</p>
         <div className="grid grid-cols-4 gap-2">
           {quick.map((q) => (
             <button key={q} type="button" aria-pressed={n === q} onClick={() => setN(q)} className={quickClass(n === q)}>
@@ -96,10 +96,10 @@ function StyleSheet({ style, extras, onApply, onClose }: { style: string[]; extr
           );
         })}
       </div>
-      <p className="pl-1.5 pt-5 text-sm text-[#8B95A1]">여러 개 골라도 돼요</p>
+      <p className="pl-1.5 pt-5 text-sm text-[#6B7684]">여러 개 골라도 돼요</p>
       <div className="flex flex-wrap gap-2 pt-2">
         {CONDITION_LABELS.map((label) => (
-          <button key={label} type="button" aria-pressed={e.includes(label)} onClick={() => setE((p) => toggle(p, label))} className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${e.includes(label) ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
+          <button key={label} type="button" aria-pressed={e.includes(label)} onClick={() => setE((p) => toggle(p, label))} className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${e.includes(label) ? "bg-[#E8F0FE] text-[#2B56D6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
             {label}
           </button>
         ))}
@@ -163,11 +163,11 @@ export default function TossEdit({ applied, loading, onClose, onSubmit, onRestar
               >
                 <span className="flex-1 text-[16px] font-bold">
                   {FIELD_LABEL[row.field]}
-                  {changed.includes(row.field) && <span className="ml-2 rounded-md bg-[#E8F0FE] px-1.5 py-0.5 align-middle text-[11px] font-bold text-[#3B6CF6]">바뀜</span>}
+                  {changed.includes(row.field) && <span className="ml-2 rounded-md bg-[#E8F0FE] px-1.5 py-0.5 align-middle text-[11px] font-bold text-[#2B56D6]">바뀜</span>}
                 </span>
                 <span className="min-w-0 text-right">
                   <span className="num block text-[16px] text-[#4E5968]">{row.value}</span>
-                  {row.sub && <span className="block truncate text-[12px] text-[#8B95A1]">{row.sub}</span>}
+                  {row.sub && <span className="block truncate text-[12px] text-[#6B7684]">{row.sub}</span>}
                 </span>
                 <ChevronRight aria-hidden className="size-5 shrink-0 text-[#B0B8C1]" />
               </button>

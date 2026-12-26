@@ -338,7 +338,7 @@ export default function TossFlow() {
             <span className="h-1 flex-1 overflow-hidden rounded-full bg-[#F2F4F6]" aria-hidden>
               <span className="block h-full rounded-full bg-[#3B6CF6] transition-all" style={{ width: `${((step + 1) / STEPS) * 100}%` }} />
             </span>
-            <span className="num text-sm text-[#8B95A1]">
+            <span className="num text-sm text-[#6B7684]">
               {step + 1}/{STEPS}
             </span>
           </div>
@@ -356,11 +356,11 @@ export default function TossFlow() {
                       <p className={`${HINT} pl-1.5`}>빠르게 고르기</p>
                       <div className="grid grid-cols-4 gap-2">
                         {[5, 10, 20].map((n) => (
-                          <button key={n} type="button" aria-pressed={!leaveUnknown && leave === n} onClick={() => changeLeave(n)} className={`h-12 rounded-xl text-[15px] font-bold ${!leaveUnknown && leave === n ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
+                          <button key={n} type="button" aria-pressed={!leaveUnknown && leave === n} onClick={() => changeLeave(n)} className={`h-12 rounded-xl text-[15px] font-bold ${!leaveUnknown && leave === n ? "bg-[#E8F0FE] text-[#2B56D6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
                             {n}개
                           </button>
                         ))}
-                        <button type="button" aria-pressed={leaveUnknown} onClick={chooseUnknown} className={`h-12 rounded-xl text-[15px] font-bold ${leaveUnknown ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
+                        <button type="button" aria-pressed={leaveUnknown} onClick={chooseUnknown} className={`h-12 rounded-xl text-[15px] font-bold ${leaveUnknown ? "bg-[#E8F0FE] text-[#2B56D6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
                           몰라요
                         </button>
                       </div>
@@ -408,10 +408,10 @@ export default function TossFlow() {
                       </button>
                     );
                   })}
-                  <p className="pl-1.5 pt-3 text-sm text-[#8B95A1]">여러 개 골라도 돼요</p>
+                  <p className="pl-1.5 pt-3 text-sm text-[#6B7684]">여러 개 골라도 돼요</p>
                   <div className="flex flex-wrap gap-2">
                     {CONDITION_LABELS.map((label) => (
-                      <button key={label} type="button" aria-pressed={extras.includes(label)} onClick={() => setExtras((p) => toggle(p, label))} className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${extras.includes(label) ? "bg-[#E8F0FE] text-[#3B6CF6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
+                      <button key={label} type="button" aria-pressed={extras.includes(label)} onClick={() => setExtras((p) => toggle(p, label))} className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${extras.includes(label) ? "bg-[#E8F0FE] text-[#2B56D6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>
                         {label}
                       </button>
                     ))}

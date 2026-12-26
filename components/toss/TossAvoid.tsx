@@ -47,11 +47,11 @@ export default function TossAvoid({ months, ranges, onMonthsChange, onRangesChan
             <li key={`${r.start}_${r.end}`} className="flex items-center gap-3 rounded-2xl bg-[#F9FAFB] px-4 py-3">
               <span className="min-w-0 flex-1">
                 <span className="num block text-[16px] font-bold">{longRange(r.start, r.end, " ~ ")}</span>
-                <span className="num block text-[13px] text-[#8B95A1]">
+                <span className="num block text-[13px] text-[#4E5968]">
                   {rangeDays(r)}일 빼요
                 </span>
               </span>
-              <button type="button" aria-label="이 기간 지우기" onClick={() => onRangesChange(ranges.filter((_, j) => j !== i))} className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#6B7684] active:bg-[#EBEEF1]">
+              <button type="button" aria-label="이 기간 지우기" onClick={() => onRangesChange(ranges.filter((_, j) => j !== i))} className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#4E5968] active:bg-[#EBEEF1]">
                 <X aria-hidden className="size-5" />
               </button>
             </li>
@@ -66,7 +66,7 @@ export default function TossAvoid({ months, ranges, onMonthsChange, onRangesChan
           <Plus aria-hidden className="size-5" />
           기간 직접 고르기
         </button>
-        {full && <p className="mt-2 pl-1.5 text-[13px] text-[#8B95A1]">기간은 {MAX_AVOID_RANGES}개까지 고를 수 있어요</p>}
+        {full && <p className="mt-2 pl-1.5 text-[13px] text-[#6B7684]">기간은 {MAX_AVOID_RANGES}개까지 고를 수 있어요</p>}
       </section>
 
       {picking && (

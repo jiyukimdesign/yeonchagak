@@ -85,7 +85,7 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
         {/* 결과 카드의 달력과 같은 모양: 주 단위 띠, 동그란 날짜, 아래 작은 이름 */}
         <div className="mt-3 grid grid-cols-7 gap-y-4 text-center">
           {WEEKDAYS.map((w, i) => (
-            <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-[#F04452]" : "text-[#8B95A1]"}`}>
+            <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-[#F04452]" : "text-[#6B7684]"}`}>
               {w}
             </span>
           ))}
@@ -145,7 +145,7 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
         {start && (
           <div role="status" className="mt-4">
             <p className={HINT}>{range ? `${rangeDays(range)}일을 빼요` : "빼는 기간"}</p>
-            <p className={`num text-[16px] font-bold ${range ? "text-[#191F28]" : "text-[#8B95A1]"}`}>
+            <p className={`num text-[16px] font-bold ${range ? "text-[#191F28]" : "text-[#6B7684]"}`}>
               {range ? rangeSummary(range) : "끝나는 날을 눌러 주세요"}
             </p>
           </div>

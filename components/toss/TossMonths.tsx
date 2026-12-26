@@ -11,7 +11,7 @@ interface Props {
 
 /** 피하고 싶은 달: 12칸 */
 export default function TossMonths({ selected, onToggle, cols = 4, tone = "blue" }: Props) {
-  const on = tone === "dark" ? "border-2 border-[#333D4B] bg-white font-bold text-[#191F28]" : "bg-[#E8F0FE] font-bold text-[#3B6CF6]";
+  const on = tone === "dark" ? "border-2 border-[#333D4B] bg-white font-bold text-[#191F28]" : "bg-[#E8F0FE] font-bold text-[#2B56D6]";
   const off = tone === "dark" ? "border-2 border-transparent bg-[#F2F4F6] text-[#4E5968]" : "bg-[#F2F4F6] text-[#4E5968]";
   return (
     <div className={`grid gap-2 ${cols === 6 ? "grid-cols-6" : "grid-cols-4"}`}>

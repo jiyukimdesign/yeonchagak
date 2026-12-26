@@ -25,7 +25,7 @@ export default function TossExample({ onStart }: { onStart: () => void }) {
         {/* 안내 문구는 카드에 붙이고, 남는 세로 공간은 이 영역 아래(버튼 위)에 생긴다 */}
         <div className="mt-8">
           <div className="rounded-[20px] border border-[#E5E8EB] bg-white px-4 pb-5 pt-4 shadow-[0_8px_24px_rgba(25,31,40,0.06)]">
-            <span className="mb-2 inline-block rounded-md bg-[#E8F0FE] px-2 py-0.5 text-[12px] font-bold text-[#3B6CF6]">예시</span>
+            <span className="mb-2 inline-block rounded-md bg-[#E8F0FE] px-2 py-0.5 text-[12px] font-bold text-[#2B56D6]">예시</span>
             <Card plan={plan} play index={0} total={0} label="" basicLeave={false} example />
           </div>
           <p className={`${HINT} mt-2 pl-1.5`}>
