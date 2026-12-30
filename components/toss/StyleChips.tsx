@@ -23,10 +23,10 @@ const CHIP_BLOCKS: Record<StyleChip, ("1" | "0" | "x")[]> = {
 
 /** animate=false면 고른 칸의 움직임을 재생하지 않고 끝난 모양으로 둔다(시트를 열 때 이미 골라 둔 칸) */
 export function ChipIcon({ chip, on, animate = true }: { chip: StyleChip; on: boolean; animate?: boolean }) {
-  const strong = on ? "bg-[#3B6CF6]" : "bg-[#6B7684]";
-  const weak = on ? "bg-[#BFD2FC]" : "bg-[#D1D6DB]";
+  const strong = on ? "bg-yg-primary" : "bg-yg-text-weak";
+  const weak = on ? "bg-yg-half" : "bg-yg-text-disabled";
   return (
-    <span aria-hidden className={`flex size-12 shrink-0 items-center justify-center gap-0.5 overflow-hidden rounded-xl ${on ? "bg-[#E8F0FE]" : "bg-[#F2F4F6]"}`}>
+    <span aria-hidden className={`flex size-12 shrink-0 items-center justify-center gap-0.5 overflow-hidden rounded-xl ${on ? "bg-yg-primary-weak" : "bg-yg-surface"}`}>
       {CHIP_BLOCKS[chip].map((b, i) => (
         <span
           key={i}

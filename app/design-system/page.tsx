@@ -29,9 +29,9 @@ const buttonVariants = ["default", "outline", "secondary", "ghost", "destructive
 /** 메인 화면(`/`, `/invite`) 색. 토큰 없이 컴포넌트에 hex로 직접 쓴다 */
 const tossColors = [
   { group: "파랑 (주 버튼·연차·선택)", items: ["#3B6CF6", "#2F5AD6", "#BFD2FC", "#E8F0FE", "#F3F7FF"] },
-  { group: "글자 (진한 순)", items: ["#191F28", "#333D4B", "#4E5968", "#6B7684", "#8B95A1", "#B0B8C1", "#C4C9D0"] },
+  { group: "글자 (진한 순)", items: ["#191F28", "#333D4B", "#4E5968", "#626D7B", "#8B95A1", "#B0B8C1", "#C4C9D0"] },
   { group: "바탕·선", items: ["#F9FAFB", "#F2F4F6", "#EBEEF1", "#E5E8EB", "#D1D6DB"] },
-  { group: "주말·친구", items: ["#F04452", "#E5589B"] },
+  { group: "주말·친구", items: ["#C81E2E", "#E5589B"] },
 ]
 const buttonSizes = ["xs", "sm", "default", "lg"] as const
 const iconSizes = ["icon-xs", "icon-sm", "icon", "icon-lg"] as const

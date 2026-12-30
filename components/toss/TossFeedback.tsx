@@ -73,7 +73,7 @@ export default function TossFeedback({ context, onClose }: Props) {
         aria-modal="true"
         aria-label="피드백"
         style={{ animation: "toss-sheet-up 260ms ease-out" }}
-        className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[480px] rounded-t-3xl bg-white px-6 pb-6 pt-6 text-[#191F28] motion-reduce:!animate-none"
+        className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[480px] rounded-t-3xl bg-white px-6 pb-6 pt-6 text-yg-text-strong motion-reduce:!animate-none"
       >
         {thanks ? (
           <p role="status" className="py-8 text-center text-lg font-bold">
@@ -90,7 +90,7 @@ export default function TossFeedback({ context, onClose }: Props) {
                   role="radio"
                   aria-checked={rating === r.value}
                   onClick={() => setRating(r.value)}
-                  className={`flex flex-col items-center gap-1.5 rounded-2xl border-[1.5px] py-3.5 text-[14px] font-bold ${rating === r.value ? "border-[#3B6CF6] bg-[#F3F7FF] text-[#3B6CF6]" : "border-[#E5E8EB] text-[#4E5968]"}`}
+                  className={`flex flex-col items-center gap-1.5 rounded-2xl border-[1.5px] py-3.5 text-[14px] font-bold ${rating === r.value ? "border-yg-primary bg-yg-primary-weak text-yg-primary-strong" : "border-yg-line text-yg-text-default"}`}
                 >
                   <span aria-hidden className="text-3xl leading-none">
                     {r.emoji}
@@ -109,7 +109,7 @@ export default function TossFeedback({ context, onClose }: Props) {
                   onChange={(e) => setComment(e.target.value)}
                   aria-label="한 줄 의견"
                   placeholder="헷갈렸던 점이나 바라는 점 한 줄 (선택)"
-                  className="mt-4 h-12 w-full rounded-xl bg-[#F2F4F6] px-4 text-[15px] outline-none placeholder:text-[#4E5968] focus:ring-2 focus:ring-[#3B6CF6]"
+                  className="mt-4 h-12 w-full rounded-xl bg-yg-surface px-4 text-[15px] outline-none placeholder:text-yg-text-default focus:ring-2 focus:ring-yg-primary"
                 />
                 <div className="mt-4 space-y-2">
                   <button

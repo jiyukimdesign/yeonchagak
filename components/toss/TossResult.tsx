@@ -36,12 +36,12 @@ interface Props {
 /** 조건을 바꿔 다시 잰 결과 위 배너 */
 export function ResultBanner({ banner }: { banner: { detail: string; showingPrev: boolean; onToggle: () => void } }) {
   return (
-    <div className="mb-1 flex items-center gap-3 rounded-2xl bg-[#E8F0FE] px-4 py-3">
+    <div className="mb-1 flex items-center gap-3 rounded-2xl bg-yg-primary-weak px-4 py-3">
       <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-bold text-[#2B56D6]">{banner.showingPrev ? "이전 조건의 결과예요" : "바꾼 조건으로 다시 쟀어요"}</p>
-        <p className="truncate text-[13px] text-[#4E5968]">{banner.detail}</p>
+        <p className="text-[14px] font-bold text-yg-primary-strong">{banner.showingPrev ? "이전 조건의 결과예요" : "바꾼 조건으로 다시 쟀어요"}</p>
+        <p className="truncate text-[13px] text-yg-text-default">{banner.detail}</p>
       </div>
-      <button type="button" onClick={banner.onToggle} className="shrink-0 rounded-lg px-2 py-1.5 text-[13px] font-bold text-[#2B56D6] active:bg-white/60">
+      <button type="button" onClick={banner.onToggle} className="shrink-0 rounded-lg px-2 py-1.5 text-[13px] font-bold text-yg-primary-strong active:bg-white/60">
         {banner.showingPrev ? "새 결과" : "이전 결과"}
       </button>
     </div>
@@ -56,18 +56,18 @@ export function Card({ plan, play, index, total, label, basicLeave, example = fa
       {example ? (
         <h1 className="whitespace-pre-line text-[20px] font-bold leading-[1.35] tracking-tight">
           연차 {fmt(leaveCount)}개가 있다면{"\n"}
-          <span className="text-[#3B6CF6]">{fmt(totalDays)}일</span> 쉴 수 있어요
+          <span className="text-yg-primary">{fmt(totalDays)}일</span> 쉴 수 있어요
         </h1>
       ) : (
         <>
           {label && (
-            <p className="num mb-2 text-sm font-bold text-[#6B7684]">
+            <p className="num mb-2 text-sm font-bold text-yg-text-weak">
               {label} {index + 1}/{total}
             </p>
           )}
           <h1 className={TITLE}>
             {basicLeave && "기본 "}연차 {fmt(leaveCount)}개로{"\n"}
-            <span className="text-[#3B6CF6]">{fmt(totalDays)}일</span> 쭉 쉴 수 있어요
+            <span className="text-yg-primary">{fmt(totalDays)}일</span> 쭉 쉴 수 있어요
           </h1>
         </>
       )}
@@ -77,7 +77,7 @@ export function Card({ plan, play, index, total, label, basicLeave, example = fa
         {/* 카드가 처음 보일 때 한 번만 재생한다. 다시 넘겨 와도 끝난 모습 그대로 둔다 */}
         <TossCalendar plan={plan} play={play} mini={example} still={example} />
       </div>
-      {example ? <div className="my-5 h-px bg-[#F2F4F6]" /> : <div className="-mx-6 my-4 h-3 bg-[#F2F4F6]" />}
+      {example ? <div className="my-5 h-px bg-yg-surface" /> : <div className="-mx-6 my-4 h-3 bg-yg-surface" />}
       <PlanFormula plan={plan} />
     </>
   );
@@ -126,7 +126,7 @@ export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearS
                 <button type="button" className={PRIMARY} onClick={() => onAddAll?.(plans)}>
                   {plans.length}번의 연휴 한 번에 담기
                 </button>
-                <p className="py-1.5 text-center text-sm text-[#6B7684]">옆으로 넘겨 하나씩 보기</p>
+                <p className="py-1.5 text-center text-sm text-yg-text-weak">옆으로 넘겨 하나씩 보기</p>
               </>
             ) : (
               <button type="button" className={PRIMARY} onClick={() => onAddCalendar(plans[index - offset] ?? plans[0])}>

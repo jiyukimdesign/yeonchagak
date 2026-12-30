@@ -50,7 +50,7 @@ export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid 
       <>
         <h2 className={TITLE}>
           둘 다 연차 {used}개씩 쓰면{"\n"}
-          <span className="text-[#3B6CF6]">{planStats(plan).totalDays}일</span> 같이 쉴 수 있어요
+          <span className="text-yg-primary">{planStats(plan).totalDays}일</span> 같이 쉴 수 있어요
         </h2>
         <p className={`${SUB} mt-2`}>{longRange(plan.start, plan.end, " ~ ")}</p>
         <p className={HINT}>{holidayLine(plan, ", ")}</p>
@@ -58,17 +58,17 @@ export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid 
           <TossCalendar plan={plan} play={play} withFriend />
         </div>
         <h3 className="mt-4 text-[15px] font-bold">각자 이렇게 써요</h3>
-        <p className="mt-0.5 text-[12px] text-[#6B7684]">반반 동그라미 날에 둘 다 연차를 써요</p>
-        <ul className="mt-1 divide-y divide-[#F2F4F6]">
+        <p className="mt-0.5 text-[12px] text-yg-text-weak">반반 동그라미 날에 둘 다 연차를 써요</p>
+        <ul className="mt-1 divide-y divide-yg-surface">
           {[
-            { who: "나", left: myLeave - used, color: "bg-[#3B6CF6]" },
-            { who: "친구", left: hostLeave - used, color: "bg-[#E5589B]" },
+            { who: "나", left: myLeave - used, color: "bg-yg-primary" },
+            { who: "친구", left: hostLeave - used, color: "bg-yg-friend" },
           ].map((p) => (
             <li key={p.who} className="flex items-center gap-3 py-3">
               <span className={`flex size-[34px] shrink-0 items-center justify-center rounded-full text-[12px] font-bold text-white ${p.color}`}>{p.who}</span>
-              <span className="min-w-0 flex-1 text-[15px] font-semibold text-[#191F28]">연차 {used}개 써요</span>
-              <span className="num shrink-0 text-[13px] text-[#6B7684]">
-                남는 연차 <b className="font-bold text-[#191F28]">{p.left}개</b>
+              <span className="min-w-0 flex-1 text-[15px] font-semibold text-yg-text-strong">연차 {used}개 써요</span>
+              <span className="num shrink-0 text-[13px] text-yg-text-weak">
+                남는 연차 <b className="font-bold text-yg-text-strong">{p.left}개</b>
               </span>
             </li>
           ))}
@@ -88,7 +88,7 @@ export default function TossInvite({ hostLeave, hostExclude, hostAvoid, invalid 
             <div>
               <h1 className={TITLE}>
                 친구는 연차{"\n"}
-                <span className="text-[#E5589B]">{hostLeave}개</span> 남았어요
+                <span className="text-yg-friend">{hostLeave}개</span> 남았어요
               </h1>
               <p className={`${SUB} mt-2`}>
                 2027~2028년에 같이 쉴 날을 찾고 있어요

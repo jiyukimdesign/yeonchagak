@@ -29,14 +29,14 @@ export default function PlanDetail({ plans, index, onIndexChange, position, addL
     <>
       <div className="flex h-10 items-center justify-between">
         {total > 1 ? (
-          <button type="button" onClick={onBack} className="-ml-1 flex items-center text-[15px] font-bold text-[#4E5968]">
+          <button type="button" onClick={onBack} className="-ml-1 flex items-center text-[15px] font-bold text-yg-text-default">
             <ChevronLeft aria-hidden className="size-5" />
             목록
           </button>
         ) : (
           <span />
         )}
-        <span className="num text-sm font-bold text-[#6B7684]">{position(index, total)}</span>
+        <span className="num text-sm font-bold text-yg-text-weak">{position(index, total)}</span>
       </div>
       <TossSwipe
         plans={plans}

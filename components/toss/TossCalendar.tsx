@@ -43,10 +43,10 @@ export default function TossCalendar({ plan, play = true, withFriend = false, mi
   return (
     <section>
       <style>{KEYFRAMES}</style>
-      <h3 className={`py-6 text-center text-sm font-bold text-[#4E5968]`}>{title}</h3>
+      <h3 className={`py-6 text-center text-sm font-bold text-yg-text-default`}>{title}</h3>
       <div className={`grid grid-cols-7 gap-y-4 text-center`}>
         {WEEKDAYS.map((w, i) => (
-          <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-[#F04452]" : "text-[#6B7684]"}`}>
+          <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-yg-holiday" : "text-yg-text-weak"}`}>
             {w}
           </span>
         ))}
@@ -60,17 +60,17 @@ export default function TossCalendar({ plan, play = true, withFriend = false, mi
           const numText = dayNum === 1 && date !== plan.start ? `${Number(date.slice(5, 7))}/1` : dayNum;
           const numClass =
             day.kind === "leave"
-              ? `${withFriend ? "bg-[linear-gradient(90deg,#3B6CF6_50%,#E5589B_50%)]" : "bg-[#3B6CF6]"} font-bold text-white`
+              ? `${withFriend ? "bg-[linear-gradient(90deg,var(--color-yg-primary)_50%,var(--color-yg-friend)_50%)]" : "bg-yg-primary"} font-bold text-white`
               : day.kind === "half"
                 ? // 연휴 앞 반차는 오후라 오른쪽, 뒤 반차는 오전이라 왼쪽이 진하다
-                  `${date < plan.start ? "bg-[linear-gradient(90deg,#BFD2FC_50%,#3B6CF6_50%)]" : "bg-[linear-gradient(90deg,#3B6CF6_50%,#BFD2FC_50%)]"} font-bold text-white`
+                  `${date < plan.start ? "bg-[linear-gradient(90deg,var(--color-yg-half)_50%,var(--color-yg-primary)_50%)]" : "bg-[linear-gradient(90deg,var(--color-yg-primary)_50%,var(--color-yg-half)_50%)]"} font-bold text-white`
                 : red
-                  ? band ? "text-[#F04452]" : "text-[#F04452]/40"
-                  : band ? "text-[#4E5968]" : "text-[#C4C9D0]";
+                  ? band ? "text-yg-holiday" : "text-yg-holiday/40"
+                  : band ? "text-yg-text-default" : "text-yg-text-disabled";
           const label =
             day.kind === "leave" ? "연차" : day.kind === "half" ? "반차" : day.kind === "holiday" ? day.name : day.kind === "weekend" ? "주말" : "";
           const labelClass =
-            day.kind === "leave" || day.kind === "half" ? "font-bold text-[#3B6CF6]" : day.kind === "weekend" || day.kind === "holiday" ? "text-[#F04452]" : "text-[#6B7684]";
+            day.kind === "leave" || day.kind === "half" ? "font-bold text-yg-primary" : day.kind === "weekend" || day.kind === "holiday" ? "text-yg-holiday" : "text-yg-text-weak";
           return (
             <span key={date} className="min-w-0">
               <span className={`relative flex h-9 items-center justify-center`}>
@@ -79,7 +79,7 @@ export default function TossCalendar({ plan, play = true, withFriend = false, mi
                     aria-hidden
                     style={still ? undefined : { animation: `toss-band ${BAND_STEP}ms ${bandStart + bandDates.indexOf(date) * BAND_STEP}ms linear both`, animationPlayState: playState }}
                     // 칸 사이에 흰 실금이 보이지 않게 오른쪽으로 1px 겹친다
-                    className={`absolute inset-y-0 left-0 -right-px origin-left bg-[#E8F0FE] motion-reduce:!animate-none ${
+                    className={`absolute inset-y-0 left-0 -right-px origin-left bg-yg-primary-weak motion-reduce:!animate-none ${
                       col === 0 || !inBand(addDays(date, -1)) ? "rounded-l-full" : ""
                     } ${col === 6 || !inBand(addDays(date, 1)) ? "!right-0 rounded-r-full" : ""}`}
                   />

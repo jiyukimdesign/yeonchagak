@@ -18,8 +18,8 @@ export default function TossStepper({ value, onChange, max, min = 0, unit = "개
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
   const round = "flex size-14 items-center justify-center rounded-full disabled:opacity-40";
   return (
-    <div className={`flex items-center justify-between ${boxed ? "rounded-3xl bg-[#F9FAFB] px-5 py-4" : ""}`}>
-      <button type="button" aria-label="하나 빼기" disabled={value <= min} onClick={() => onChange(clamp(value - 1))} className={`${round} text-[#4E5968] ${boxed ? "bg-[#EBEEF1]" : "bg-[#F2F4F6]"}`}>
+    <div className={`flex items-center justify-between ${boxed ? "rounded-3xl bg-yg-surface px-5 py-4" : ""}`}>
+      <button type="button" aria-label="하나 빼기" disabled={value <= min} onClick={() => onChange(clamp(value - 1))} className={`${round} text-yg-text-default ${boxed ? "bg-yg-line" : "bg-yg-surface"}`}>
         <Minus aria-hidden className="size-6" strokeWidth={2.5} />
       </button>
       <label className="relative -top-1 flex items-baseline gap-0.5">
@@ -32,9 +32,9 @@ export default function TossStepper({ value, onChange, max, min = 0, unit = "개
           style={{ width: `${String(value).length + 0.05}ch` }}
           className="num bg-transparent text-center text-[64px] font-black leading-none outline-none"
         />
-        <span className="mr-1.5 text-xl font-bold text-[#4E5968]">{unit}</span>
+        <span className="mr-1.5 text-xl font-bold text-yg-text-default">{unit}</span>
       </label>
-      <button type="button" aria-label="하나 더하기" disabled={value >= max} onClick={() => onChange(clamp(value + 1))} className={`${round} bg-[#E8F0FE] text-[#2B56D6]`}>
+      <button type="button" aria-label="하나 더하기" disabled={value >= max} onClick={() => onChange(clamp(value + 1))} className={`${round} bg-yg-primary-weak text-yg-primary-strong`}>
         <Plus aria-hidden className="size-6" strokeWidth={2.5} />
       </button>
     </div>
