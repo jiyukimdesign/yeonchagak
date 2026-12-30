@@ -66,7 +66,7 @@ export default function TossAvoid({ months, ranges, onMonthsChange, onRangesChan
           <Plus aria-hidden className="size-5" />
           기간 직접 고르기
         </button>
-        {full && <p className="mt-2 pl-1.5 text-[13px] text-[#6B7684]">기간은 {MAX_AVOID_RANGES}개까지 고를 수 있어요</p>}
+        {full && <p className="mt-2 pl-1.5 text-[13px] text-[#626D7B]">기간은 {MAX_AVOID_RANGES}개까지 고를 수 있어요</p>}
       </section>
 
       {picking && (

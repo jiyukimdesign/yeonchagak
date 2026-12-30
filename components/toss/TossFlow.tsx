@@ -338,13 +338,13 @@ export default function TossFlow() {
             <span className="h-1 flex-1 overflow-hidden rounded-full bg-[#F2F4F6]" aria-hidden>
               <span className="block h-full rounded-full bg-[#3B6CF6] transition-all" style={{ width: `${((step + 1) / STEPS) * 100}%` }} />
             </span>
-            <span className="num text-sm text-[#6B7684]">
+            <span className="num text-sm text-[#626D7B]">
               {step + 1}/{STEPS}
             </span>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
             <h1 className={`${TITLE} mt-6 pl-1.5`}>{titles[step]}</h1>
-            <p role="status" className={`${SUB} mt-2 pl-1.5 ${shake > 0 && needChip ? "!text-[#F04452]" : ""}`}>
+            <p role="status" className={`${SUB} mt-2 pl-1.5 ${shake > 0 && needChip ? "!text-[#C81E2E]" : ""}`}>
               {shake > 0 && needChip ? "하나를 골라 주세요" : subs[step]}
             </p>
             <div className="mt-8">
@@ -400,7 +400,7 @@ export default function TossFlow() {
                         <ChipIcon chip={c} on={on} />
                         <span className="flex-1">
                           <span className="block text-[16px] font-bold">{c}</span>
-                          <span className="block text-[13px] text-[#6B7684]">{CHIP_DESC[c]}</span>
+                          <span className="block text-[13px] text-[#626D7B]">{CHIP_DESC[c]}</span>
                         </span>
                         <span aria-hidden className={`flex size-6 shrink-0 items-center justify-center rounded-full text-white ${on ? "bg-[#3B6CF6]" : "bg-[#E5E8EB]"}`}>
                           <Check className="size-4" strokeWidth={3} />
@@ -408,7 +408,7 @@ export default function TossFlow() {
                       </button>
                     );
                   })}
-                  <p className="pl-1.5 pt-3 text-sm text-[#6B7684]">여러 개 골라도 돼요</p>
+                  <p className="pl-1.5 pt-3 text-sm text-[#626D7B]">여러 개 골라도 돼요</p>
                   <div className="flex flex-wrap gap-2">
                     {CONDITION_LABELS.map((label) => (
                       <button key={label} type="button" aria-pressed={extras.includes(label)} onClick={() => setExtras((p) => toggle(p, label))} className={`rounded-full px-3.5 py-2 text-[13px] font-bold ${extras.includes(label) ? "bg-[#E8F0FE] text-[#2B56D6]" : "bg-[#F2F4F6] text-[#4E5968]"}`}>

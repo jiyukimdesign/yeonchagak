@@ -53,7 +53,7 @@ export default function TossSheet({ open, plan, onPick, onClose }: Props) {
         {notice ? (
           <div className="space-y-4" role="status">
             <p className="text-lg font-bold">일정 파일을 받았어요</p>
-            <p className="text-sm leading-relaxed text-[#6B7684]">{notice}</p>
+            <p className="text-sm leading-relaxed text-[#626D7B]">{notice}</p>
             <button type="button" autoFocus onClick={onClose} className={PRIMARY}>
               확인
             </button>
@@ -61,7 +61,7 @@ export default function TossSheet({ open, plan, onPick, onClose }: Props) {
         ) : (
           <>
             <p className="text-[20px] font-bold">어느 캘린더에 담을까요?</p>
-            {plan && <p className="mt-1 text-[13px] text-[#6B7684]">일정 이름은 &lsquo;{eventTitle(plan)}&rsquo;으로 담겨요</p>}
+            {plan && <p className="mt-1 text-[13px] text-[#626D7B]">일정 이름은 &lsquo;{eventTitle(plan)}&rsquo;으로 담겨요</p>}
             <div className="mt-3 divide-y divide-[#F2F4F6]">
               {ROWS.map((o, i) => (
                 <button
@@ -74,7 +74,7 @@ export default function TossSheet({ open, plan, onPick, onClose }: Props) {
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block text-[16px] font-semibold">{o.label}</span>
-                    {o.hint && <span className="block text-[12px] text-[#6B7684]">{o.hint}</span>}
+                    {o.hint && <span className="block text-[12px] text-[#626D7B]">{o.hint}</span>}
                   </span>
                   {!o.disabled && <ChevronRight aria-hidden className="size-5 shrink-0 text-[#B0B8C1]" />}
                 </button>

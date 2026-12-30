@@ -90,7 +90,7 @@ export default function TossFeedback({ context, onClose }: Props) {
                   role="radio"
                   aria-checked={rating === r.value}
                   onClick={() => setRating(r.value)}
-                  className={`flex flex-col items-center gap-1.5 rounded-2xl border-[1.5px] py-3.5 text-[14px] font-bold ${rating === r.value ? "border-[#3B6CF6] bg-[#F3F7FF] text-[#3B6CF6]" : "border-[#E5E8EB] text-[#4E5968]"}`}
+                  className={`flex flex-col items-center gap-1.5 rounded-2xl border-[1.5px] py-3.5 text-[14px] font-bold ${rating === r.value ? "border-[#3B6CF6] bg-[#F3F7FF] text-[#2B56D6]" : "border-[#E5E8EB] text-[#4E5968]"}`}
                 >
                   <span aria-hidden className="text-3xl leading-none">
                     {r.emoji}

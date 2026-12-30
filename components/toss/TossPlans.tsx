@@ -61,7 +61,7 @@ export default function TossPlans({ plans, conditionLine, sortNote, basicLeave, 
       {banner && <ResultBanner banner={banner} />}
       <div className="min-h-0 flex-1 overflow-y-auto pt-6 [scrollbar-width:none]">
         <div className="flex items-center justify-between gap-2 pl-1.5">
-          <p className="text-[13px] font-bold text-[#6B7684]">{conditionLine}</p>
+          <p className="text-[13px] font-bold text-[#626D7B]">{conditionLine}</p>
           {basicLeave && (
             <button type="button" onClick={onEdit} className="shrink-0 text-[13px] font-bold text-[#3B6CF6]">
               내 연차로 고치기

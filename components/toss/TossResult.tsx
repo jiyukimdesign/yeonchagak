@@ -61,7 +61,7 @@ export function Card({ plan, play, index, total, label, basicLeave, example = fa
       ) : (
         <>
           {label && (
-            <p className="num mb-2 text-sm font-bold text-[#6B7684]">
+            <p className="num mb-2 text-sm font-bold text-[#626D7B]">
               {label} {index + 1}/{total}
             </p>
           )}
@@ -126,7 +126,7 @@ export default function TossResult({ plans, onCardViewed, onSummaryViewed, yearS
                 <button type="button" className={PRIMARY} onClick={() => onAddAll?.(plans)}>
                   {plans.length}번의 연휴 한 번에 담기
                 </button>
-                <p className="py-1.5 text-center text-sm text-[#6B7684]">옆으로 넘겨 하나씩 보기</p>
+                <p className="py-1.5 text-center text-sm text-[#626D7B]">옆으로 넘겨 하나씩 보기</p>
               </>
             ) : (
               <button type="button" className={PRIMARY} onClick={() => onAddCalendar(plans[index - offset] ?? plans[0])}>

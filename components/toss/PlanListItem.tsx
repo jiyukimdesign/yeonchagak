@@ -11,14 +11,14 @@ export default function PlanListItem({ plan, rank, onClick }: { plan: Plan; rank
     <button type="button" onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl border border-[#E5E8EB] bg-white px-4 py-3.5 text-left">
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className="num text-[13px] font-normal text-[#6B7684]">{rank}위</span>
+          <span className="num text-[13px] font-normal text-[#626D7B]">{rank}위</span>
           <span className="num text-[22px] font-bold text-[#191F28]">{fmt(planStats(plan).totalDays)}일</span>
           <span className="rounded-md bg-[#F2F4F6] px-2 py-0.5 text-[12px] font-bold text-[#4E5968]">{plan.start.slice(0, 4)} {seasonOf(plan)}</span>
         </span>
         {/* 연도는 태그에 있다. 해를 넘기는 연휴는 끝 날짜의 연도만 남는다 */}
         <span className="mt-1.5 block text-[14px] font-normal text-[#4E5968]">{longRange(plan.start, plan.end, " ~ ").replace(/^\d{4}년 /, "")}</span>
         <span className="mt-1.5 block">
-          <span className="block truncate text-[12px] leading-[1.5] text-[#6B7684]">{holidayLine(plan, ", ")}</span>
+          <span className="block truncate text-[12px] leading-[1.5] text-[#626D7B]">{holidayLine(plan, ", ")}</span>
           <PlanFormula plan={plan} withTotal={false} muted className="mt-0.5 text-[12px] leading-[1.5]" />
         </span>
       </span>

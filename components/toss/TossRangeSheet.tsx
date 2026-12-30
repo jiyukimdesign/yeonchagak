@@ -9,7 +9,7 @@ import { HINT, PRIMARY } from "./theme";
 
 const DARK = "#333D4B";
 const BAND = "#E5E8EB";
-const RED = "#F04452";
+const RED = "#C81E2E";
 const INK = "#4E5968";
 /** 달력에 쓰는 짧은 이름. 계산·데이터(`holidays.json`)의 이름은 그대로 둔다 */
 const SHORT_NAME: Record<string, string> = { "국회의원 선거일": "선거일" };
@@ -69,7 +69,7 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
       <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-black/40" />
       <div role="dialog" aria-modal="true" aria-label="피할 기간 고르기" className="absolute inset-x-0 bottom-0 mx-auto max-h-[94%] w-full max-w-[480px] overflow-y-auto rounded-t-3xl bg-white px-6 pb-6 pt-6 text-[#191F28]">
         <p className="text-xl font-bold">피할 기간 고르기</p>
-        <p className="mt-1 text-[15px] text-[#6B7684]">시작하는 날과 끝나는 날을 차례로 눌러요</p>
+        <p className="mt-1 text-[15px] text-[#626D7B]">시작하는 날과 끝나는 날을 차례로 눌러요</p>
 
         <div className="mt-5 flex items-center justify-between">
           <button type="button" aria-label="이전 달" disabled={atStart} onClick={() => move(-1)} className="flex size-10 items-center justify-center rounded-full disabled:opacity-30">
@@ -85,7 +85,7 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
         {/* 결과 카드의 달력과 같은 모양: 주 단위 띠, 동그란 날짜, 아래 작은 이름 */}
         <div className="mt-3 grid grid-cols-7 gap-y-4 text-center">
           {WEEKDAYS.map((w, i) => (
-            <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-[#F04452]" : "text-[#6B7684]"}`}>
+            <span key={w} className={`pb-1 text-xs ${i === 0 || i === 6 ? "text-[#C81E2E]" : "text-[#626D7B]"}`}>
               {w}
             </span>
           ))}
@@ -132,7 +132,7 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
                   </span>
                 </span>
                 {/* 한 줄 유지. 칸보다 길면 flex 가운데 맞춤이라 양옆으로 고르게 넘친다(옆 칸에 이름이 없는 날이라 안 겹친다) */}
-                <span className="mt-1 flex h-3.5 justify-center whitespace-nowrap text-[10px] leading-[14px] text-[#F04452]">{name ? (SHORT_NAME[name] ?? name) : ""}</span>
+                <span className="mt-1 flex h-3.5 justify-center whitespace-nowrap text-[10px] leading-[14px] text-[#C81E2E]">{name ? (SHORT_NAME[name] ?? name) : ""}</span>
               </button>
             );
           })}
@@ -145,7 +145,7 @@ export default function TossRangeSheet({ avoidMonths, ranges, onConfirm, onClose
         {start && (
           <div role="status" className="mt-4">
             <p className={HINT}>{range ? `${rangeDays(range)}일을 빼요` : "빼는 기간"}</p>
-            <p className={`num text-[16px] font-bold ${range ? "text-[#191F28]" : "text-[#6B7684]"}`}>
+            <p className={`num text-[16px] font-bold ${range ? "text-[#191F28]" : "text-[#626D7B]"}`}>
               {range ? rangeSummary(range) : "끝나는 날을 눌러 주세요"}
             </p>
           </div>
