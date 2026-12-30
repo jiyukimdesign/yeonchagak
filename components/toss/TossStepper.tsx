@@ -19,7 +19,7 @@ export default function TossStepper({ value, onChange, max, min = 0, unit = "개
   const round = "flex size-14 items-center justify-center rounded-full disabled:opacity-40";
   return (
     <div className={`flex items-center justify-between ${boxed ? "rounded-3xl bg-yg-surface px-5 py-4" : ""}`}>
-      <button type="button" aria-label="하나 빼기" disabled={value <= min} onClick={() => onChange(clamp(value - 1))} className={`${round} text-yg-text-default ${boxed ? "bg-white" : "bg-yg-surface"}`}>
+      <button type="button" aria-label="하나 빼기" disabled={value <= min} onClick={() => onChange(clamp(value - 1))} className={`${round} text-yg-text-default ${boxed ? "bg-yg-line" : "bg-yg-surface"}`}>
         <Minus aria-hidden className="size-6" strokeWidth={2.5} />
       </button>
       <label className="relative -top-1 flex items-baseline gap-0.5">
